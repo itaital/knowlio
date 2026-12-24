@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import Home from './components/Home';
 import History from './components/History';
 import Header from './components/Header';
+import UpdatePrompt from './components/UpdatePrompt';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { Language, SUPPORTED_LANGUAGES } from './constants';
+import { useI18n } from './i18n/I18nProvider';
 import { getBundle } from './services/factsService';
 import { knowlioLogoSvg } from './components/Icon';
 import { getLocalDateKey } from './services/dateUtils';
@@ -13,22 +14,15 @@ type View = 'home' | 'history';
 
 function App() {
   const [view, setView] = useState<View>('home');
-  const [storedLanguage, setLanguage] = useLocalStorage<Language>('knowlio-lang', Language.ENGLISH);
-  // Older versions also offered es/fr/de/tr; anything unsupported falls back to English.
-  const language = SUPPORTED_LANGUAGES.some(l => l.code === storedLanguage) ? storedLanguage : Language.ENGLISH;
+  const { t } = useI18n();
   const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('knowlio-theme', 'light');
-  const [notificationPermission, setNotificationPermission] = useState('default');
-
-
-  useEffect(() => {
-    if ('Notification' in window) {
-      setNotificationPermission(Notification.permission);
-    }
-  }, []);
+  const [notificationPermission, setNotificationPermission] = useState(() =>
+    'Notification' in window ? Notification.permission : 'default',
+  );
 
   const requestNotificationPermission = () => {
     if (!('Notification' in window)) {
-      alert(language === Language.HEBREW ? 'הדפדפן הזה אינו תומך בהתראות.' : 'This browser does not support desktop notification');
+      alert(t('notifications.unsupported'));
       return;
     }
     Notification.requestPermission().then(permission => {
@@ -52,7 +46,7 @@ function App() {
             if (bundle) {
                const iconUrl = `data:image/svg+xml;base64,${btoa(knowlioLogoSvg)}`;
                new Notification('🧠 Knowlio', {
-                body: language === Language.HEBREW ? '✨ הידע היומי שלך מוכן!' : '✨ Your daily knowledge is ready!',
+                body: t('notifications.ready'),
                 icon: iconUrl,
               });
               localStorage.setItem(notifiedKey, 'true');
@@ -63,19 +57,12 @@ function App() {
     }, 60000); // Check every minute
 
     return () => clearInterval(notificationInterval);
-  }, [notificationPermission, language]);
+  }, [notificationPermission, t]);
 
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.lang = language;
-    html.dir = SUPPORTED_LANGUAGES.find(l => l.code === language)?.dir || 'ltr';
-    if (theme === 'dark') {
-      html.classList.add('dark');
-    } else {
-      html.classList.remove('dark');
-    }
-  }, [language, theme]);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
   
   const toggleTheme = () => {
     setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
@@ -86,8 +73,6 @@ function App() {
       <Header
         currentView={view}
         onNavigate={setView}
-        currentLanguage={language}
-        onLanguageChange={setLanguage}
         currentTheme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -95,22 +80,23 @@ function App() {
         <div className="bg-yellow-100 dark:bg-yellow-900/50 border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-200 p-4 mx-4 sm:mx-6 md:mx-8 my-4 rounded-r-lg shadow-md" role="alert">
           <div className="flex justify-between items-center">
             <div>
-              <p className="font-bold">{language === Language.HEBREW ? 'התראות יומיות' : 'Daily Notifications'}</p>
-              <p className="text-sm">{language === Language.HEBREW ? 'קבל התראה יומית ב-8 בבוקר כשהידע החדש שלך מוכן!' : 'Get a daily notification at 8 AM when your new knowledge is ready!'}</p>
+              <p className="font-bold">{t('notifications.title')}</p>
+              <p className="text-sm">{t('notifications.description')}</p>
             </div>
             <button onClick={requestNotificationPermission} className="ms-4 px-3 py-1 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600 transition-colors">
-              {language === Language.HEBREW ? 'הפעל' : 'Enable'}
+              {t('notifications.enable')}
             </button>
           </div>
         </div>
       )}
       <main className="p-4 sm:p-6 md:p-8">
-        {view === 'home' && <Home language={language} />}
-        {view === 'history' && <History language={language} />}
+        {view === 'home' && <Home />}
+        {view === 'history' && <History />}
       </main>
       <footer className="text-center p-4 text-slate-500 dark:text-slate-400 text-sm">
-        <p>&copy; {new Date().getFullYear()} Knowlio. All rights reserved.</p>
+        <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
       </footer>
+      <UpdatePrompt />
     </div>
   );
 }

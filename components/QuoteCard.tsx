@@ -1,13 +1,13 @@
 import React from 'react';
-import { Language } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
 import { Icon } from './Icon';
 
 interface QuoteCardProps {
   quotes: string[];
-  language: Language;
 }
 
-const QuoteCard: React.FC<QuoteCardProps> = ({ quotes, language }) => {
+const QuoteCard: React.FC<QuoteCardProps> = ({ quotes }) => {
+  const { t } = useI18n();
   const parseQuote = (quote: string) => {
     const parts = quote.split(/\s[-–—]\s/);
     if (parts.length < 2) {
@@ -23,10 +23,10 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quotes, language }) => {
   const handleShare = async () => {
     if (!quotes || quotes.length === 0) return;
     
-    const title = language === 'he' ? 'ציטוטים יומיים' : 'Daily Quotes';
+    const title = t('quotes.shareTitle');
     const text = quotes.map(q => {
         const { text: quoteText, author } = parseQuote(q);
-        return `"${quoteText}"\n– ${author || 'Unknown'}`;
+        return `"${quoteText}"\n– ${author || t('quotes.unknownAuthor')}`;
     }).join('\n\n');
 
     if (navigator.share) {
@@ -37,11 +37,11 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quotes, language }) => {
       }
     } else {
       navigator.clipboard.writeText(text);
-      alert(language === 'he' ? 'הציטוטים הועתקו!' : 'Quotes copied to clipboard!');
+      alert(t('quotes.copied'));
     }
   };
 
-  const cardTitle = language === 'he' ? 'ציטוטים יומיים' : 'Quotes of the Day';
+  const cardTitle = t('quotes.title');
 
   if (!quotes || quotes.length === 0) {
     return null;
@@ -59,7 +59,7 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quotes, language }) => {
         <button
           onClick={handleShare}
           className="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-          aria-label="Share quotes"
+          aria-label={t('quotes.share')}
         >
           <Icon name="share" className="w-5 h-5" />
         </button>

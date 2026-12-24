@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build outputs and local Firebase state
+pages-dist
+dev-dist
+.firebase/

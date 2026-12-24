@@ -1,20 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getContentForDate } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
-import { Language } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
 import QuoteCard from './QuoteCard';
 import KnowledgeCard from './KnowledgeCard';
 import WhoWereTheyCard from './WhoWereTheyCard';
 import LoadingSpinner from './LoadingSpinner';
 import { getContentDateKey } from '../services/dateUtils';
 
-interface HomeProps {
-  language: Language;
-}
-
 type LoadError = 'missing' | 'failed' | null;
 
-const Home: React.FC<HomeProps> = ({ language }) => {
+const Home: React.FC = () => {
+  const { t, language, locale, formatDate } = useI18n();
   const [bundle, setBundle] = useState<DailyQuoteBundle | null>(null);
   const [latestDate, setLatestDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,9 +43,8 @@ const Home: React.FC<HomeProps> = ({ language }) => {
     fetchTodayBundle();
   }, [fetchTodayBundle]);
 
-  const isHebrew = language === Language.HEBREW;
   const content = bundle?.languages[language];
-  const direction = isHebrew ? 'rtl' : 'ltr';
+  const direction = locale.dir;
 
   if (loading) {
     return (
@@ -61,8 +57,8 @@ const Home: React.FC<HomeProps> = ({ language }) => {
   if (error) {
     const message =
       error === 'missing'
-        ? isHebrew ? 'לא נמצא תוכן להיום. נסה לרענן.' : 'No content found for today. Please try refreshing.'
-        : isHebrew ? 'שגיאה בטעינת הנתונים.' : 'Failed to load data.';
+        ? t('home.missing')
+        : t('home.failed');
     return (
       <div className="text-center text-red-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
         <p>{message}</p>
@@ -70,7 +66,7 @@ const Home: React.FC<HomeProps> = ({ language }) => {
           onClick={fetchTodayBundle}
           className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-md hover:bg-indigo-600 transition-colors"
         >
-          {isHebrew ? 'רענן' : 'Refresh'}
+          {t('home.refresh')}
         </button>
       </div>
     );
@@ -79,14 +75,12 @@ const Home: React.FC<HomeProps> = ({ language }) => {
   if (!bundle || !content) {
     return (
         <div className="text-center text-slate-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
-            <p>{isHebrew ? 'אין תוכן זמין עבור השפה שנבחרה.' : 'No content available for the selected language.'}</p>
+            <p>{t('home.noLanguageContent')}</p>
         </div>
     );
   }
 
-  const latestLabel = latestDate
-    ? new Date(`${latestDate}T00:00:00`).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })
-    : '';
+  const latestLabel = latestDate ? formatDate(latestDate) : '';
 
   return (
     <div className="space-y-6 animate-fade-in" dir={direction}>
@@ -96,14 +90,12 @@ const Home: React.FC<HomeProps> = ({ language }) => {
           data-testid="latest-available-note"
           className="text-sm text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-2"
         >
-          {isHebrew
-            ? `התוכן של היום עדיין לא פורסם. מוצג התוכן העדכני ביותר שזמין (${latestLabel}).`
-            : `Today's content isn't published yet. Showing the latest available day (${latestLabel}).`}
+          {t('home.latestAvailable', { date: latestLabel })}
         </p>
       )}
-      <QuoteCard quotes={content.quoteOfTheDay} language={language} />
-      <KnowledgeCard items={content.interestingKnowledge} language={language} />
-      <WhoWereTheyCard people={content.whoWereThey} language={language} />
+      <QuoteCard quotes={content.quoteOfTheDay} />
+      <KnowledgeCard items={content.interestingKnowledge} />
+      <WhoWereTheyCard people={content.whoWereThey} />
     </div>
   );
 };

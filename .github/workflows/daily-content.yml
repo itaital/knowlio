@@ -1,8 +1,8 @@
 name: Daily content
 
-# Generates the next days of content with Gemini, commits it, then builds and deploys Pages.
-# Deploying here (instead of relying on deploy.yml) is required: pushes made with GITHUB_TOKEN
-# do not trigger other workflows.
+# Generates the next days of content with Gemini, commits it, then publishes the site to
+# Firebase Hosting and GitHub Pages. Publishing here (instead of relying on deploy.yml) is required:
+# pushes made with GITHUB_TOKEN do not trigger other workflows.
 
 on:
   schedule:
@@ -63,28 +63,16 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
+  # Builds from the branch head so the commit pushed above is included.
+  publish:
     needs: generate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    uses: ./.github/workflows/publish-site.yml
+    with:
+      ref: ${{ github.ref_name }}
+    secrets: inherit
 
   report:
-    needs: [generate, deploy]
+    needs: [generate, publish]
     if: needs.generate.outputs.generation == 'failure'
     runs-on: ubuntu-latest
 

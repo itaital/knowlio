@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getBundle, listAvailableDates } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
-import { Language } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
 import QuoteCard from './QuoteCard';
 import KnowledgeCard from './KnowledgeCard';
 import WhoWereTheyCard from './WhoWereTheyCard';
@@ -9,11 +9,8 @@ import LoadingSpinner from './LoadingSpinner';
 import { Icon } from './Icon';
 import { getContentDateKey } from '../services/dateUtils';
 
-interface HistoryProps {
-  language: Language;
-}
-
-const History: React.FC<HistoryProps> = ({ language }) => {
+const History: React.FC = () => {
+  const { t, language, locale, formatDate } = useI18n();
   const [dates, setDates] = useState<string[]>([]);
   const [datesLoaded, setDatesLoaded] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -57,13 +54,13 @@ const History: React.FC<HistoryProps> = ({ language }) => {
   }, [selectedDate]);
   
   const content = bundle?.languages[language];
-  const direction = language === Language.HEBREW ? 'rtl' : 'ltr';
+  const direction = locale.dir;
 
   return (
     <div className="space-y-6" dir={direction}>
       <div className="max-w-xs mx-auto">
         <label htmlFor="date-select" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          {language === Language.HEBREW ? 'בחר תאריך' : 'Select a date'}
+          {t('history.selectDate')}
         </label>
         <div className="relative">
           <select
@@ -75,7 +72,7 @@ const History: React.FC<HistoryProps> = ({ language }) => {
           >
             {dates.map(date => (
               <option key={date} value={date}>
-                {new Date(date + 'T00:00:00').toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}
+                {formatDate(date)}
               </option>
             ))}
           </select>
@@ -93,21 +90,21 @@ const History: React.FC<HistoryProps> = ({ language }) => {
 
       {bundle && content && !loading && (
         <div className="space-y-6 animate-fade-in">
-          <QuoteCard quotes={content.quoteOfTheDay} language={language} />
-          <KnowledgeCard items={content.interestingKnowledge} language={language} />
-          <WhoWereTheyCard people={content.whoWereThey} language={language} />
+          <QuoteCard quotes={content.quoteOfTheDay} />
+          <KnowledgeCard items={content.interestingKnowledge} />
+          <WhoWereTheyCard people={content.whoWereThey} />
         </div>
       )}
       
       {datesLoaded && dates.length === 0 && (
         <div className="text-center text-slate-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
-            <p>{language === Language.HEBREW ? 'עדיין אין תוכן בהיסטוריה.' : 'No history yet.'}</p>
+            <p>{t('history.empty')}</p>
         </div>
       )}
 
       {!content && !loading && selectedDate && (
         <div className="text-center text-slate-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
-            <p>{language === Language.HEBREW ? 'אין תוכן זמין עבור התאריך והשפה שנבחרים.' : 'No content available for the selected date and language.'}</p>
+            <p>{t('history.noContent')}</p>
         </div>
       )}
     </div>

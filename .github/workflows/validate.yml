@@ -30,8 +30,7 @@ jobs:
           node --check scripts/lib/content.mjs
           node --check scripts/lib/contentStore.mjs
           node --check scripts/lib/gemini.mjs
-          node --check public/service-worker.js
 
-      # Validates public/content, runs the generator/validator unit tests, then builds.
+      # Validates public/content, runs the script unit tests, typecheck and ESLint, then builds.
       - name: Run tests
         run: npm test

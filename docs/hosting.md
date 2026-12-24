@@ -1,0 +1,98 @@
+# Hosting, deploys and the PWA
+
+Knowlio is one static build (`dist/`). The same build is published to two places:
+
+| Host | URL | Role |
+| --- | --- | --- |
+| Firebase Hosting | `https://knowlio-app-97a42.web.app` (later your custom domain) | Production |
+| GitHub Pages | `https://itaital.github.io/knowlio/` | Full app until the cutover, then a redirect to Firebase |
+
+Daily content stays in GitHub: the JSON files in `public/content/` are part of the build, so there is no database.
+
+## How a deploy happens
+
+```text
+push to master ───────────────> deploy.yml ────────┐
+daily-content.yml (new content) ───────────────────┤
+                                                   v
+                          publish-site.yml: npm test (content, tests, typecheck, lint, build)
+                                   │                                  │
+                     Firebase Hosting (live channel)         GitHub Pages (app or redirect)
+                     skipped while FIREBASE_SERVICE_ACCOUNT
+                     is not set
+```
+
+The build uses a relative base (`./`), so it works at `/` (Firebase) and at `/knowlio/` (Pages) without rebuilding.
+
+## Repository settings
+
+All in **Settings > Secrets and variables > Actions**.
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Secret | Gemini key (see [daily-content.md](daily-content.md)) |
+| `FIREBASE_SERVICE_ACCOUNT` | Secret | Full JSON key of the deploy service account (below) |
+| `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. Used for Open Graph tags, the canonical link and the Pages redirect |
+| `PAGES_MODE` | Variable (optional) | `redirect` turns GitHub Pages into a redirect to `SITE_URL`. Anything else (or unset) keeps the full app on Pages |
+
+## Set up the Firebase deploy (once)
+
+1. Open the [Firebase console](https://console.firebase.google.com/), choose the project **knowlio-app-97a42**, then **Build > Hosting**. If you see **Get started**, click it and finish the steps (you do not need to run the commands it shows).
+2. Open [Google Cloud > IAM & Admin > Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=knowlio-app-97a42) and check that the project selector at the top shows **knowlio-app-97a42**.
+3. Click **+ Create service account**. Name: `github-deploy`. Click **Create and continue**.
+4. Under **Grant this service account access to project** add these roles, then click **Continue** and **Done**:
+   - **Firebase Hosting Admin**
+   - **Service Usage Consumer**
+   - **API Keys Viewer**
+5. In the list, click the new `github-deploy@knowlio-app-97a42.iam.gserviceaccount.com` account, open the **Keys** tab, click **Add key > Create new key**, choose **JSON**, then **Create**. A `.json` file downloads.
+6. In GitHub open **itaital/knowlio > Settings > Secrets and variables > Actions > Secrets > New repository secret**. Name: `FIREBASE_SERVICE_ACCOUNT`. Secret: paste the whole content of the JSON file. Click **Add secret**. Then delete the downloaded file.
+7. Open **Actions > Deploy Site > Run workflow** on `master`. When it finishes, the **firebase** job shows a deploy and `https://knowlio-app-97a42.web.app` serves the app.
+
+If step 5 says key creation is disabled by an organisation policy, the project belongs to an organisation that blocks keys. Use the keyless Workload Identity Federation option described in the [action's documentation](https://github.com/FirebaseExtended/action-hosting-deploy#authenticate-with-workload-identity-federation-recommended).
+
+## Custom domain (later)
+
+1. Firebase console > **Hosting > Add custom domain** and follow the DNS steps at your registrar.
+2. When the domain shows **Connected**, set the repository variable `SITE_URL` to `https://your-domain` and run **Deploy Site** again.
+
+## Cutover: retire the GitHub Pages copy
+
+When Firebase (or the custom domain) is live:
+
+1. Add the repository variable `PAGES_MODE` = `redirect` (and `SITE_URL` if you use a custom domain).
+2. Run **Actions > Deploy Site > Run workflow**.
+
+GitHub Pages then serves a tiny page that forwards every link to the same path and query on `SITE_URL`, for example `https://itaital.github.io/knowlio/?date=2026-01-15` goes to `https://knowlio-app-97a42.web.app/?date=2026-01-15`. It also unregisters the old service worker and deletes its caches, so phones that installed the Pages version stop showing the old copy. Saved language, theme and offline content in the old origin cannot move to the new one; users simply start fresh.
+
+To undo, delete the `PAGES_MODE` variable and deploy again.
+
+## Caching (firebase.json)
+
+| Path | Cache-Control |
+| --- | --- |
+| `/assets/**` (hashed file names) | `public, max-age=31536000, immutable` |
+| `index.html`, app routes, `service-worker.js`, `manifest.json` | `no-cache` |
+| `/content/**` | `no-cache` (always revalidated, so new days show up) |
+| `/.well-known/**` | `no-cache` |
+| Icons and images | Firebase default (1 hour) |
+
+Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. `public/.well-known/` is deployed (Google Play's `assetlinks.json` will go there for the Android app).
+
+## Service worker and updates
+
+`service-worker.ts` is built with [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox, `injectManifest`):
+
+- **Precache**: the app shell (HTML, JS, CSS, icons, manifest). The app opens offline.
+- **Daily content**: `content/*.json` is network first, falling back to the cache (up to 120 days) when offline. The app also keeps its own copy in `localStorage`.
+- **Updates**: when a new release is deployed, a small bilingual bar ("A new version of Knowlio is available" / "גרסה חדשה של Knowlio זמינה") offers **Update** (reloads into the new version) or **Later**. Open tabs and installed apps check for a new release every hour.
+- **Migration**: the worker keeps the old URL `service-worker.js`, so devices with the previous hand-written worker update in place. It takes over without a prompt and deletes the old `knowlio-cache-*` caches.
+
+## Icons, manifest and social images
+
+| File | Made by |
+| --- | --- |
+| `public/icons/*.png`, `public/favicon.ico`, `public/og-image.png` | `npm run assets:icons` (from `public/icon.svg`) |
+| `public/screenshots/narrow-en.png`, `narrow-he.png` | `npm run build && npm run assets:screenshots -- --date=YYYY-MM-DD` (needs Google Chrome) |
+| `manifest.json` | Generated at build time from `vite.config.ts` |
+
+Run the scripts again after changing the logo or the design, and commit the results.

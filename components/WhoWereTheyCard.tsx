@@ -1,17 +1,17 @@
 
 import React from 'react';
 import type { WhoPerson } from '../types';
-import { Language, FALLBACK_WHO_WERE_THEY } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
 import { Icon } from './Icon';
 
 interface WhoWereTheyCardProps {
   people: WhoPerson[];
-  language: Language;
 }
 
-const WhoWereTheyCard: React.FC<WhoWereTheyCardProps> = ({ people, language }) => {
-  const cardTitle = language === 'he' ? 'מי הם היו?' : 'Who Were They';
-  const finalPeople = (people && people.length > 0) ? people : FALLBACK_WHO_WERE_THEY[language] || [];
+const WhoWereTheyCard: React.FC<WhoWereTheyCardProps> = ({ people }) => {
+  const { t, locale } = useI18n();
+  const cardTitle = t('people.title');
+  const finalPeople = (people && people.length > 0) ? people : locale.fallbackPeople;
   
   if (finalPeople.length === 0) {
     return null;

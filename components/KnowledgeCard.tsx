@@ -1,16 +1,16 @@
 
 import React from 'react';
 import type { KnowledgeItem } from '../types';
-import { Language } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
 import { Icon } from './Icon';
 
 interface KnowledgeCardProps {
   items: KnowledgeItem[];
-  language: Language;
 }
 
-const KnowledgeCard: React.FC<KnowledgeCardProps> = ({ items, language }) => {
-  const cardTitle = language === 'he' ? 'פינת הידע' : 'Interesting Knowledge';
+const KnowledgeCard: React.FC<KnowledgeCardProps> = ({ items }) => {
+  const { t } = useI18n();
+  const cardTitle = t('knowledge.title');
 
   if (!items || items.length === 0) {
     return null;

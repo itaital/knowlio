@@ -25,5 +25,7 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "include": ["*.ts", "*.tsx", "components", "hooks", "i18n", "services"],
+  "exclude": ["service-worker.ts", "node_modules", "dist"]
 }

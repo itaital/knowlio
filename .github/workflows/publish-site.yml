@@ -1,0 +1,116 @@
+name: Publish site
+
+# Builds the app once and publishes it to Firebase Hosting and GitHub Pages.
+# Called by deploy.yml (push to master) and daily-content.yml (after new content).
+#
+# Repository settings used:
+#   secrets.FIREBASE_SERVICE_ACCOUNT  JSON key of a service account allowed to deploy Hosting.
+#                                     While it is missing, the Firebase job is skipped.
+#   vars.SITE_URL                     Public URL (default https://knowlio-app-97a42.web.app).
+#   vars.PAGES_MODE                   "redirect" turns GitHub Pages into a redirect to SITE_URL.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build (defaults to the commit that triggered the caller).
+        type: string
+        default: ''
+
+env:
+  FIREBASE_PROJECT_ID: knowlio-app-97a42
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate content, typecheck, lint, test and build
+        run: npm test
+
+      - name: Prepare GitHub Pages site
+        run: npm run pages:prepare
+        env:
+          PAGES_MODE: ${{ vars.PAGES_MODE }}
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+
+      - name: Upload Firebase artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firebase-site
+          path: dist
+          include-hidden-files: true
+          retention-days: 3
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  firebase:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Firebase credentials
+        id: credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set; skipping the Firebase Hosting deploy."
+          fi
+
+      - name: Checkout
+        if: steps.credentials.outputs.configured == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Download build
+        if: steps.credentials.outputs.configured == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: firebase-site
+          path: dist
+
+      - name: Deploy to Firebase Hosting
+        if: steps.credentials.outputs.configured == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ env.FIREBASE_PROJECT_ID }}
+          channelId: live

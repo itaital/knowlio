@@ -4,7 +4,7 @@ Knowlio publishes one page per day with no server and no database. GitHub is the
 
 1. A scheduled GitHub Action asks Gemini for new content.
 2. The result is validated and saved as JSON files in `public/content/`.
-3. The same workflow builds the site and deploys it to GitHub Pages.
+3. The same workflow builds the site and publishes it to Firebase Hosting and GitHub Pages ([hosting.md](hosting.md)).
 4. The browser fetches the JSON for the user's local date.
 
 ## Data format
@@ -59,7 +59,7 @@ Options: `--today=YYYY-MM-DD`, `--ahead=3`, `--dir=public/content`, `--provider=
 
 1. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. **Settings > Secrets and variables > Actions > New repository secret**: name `GEMINI_API_KEY`.
-3. **Settings > Pages > Source: GitHub Actions**.
+3. **Settings > Pages > Source: GitHub Actions**. For Firebase Hosting add the `FIREBASE_SERVICE_ACCOUNT` secret ([hosting.md](hosting.md#set-up-the-firebase-deploy-once)).
 4. If `master` is protected, allow `github-actions[bot]` to push to it, otherwise the commit step of the workflow fails.
 5. Optional: repository variable `GEMINI_MODEL` (default `gemini-helium`, which has a free tier). Model names change over time; set this variable if Google retires the default.
 
