@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-24",
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "We suffer more often in imagination than in reality - Seneca",
+        "All happy families are alike; each unhappy family is unhappy in its own way - Leo Tolstoy",
+        "The first principle is that you must not fool yourself, and you are the easiest person to fool - Richard Feynman"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Seneca",
+          "bio": "Lucius Annaeus Seneca, known as Seneca the Younger, lived from about 4 BCE to 65 CE. A Roman Stoic philosopher, statesman, and playwright born in Corduba, he served as tutor and advisor to Emperor Nero and wrote influential moral letters and essays."
+        },
+        {
+          "name": "Leo Tolstoy",
+          "bio": "Leo Tolstoy lived from 1828 to 1910 and was a Russian novelist and thinker regarded as a master of realist fiction. He wrote War and Peace and Anna Karenina, and in later life became a prominent advocate of moral reform and nonviolence."
+        },
+        {
+          "name": "Richard Feynman",
+          "bio": "Richard Feynman lived from 1918 to 1988 and was an American theoretical physicist who shared the 1965 Nobel Prize in Physics for his work in quantum electrodynamics. He was also famous for his clear, engaging lectures and books."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "A Day on Venus Exceeds Its Year",
+          "text": "Venus rotates backward compared with most planets in the solar system, so on its surface the Sun would rise in the west and set in the east. It also spins remarkably slowly, taking about 243 Earth days to complete one rotation on its axis, which is longer than its 225-day orbit around the Sun."
+        },
+        {
+          "title": "Why Wombat Droppings Are Shaped Like Cubes",
+          "text": "Wombats are the only known animals that produce cube-shaped feces, which they place on rocks and logs to mark territory without rolling away. Researchers found that the final section of a wombat's intestine has alternating stiff and flexible regions. As waste dries and moves through, uneven pressure squeezes it into flat sides and corners."
+        },
+        {
+          "title": "Cleopatra Lived Closer to the Moon Landing",
+          "text": "Cleopatra VII, the last active ruler of Egypt's Ptolemaic Kingdom, lived from 69 to 30 BCE. The Great Pyramid of Giza was completed around 2560 BCE, nearly 2,500 years before her birth. By contrast, Apollo 11 landed astronauts on the Moon in 1969, just under 2,000 years after her death."
+        },
+        {
+          "title": "The Eye's Cornea Has No Blood Vessels",
+          "text": "The cornea is the transparent layer covering the front of the human eye, providing most of its focusing power. Unlike most tissues in the body, a healthy cornea contains no blood vessels, allowing it to remain clear. Instead, it absorbs oxygen from the air and receives nutrients from tears and fluid inside the eye."
+        },
+        {
+          "title": "How the Ampersand Got Its Name",
+          "text": "The ampersand symbol (&) began in ancient Rome as a ligature joining the letters e and t to spell et, the Latin word for and. In the nineteenth century, English schoolchildren recited it after Z as and, per se, and, meaning and by itself. Spoken quickly, that phrase merged into the word ampersand."
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אנו סובלים לעיתים קרובות יותר בדמיון מאשר במציאות - סנקה",
+        "כל המשפחות המאושרות דומות זו לזו; כל משפחה אומללה, אומללה בדרכה שלה - לב טולסטוי",
+        "העיקרון הראשון הוא שאסור לך לרמות את עצמך, ואתה האדם שהכי קל לרמות - ריצ'רד פיינמן"
+      ],
+      "whoWereThey": [
+        {
+          "name": "סנקה",
+          "bio": "לוקיוס אנאוס סנקה, שחי בערך משנת 4 לפני הספירה ועד שנת 65 לספירה, היה פילוסוף סטואי, מדינאי ומחזאי רומי שנולד בקורדובה. הוא שימש מורה ויועץ לקיסר נירון וחיבר מכתבים ומסות משפיעים על מוסר ועל החיים הסטואיים."
+        },
+        {
+          "name": "לב טולסטוי",
+          "bio": "לב טולסטוי חי בין השנים 1828 ל-1910 והיה סופר והוגה דעות רוסי שנחשב לאחד מגדולי הסופרים הריאליסטיים בהיסטוריה. הוא חיבר את היצירות מלחמה ושלום ואנה קרנינה, ובשנותיו המאוחרות הפך לקול בולט למען תיקון מוסרי ואי-אלימות."
+        },
+        {
+          "name": "ריצ'רד פיינמן",
+          "bio": "ריצ'רד פיינמן חי בין השנים 1918 ל-1988 והיה פיזיקאי תיאורטיקן אמריקאי. הוא חלק את פרס נובל לפיזיקה לשנת 1965 על תרומתו לאלקטרודינמיקה קוונטית, והתפרסם מאוד גם בזכות הרצאותיו וספריו הבהירים והסוחפים."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "יום אחד בנוגה ארוך יותר משנה",
+          "text": "כוכב הלכת נוגה מסתובב לאחור בהשוואה לרוב כוכבי הלכת במערכת השמש, כך שעל פני השטח שלו השמש הייתה זורחת במערב ושוקעת במזרח. נוגה גם מסתובב סביב צירו לאט במיוחד: השלמת סיבוב אחד נמשכת כ-243 ימי ארץ, פרק זמן ארוך יותר מהקפתו המלאה סביב השמש, שנמשכת כ-225 ימי ארץ בלבד."
+        },
+        {
+          "title": "למה גללי הוומבט מעוצבים בצורת קוביות",
+          "text": "הוומבט הוא בעל החיים הידוע היחיד שמפריש גללים בצורת קוביות, שאותם הוא מניח על סלעים וגזעי עצים כדי לסמן טריטוריה בלי שיתגלגלו משם. חוקרים גילו כי בחלק האחרון של המעי של הוומבט יש אזורים קשיחים וגמישים לסירוגין. כאשר הפסולת מתייבשת ומתקדמת במעי, הלחץ הלא-אחיד מעצב אותה לקוביות בעלות פאות שטוחות ופינות."
+        },
+        {
+          "title": "קלאופטרה חיה קרוב יותר לנחיתה על הירח",
+          "text": "קלאופטרה השביעית, המלכה האחרונה ששלטה בפועל במצרים התלמאית, חיה בין השנים 69 ל-30 לפני הספירה. הפירמידה הגדולה של גיזה הושלמה בסביבות שנת 2560 לפני הספירה, כלומר כמעט 2,500 שנה לפני שנולדה. לעומת זאת, משימת אפולו 11 הנחיתה אסטרונאוטים על הירח בשנת 1969, קצת פחות מ-2,000 שנה אחרי מותה."
+        },
+        {
+          "title": "בקרנית העין אין כלל כלי דם",
+          "text": "הקרנית היא השכבה השקופה המכסה את חזית העין האנושית, והיא אחראית לרוב יכולת המיקוד של העין. בניגוד לרוב הרקמות בגוף, קרנית בריאה אינה מכילה כלי דם, מה שמאפשר לה להישאר שקופה לחלוטין. במקום זאת, היא סופגת חמצן ישירות מהאוויר ומקבלת חומרי הזנה מהדמעות ומהנוזל שבתוך העין."
+        },
+        {
+          "title": "כיצד קיבל סימן האמפרסנד את שמו",
+          "text": "סימן האמפרסנד (&) נולד ברומא העתיקה כשילוב גרפי של האותיות הלטיניות e ו-t לכדי המילה et, שפירושה וגם. במאה התשע-עשרה נהגו תלמידים אנגלים לדקלם את הסימן בסוף האלפבית, מיד אחרי האות Z, בביטוי and, per se, and, כלומר הסימן עצמו הוא המילה אנד. בהגייה מהירה הפך הצירוף למילה אמפרסנד."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-26",
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "All men by nature desire to know - Aristotle",
+        "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife - Jane Austen",
+        "Injustice anywhere is a threat to justice everywhere - Martin Luther King Jr."
+      ],
+      "whoWereThey": [
+        {
+          "name": "Aristotle",
+          "bio": "Ancient Greek philosopher and polymath born in Stagira who lived from 384 to 322 BCE. A student of Plato and tutor to Alexander the Great, he founded the Lyceum in Athens and wrote influential treatises on logic, ethics, politics, biology, and metaphysics."
+        },
+        {
+          "name": "Jane Austen",
+          "bio": "English novelist who lived from 1775 to 1817, renowned for her sharp wit and social commentary on the British landed gentry. She wrote six major novels, including Sense and Sensibility, Pride and Prejudice, and Emma, which remain classics of English literature."
+        },
+        {
+          "name": "Martin Luther King Jr.",
+          "bio": "American Baptist minister and civil rights leader who lived from 1929 to 1968. Championing nonviolent resistance against racial segregation, he led the 1955 Montgomery bus boycott, delivered the I Have a Dream speech in 1963, and won the 1964 Nobel Peace Prize."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Octopuses Have Three Hearts and Blue Blood",
+          "text": "Octopuses have three hearts: two pump blood through the gills, while the third circulates it through the body. That main heart stops beating while the octopus swims, which helps explain why they prefer crawling. Their blood is blue because it carries oxygen using copper-based hemocyanin instead of iron-based hemoglobin."
+        },
+        {
+          "title": "Mars Hosts the Solar System's Tallest Volcano",
+          "text": "Olympus Mons on Mars is a shield volcano standing about 21.9 kilometers high, nearly two and a half times Mount Everest's elevation above sea level. Spanning roughly 600 kilometers across, it covers an area comparable to Arizona. It grew immense because Mars lacks active tectonic plates, allowing lava to accumulate over one stationary hotspot."
+        },
+        {
+          "title": "The Anglo-Zanzibar War Lasted Under an Hour",
+          "text": "On August 27, 1896, Britain and the Sultanate of Zanzibar fought history's shortest recorded war. After Sultan Khalid bin Barghash seized power without British approval, Royal Navy ships shelled his palace at 9:02 in the morning. The conflict ended 38 to 45 minutes later, leaving roughly 500 Zanzibari casualties and one injured British sailor."
+        },
+        {
+          "title": "Korean Hangul Was Invented for Everyday Literacy",
+          "text": "Hangul, Korea's official alphabet, was created under King Sejong the Great and formally introduced in 1446 so ordinary citizens could read and write without mastering thousands of Chinese characters. Unlike most scripts that evolved gradually over centuries, Hangul was deliberately engineered: its basic consonant letters depict the mouth, tongue, and throat shapes used to pronounce them."
+        },
+        {
+          "title": "GPS Satellites Rely on Einstein's Relativity",
+          "text": "Global Positioning System satellites orbit roughly 20,200 kilometers above Earth at about 14,000 kilometers per hour. Because of Einstein's special and general theories of relativity, their onboard atomic clocks run faster than clocks on Earth by a net 38 microseconds every day. Engineers adjust for this drift to prevent navigation errors exceeding 10 kilometers daily."
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "כל בני האדם שואפים מטבעם לדעת - אריסטו",
+        "אמת מקובלת על הכול היא שרווק המחזיק בהון רב מן הסתם זקוק לאישה - ג'יין אוסטן",
+        "אי צדק בכל מקום הוא איום על הצדק בכל מקום - מרטין לותר קינג הבן"
+      ],
+      "whoWereThey": [
+        {
+          "name": "אריסטו",
+          "bio": "פילוסוף ומלומד יווני קדום שנולד בסטאגירה וחי בין השנים 384 ל-322 לפני הספירה. הוא היה תלמידו של אפלטון ומורו של אלכסנדר מוקדון, ייסד את בית הספר הליקאום באתונה וחיבר חיבורים משפיעים בתחומי הלוגיקה, האתיקה, הפוליטיקה, הביולוגיה והמטאפיזיקה."
+        },
+        {
+          "name": "ג'יין אוסטן",
+          "bio": "סופרת אנגלייה שחיה בין השנים 1775 ל-1817 ונודעה בשנינותה החדה ובביקורת החברתית שלה על האצולה הכפרית הבריטית. היא כתבה שישה רומנים מרכזיים, ובהם תבונה ורגישות, גאווה ודעה קדומה ואמה, הנחשבים עד היום לקלאסיקות של הספרות האנגלית."
+        },
+        {
+          "name": "מרטין לותר קינג הבן",
+          "bio": "כומר בפטיסטי ומנהיג התנועה לזכויות האזרח בארצות הברית שחי בין השנים 1929 ל-1968. הוא דגל במאבק לא-אלים נגד ההפרדה הגזעית, הוביל את חרם האוטובוסים במונטגומרי ב-1955, נשא את הנאום יש לי חלום ב-1963 וזכה בפרס נובל לשלום בשנת 1964."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "לתמנונים יש שלושה לבבות ודם כחול",
+          "text": "לתמנונים יש שלושה לבבות בגופם: שניים מהם מזרימים דם אל הזימים, ואילו הלב השלישי מזרים אותו לשאר חלקי הגוף. בזמן שהתמנון שוחה הלב המרכזי מפסיק לפעום, וזו אחת הסיבות שבגללן תמנונים מעדיפים לזחול על קרקעית הים. דמם כחול משום שהם מעבירים חמצן באמצעות המוציאנין המבוסס על נחושת, במקום המוגלובין המבוסס על ברזל."
+        },
+        {
+          "title": "במאדים נמצא הר הגעש הגבוה במערכת השמש",
+          "text": "אולימפוס מונס שבמאדים הוא הר געש מגן המתנשא לגובה של כ-21.9 קילומטרים, כמעט פי שניים וחצי מגובהו של הר האוורסט מעל פני הים. רוחבו כ-600 קילומטרים, והוא מכסה שטח הדומה לגודלה של מדינת אריזונה בארצות הברית. ההר גדל לממדים עצומים משום שלמאדים אין לוחות טקטוניים פעילים, כך שלבה הצטברה מעל אותו מוקד נייח."
+        },
+        {
+          "title": "המלחמה האנגלו-זנזיברית נמשכה פחות משעה",
+          "text": "ב-27 באוגוסט 1896 ניהלו בריטניה וסולטנות זנזיבר את המלחמה המתועדת הקצרה ביותר בהיסטוריה. לאחר שהסולטאן חאליד בן ברגש תפס את השלטון ללא אישור בריטי, הפגיזו ספינות הצי המלכותי הבריטי את ארמונו בשעה 9:02 בבוקר. הלחימה הסתיימה כעבור 38 עד 45 דקות, והותירה כ-500 נפגעים בצד הזנזיברי ומלח בריטי אחד פצוע."
+        },
+        {
+          "title": "האלפבית הקוריאני הומצא למען האוריינות",
+          "text": "הנגול, האלפבית הרשמי של קוריאה, נוצר ביוזמת המלך סג'ונג הגדול והוצג רשמית בשנת 1446 כדי שגם פשוטי העם יוכלו לקרוא ולכתוב בלי ללמוד אלפי סימניות סיניות. בניגוד לרוב מערכות הכתב שהתפתחו בהדרגה במשך מאות שנים, הנגול תוכנן בכוונה תחילה: צורות העיצורים הבסיסיים שלו מדמות את מנח הפה, הלשון והגרון בזמן ההגייה."
+        },
+        {
+          "title": "מערכת הניווט הלוויינית מסתמכת על תורת היחסות",
+          "text": "לווייני מערכת המיקום העולמית מקיפים את כדור הארץ בגובה של כ-20,200 קילומטרים ובמהירות של כ-14,000 קילומטרים לשעה. בגלל תורות היחסות הפרטית והכללית של איינשטיין, השעונים האטומיים שעל גביהם רצים מהר יותר מהשעונים שעל הקרקע בהפרש מצטבר של 38 מיקרו-שניות ביום. מהנדסים מתקנים את הסטייה הזו כדי למנוע שגיאות ניווט של יותר מ-10 קילומטרים בכל יום."
+        }
+      ]
+    }
+  }
+}

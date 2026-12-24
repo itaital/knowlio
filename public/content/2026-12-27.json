@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-27",
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Men are disturbed not by things, but by the views which they take of them - Epictetus",
+        "If there is no struggle, there is no progress - Frederick Douglass",
+        "We are a way for the cosmos to know itself - Carl Sagan"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Epictetus",
+          "bio": "Epictetus was a Greek Stoic philosopher born enslaved around 50 CE in Hierapolis, in present-day Turkey. Freed in Rome, he taught philosophy there and in Greece until around 135 CE. His student Arrian preserved his teachings in the Discourses and Enchiridion."
+        },
+        {
+          "name": "Frederick Douglass",
+          "bio": "Frederick Douglass was an American abolitionist, writer, and statesman who lived from about 1818 to 1895. After escaping slavery in Maryland in 1838, he became a leading orator against slavery, published influential autobiographies, and advised President Abraham Lincoln during the Civil War."
+        },
+        {
+          "name": "Carl Sagan",
+          "bio": "Carl Sagan was an American astronomer, astrophysicist, and science communicator who lived from 1934 to 1996. A professor at Cornell University, he contributed to NASA planetary missions including Voyager, researched planetary atmospheres, and co-created the television series Cosmos and its accompanying book."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Bananas Are Berries, While Strawberries Are Not",
+          "text": "In botany, a berry is a fleshy fruit formed from a single flower with one ovary, which places bananas, grapes, and tomatoes in that category. Strawberries fail the definition because their red flesh grows from the flower base rather than the ovary. Each tiny yellow speck on the outside is a separate dry fruit called an achene."
+        },
+        {
+          "title": "The Antikythera Mechanism Modeled the Night Sky",
+          "text": "Recovered in 1901 from a shipwreck off the Greek island of Antikythera, this corroded bronze device dates to the second or first century BCE. X-ray imaging later revealed about thirty interlocking gears inside it. Ancient Greek engineers designed it to calculate lunar phases, predict eclipses, and track the four-year cycle of the Olympic Games."
+        },
+        {
+          "title": "Neutron Stars Pack Solar Mass Into a City",
+          "text": "When a massive star explodes as a supernova, its collapsed core can form a neutron star. Although typically only about twenty kilometers across, a neutron star can pack roughly 1.4 times the mass of the Sun. Its matter is so tightly compressed that a single teaspoon of it would weigh over a billion metric tons on Earth."
+        },
+        {
+          "title": "Even Identical Twins Have Different Fingerprints",
+          "text": "Human fingerprints begin forming in the womb, usually between the tenth and seventeenth weeks of pregnancy. While genetics shapes the general pattern, the exact ridges are influenced by microscopic factors such as amniotic fluid movement and slight pressure on the fingertips. Because of this, even identical twins end up with completely distinct fingerprints."
+        },
+        {
+          "title": "How a Viking King Inspired Bluetooth's Name",
+          "text": "The wireless standard Bluetooth was named after Harald Bluetooth Gormsson, a tenth-century king of Denmark who united Danish tribes into one kingdom. Engineers in the late 1990s adopted his name to symbolize uniting different devices into one standard. The Bluetooth logo even merges two ancient Nordic runes standing for his initials, H and B."
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "לא הדברים עצמם מטרידים את בני האדם, אלא האופן שבו הם תופסים אותם - אפיקטטוס",
+        "אם אין מאבק, אין התקדמות - פרדריק דאגלס",
+        "אנחנו הדרך שבה הקוסמוס מכיר את עצמו - קרל סייגן"
+      ],
+      "whoWereThey": [
+        {
+          "name": "אפיקטטוס",
+          "bio": "אפיקטטוס היה פילוסוף יווני מהאסכולה הסטואית, שנולד כעבד בסביבות שנת 50 לספירה בהייראפוליס, בשטחה של טורקיה המודרנית. לאחר ששוחרר ברומא לימד פילוסופיה שם וביוון עד מותו בסביבות 135 לספירה. תלמידו אריאנוס תיעד את משנתו בכתבים שיחות והמדריך."
+        },
+        {
+          "name": "פרדריק דאגלס",
+          "bio": "פרדריק דאגלס היה פעיל נגד העבדות, סופר ומדינאי אמריקאי שחי בין השנים 1818 ל-1895 לערך. לאחר שנמלט מעבדות במרילנד ב-1838, הפך לנואם מוביל למען ביטולה, פרסם אוטוביוגרפיות משפיעות וייעץ לנשיא אברהם לינקולן במהלך מלחמת האזרחים."
+        },
+        {
+          "name": "קרל סייגן",
+          "bio": "קרל סייגן היה אסטרונום, אסטרופיזיקאי ומנגיש מדע אמריקאי שחי בין 1934 ל-1996. כפרופסור באוניברסיטת קורנל תרם למשימות סוכנות החלל האמריקאית לכוכבי הלכת, בהן וויאג'ר, חקר את האטמוספירות שלהם והיה שותף ליצירת סדרת הטלוויזיה קוסמוס והספר שליווה אותה."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "בננות הן פירות יער, תותים לא",
+          "text": "מבחינה בוטנית, ענבה היא פרי עסיסי המתפתח מפרח יחיד בעל שחלה אחת, הגדרה שמכניסה בננות, ענבים ועגבניות לקטגוריית פירות היער. תות שדה אינו עונה להגדרה הזו, משום שהחלק האדום שלו גדל מבסיס הפרח ולא מהשחלה. כל אחת מהנקודות הצהובות הזעירות שעל פניו היא למעשה פרי יבש ונפרד המכונה זירעון."
+        },
+        {
+          "title": "מנגנון אנטיקיתרה חישב את תנועת גרמי השמיים",
+          "text": "בשנת 1901 נמשו מספינה טרופה מול האי היווני אנטיקיתרה שרידי מכשיר ברונזה המתוארך למאה השנייה או הראשונה לפני הספירה. סריקות רנטגן מודרניות חשפו בתוכו כשלושים גלגלי שיניים משתלבים. מהנדסים יוונים קדומים תכננו אותו כדי לחשב את מופעי הירח, לחזות ליקויי חמה וירח ולעקוב אחר המחזור הארבע-שנתי של המשחקים האולימפיים הקדומים."
+        },
+        {
+          "title": "כוכבי נייטרונים דוחסים מסת שמש בגודל עיר",
+          "text": "כשכוכב מסיבי מתפוצץ בסופרנובה, ליבתו הקורסת עשויה להפוך לכוכב נייטרונים. אף שקוטרו מגיע בדרך כלל לכעשרים קילומטרים בלבד, כוכב כזה יכול להכיל מסה הגדולה בערך פי 1.4 מזו של השמש. החומר שבו דחוס כל כך עד שכפית אחת ממנו תשקול על פני כדור הארץ יותר ממיליארד טונות."
+        },
+        {
+          "title": "אפילו לתאומים זהים יש טביעות אצבע שונות",
+          "text": "טביעות האצבע של האדם מתחילות להיווצר כבר ברחם, לרוב בין השבוע העשירי לשבוע השבעה-עשר להריון. הגנטיקה קובעת את הדפוס הכללי שלהן, אך הצורה המדויקת של הרכסים מושפעת מגורמים מיקרוסקופיים כמו תנועת מי השפיר ולחץ קל על קצות האצבעות. משום כך, אפילו תאומים זהים, בעלי אותו מטען גנטי, מפתחים טביעות אצבע שונות לחלוטין."
+        },
+        {
+          "title": "איך מלך ויקינגי העניק לבלוטות' את שמו",
+          "text": "תקן התקשורת האלחוטית בלוטות' נקרא על שמו של האראלד בלוטות' גורמסון, מלך דנמרק בן המאה העשירית שאיחד שבטים דניים לממלכה אחת. המהנדסים שפיתחו את הטכנולוגיה בסוף שנות התשעים בחרו בשמו כדי לסמל את החיבור של מכשירים שונים לתקן אחד. אפילו הסמל של בלוטות' משלב שתי רונות נורדיות עתיקות המייצגות את ראשי התיבות של שמו."
+        }
+      ]
+    }
+  }
+}

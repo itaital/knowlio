@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-25",
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "I think, therefore I am - René Descartes",
+        "In this world nothing can be said to be certain, except death and taxes - Benjamin Franklin",
+        "A woman must have money and a room of her own if she is to write fiction - Virginia Woolf"
+      ],
+      "whoWereThey": [
+        {
+          "name": "René Descartes",
+          "bio": "René Descartes was a French philosopher, mathematician, and scientist who lived from 1596 to 1650. Often called the father of modern philosophy, he developed the Cartesian coordinate system, which linked algebra and geometry, and championed rational inquiry based on systematic doubt."
+        },
+        {
+          "name": "Benjamin Franklin",
+          "bio": "Benjamin Franklin was an American printer, scientist, inventor, and statesman who lived from 1706 to 1790. A Founding Father of the United States, he helped draft the Declaration of Independence, invented the lightning rod and bifocals, and pioneered research into electricity."
+        },
+        {
+          "name": "Virginia Woolf",
+          "bio": "Virginia Woolf was an English novelist, essayist, and publisher who lived from 1882 to 1941. A key figure in modernist literature, she pioneered stream-of-consciousness narration in classics like Mrs Dalloway and To the Lighthouse, and wrote landmark feminist criticism."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Sharks Are Older Than Trees",
+          "text": "Fossil scales show that early shark relatives swam in Earth's oceans around 450 million years ago, whereas the earliest trees appeared roughly 385 million years ago. Sharks therefore predate both forests and dinosaurs by tens of millions of years and have endured multiple mass extinction events, including the catastrophe that wiped out non-avian dinosaurs."
+        },
+        {
+          "title": "Why Astronaut Footprints Remain on the Moon",
+          "text": "Because the Moon lacks an atmosphere, wind, and liquid water, nothing washes or blows away the bootprints left by Apollo astronauts between 1969 and 1972. Without active weather or erosion, only tiny micrometeoroid impacts slowly degrade the lunar dust, meaning those footprints could remain recognizable for millions of years."
+        },
+        {
+          "title": "Oxford University Predates the Aztec Empire",
+          "text": "Records show teaching existed at the University of Oxford by 1096, and it grew rapidly after 1167 when King Henry II banned English students from attending the University of Paris. By contrast, the Aztecs did not found their capital, Tenochtitlan, until 1325, over two centuries later, forming their Triple Alliance in 1428."
+        },
+        {
+          "title": "Why Babies Have More Bones Than Adults",
+          "text": "A newborn baby typically has around 300 bones, whereas an adult skeleton has 206. Many infant bones are actually flexible cartilage, which makes childbirth safer and leaves room for rapid growth. As a child matures, separate bones in areas like the skull, spine, and pelvis gradually fuse together, completing the process by early adulthood."
+        },
+        {
+          "title": "The First Computer Mouse Was Made of Wood",
+          "text": "In 1964, Douglas Engelbart and Bill English built the first computer mouse prototype at Stanford Research Institute. It was a small wooden shell housing two perpendicular metal wheels that tracked horizontal and vertical movement, with a single red button on top. Its cord emerged from the back like a tail, inspiring the nickname mouse."
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אני חושב, משמע אני קיים - רנה דקארט",
+        "בעולם הזה שום דבר אינו ודאי, מלבד מוות ומסים - בנג'מין פרנקלין",
+        "כדי לכתוב סיפורת, אישה חייבת שיהיו לה כסף וחדר משלה - וירג'יניה וולף"
+      ],
+      "whoWereThey": [
+        {
+          "name": "רנה דקארט",
+          "bio": "רנה דקארט היה פילוסוף, מתמטיקאי ומדען צרפתי שחי בשנים 1596 עד 1650. הוא נחשב לאבי הפילוסופיה המודרנית, פיתח את מערכת הצירים הקרטזית שחיברה בין אלגברה לגאומטריה, וקידם חשיבה רציונלית המבוססת על ספק שיטתי."
+        },
+        {
+          "name": "בנג'מין פרנקלין",
+          "bio": "בנג'מין פרנקלין היה מדפיס, מדען, ממציא ומדינאי אמריקאי שחי בשנים 1706 עד 1790. הוא היה מהאבות המייסדים של ארצות הברית, השתתף בניסוח הכרזת העצמאות, המציא את כליא הברק ואת המשקפיים הדו-מוקדיים והוביל מחקרים פורצי דרך בחשמל."
+        },
+        {
+          "name": "וירג'יניה וולף",
+          "bio": "וירג'יניה וולף הייתה סופרת, מסאית ומוציאה לאור בריטית שחיה בשנים 1882 עד 1941. היא הייתה דמות מרכזית בספרות המודרניסטית, חלוצה של כתיבה בזרם התודעה ביצירות כמו מרת דאלוויי ואל המגדלור, וכתבה מסות פמיניסטיות משפיעות."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "הכרישים עתיקים יותר מהעצים",
+          "text": "קשקשים מאובנים מעידים שקרובים קדומים של הכרישים שחו באוקיינוסים של כדור הארץ כבר לפני כ-450 מיליון שנה, בעוד שהעצים הראשונים הופיעו רק לפני כ-385 מיליון שנה. כלומר, הכרישים קדמו הן ליערות והן לדינוזאורים בעשרות מיליוני שנים, והם שרדו כמה אירועי הכחדה המונית, כולל האסון שהכחיד את הדינוזאורים שאינם עופות."
+        },
+        {
+          "title": "מדוע עקבות האסטרונאוטים נותרות על הירח",
+          "text": "מכיוון שלירח אין אטמוספרה, רוח או מים נוזליים, שום דבר לא שוטף או מעיף את טביעות הנעליים שהותירו אסטרונאוטים של תוכנית אפולו בין השנים 1969 ל-1972. בהיעדר מזג אוויר או שחיקה טבעית כמו בכדור הארץ, רק פגיעות זעירות של מיקרו-מטאוריטים שוחקות לאט את אבק הירח, ולכן העקבות עשויות להישאר שם במשך מיליוני שנים."
+        },
+        {
+          "title": "אוניברסיטת אוקספורד קדמה לאימפריה האצטקית",
+          "text": "תיעוד היסטורי מלמד שבאוניברסיטת אוקספורד כבר התקיימה הוראה בשנת 1096, והיא התפתחה במהירות לאחר 1167, כשהמלך הנרי השני אסר על סטודנטים אנגלים ללמוד באוניברסיטת פריז. לעומת זאת, האצטקים ייסדו את עיר הבירה שלהם, טנוצ'טיטלאן, רק בשנת 1325, יותר ממאתיים שנה מאוחר יותר, ואת הברית המשולשת שהקימה את האימפריה שלהם ייסדו בשנת 1428."
+        },
+        {
+          "title": "מדוע לתינוקות יש יותר עצמות מלמבוגרים",
+          "text": "לתינוק שזה עתה נולד יש בדרך כלל כ-300 עצמות, לעומת שלד של אדם בוגר הכולל 206 עצמות בלבד. חלק גדול מעצמות התינוק עשוי למעשה מסחוס גמיש, שמקל על תהליך הלידה ומאפשר גדילה מהירה. עם השנים, עצמות נפרדות באזורים כמו הגולגולת, עמוד השדרה והאגן מתאחות בהדרגה זו לזו, בתהליך שנמשך עד לבגרות המוקדמת."
+        },
+        {
+          "title": "עכבר המחשב הראשון היה עשוי מעץ",
+          "text": "בשנת 1964 בנו דאגלס אנגלברט וביל אינגליש את אב הטיפוס הראשון של עכבר המחשב במכון המחקר של סטנפורד. היה זה גוף עץ קטן שבתוכו שני גלגלי מתכת מאונכים זה לזה למעקב אחר תנועה אופקית ואנכית, ועל גבו כפתור אדום אחד. הכבל שיצא מאחוריו הזכיר זנב, וכך נולד הכינוי עכבר."
+        }
+      ]
+    }
+  }
+}
