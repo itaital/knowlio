@@ -43,6 +43,13 @@
         ]
       }
     ],
+    "redirects": [
+      {
+        "regex": "^/.+/(?P<file>assets/[^/]+)$",
+        "destination": "/:file",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "regex": "^/[^.]*$",

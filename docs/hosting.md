@@ -76,7 +76,7 @@ To undo, delete the `PAGES_MODE` variable and deploy again.
 | `/.well-known/**` | `no-cache` |
 | Icons and images | Firebase default (1 hour) |
 
-Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. Deeper paths such as `/some/old/link` (for example old Pages links forwarded after the cutover) open the app at that same URL: a small script at the top of `index.html` adds a `<base>` element pointing at the app root, so assets, content and the service worker still load from the root. `public/.well-known/` is deployed (Google Play's `assetlinks.json` will go there for the Android app).
+Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. Deeper paths such as `/some/old/link` (for example old Pages links forwarded after the cutover) open the app at that same URL: a small script at the top of `index.html` adds a `<base>` element pointing at the app root, so assets, content and the service worker still load from the root. The browser's preload scanner can request `…/<deep path>/assets/<file>` before that script runs, so `firebase.json` redirects such requests (301) to `/assets/<file>`. `public/.well-known/` is deployed (Google Play's `assetlinks.json` will go there for the Android app).
 
 ## Service worker and updates
 
