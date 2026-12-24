@@ -7,6 +7,13 @@ export const FACT_WORDS_MIN = 35;
 export const FACT_WORDS_MAX = 70;
 export const BIO_WORDS_MIN = 8;
 export const BIO_WORDS_MAX = 120;
+// Day files written by the current generator carry this version and get the stricter quality rules
+// (quote bank, review, variety; see qualityRules.mjs). Older files have no version and keep the base rules.
+export const CONTENT_VERSION = 2;
+
+export function hasQualityRules(bundle) {
+  return Number.isInteger(bundle?.contentVersion) && bundle.contentVersion >= CONTENT_VERSION;
+}
 
 const HEBREW_CHARS = /[\u0590-\u05ff]/;
 // Mojibake from broken UTF-8 round trips, including the Hebrew geresh followed by Latin-1 noise.
@@ -26,6 +33,11 @@ export function addDays(dateKey, days) {
   const date = new Date(`${dateKey}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+// Whole days from `from` to `to` (negative when `to` is earlier).
+export function dayDiff(from, to) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
 // today, today + 1, ..., today + ahead
