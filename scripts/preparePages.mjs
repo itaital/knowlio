@@ -5,7 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveSiteUrl } from './site.mjs';
+import { resolvePagesBasePath, resolveSiteUrl } from './site.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -13,9 +13,7 @@ const outDir = path.join(root, 'pages-dist');
 
 const mode = (process.env.PAGES_MODE || 'app').trim().toLowerCase();
 const siteUrl = resolveSiteUrl();
-// Project sites live under /<repo>/; user sites (<owner>.github.io) live at /.
-const repoName = (process.env.GITHUB_REPOSITORY || 'itaital/knowlio').split('/')[1];
-const basePath = process.env.PAGES_BASE_PATH || (repoName.endsWith('.github.io') ? '/' : `/${repoName}/`);
+const basePath = resolvePagesBasePath();
 
 function redirectHtml(target, base) {
   const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');

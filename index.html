@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Every relative URL (assets, manifest, content, service worker) must resolve against the
+      // app root, also when the page is opened at a deeper path, e.g. an old GitHub Pages link
+      // forwarded to Firebase Hosting. The root is the project path on GitHub Pages, / elsewhere.
+      (function () {
+        var pagesBase = '%PAGES_BASE_PATH%';
+        var base = document.createElement('base');
+        base.href = location.pathname.indexOf(pagesBase) === 0 ? pagesBase : '/';
+        document.head.appendChild(base);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Knowlio - Daily Knowledge</title>
     <meta name="description" content="%APP_DESCRIPTION%" />

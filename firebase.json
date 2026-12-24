@@ -43,13 +43,6 @@
         ]
       }
     ],
-    "redirects": [
-      {
-        "regex": "^/[^.]*/[^.]*$",
-        "destination": "/",
-        "type": 302
-      }
-    ],
     "rewrites": [
       {
         "regex": "^/[^.]*$",

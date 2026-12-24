@@ -2,10 +2,12 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { resolveSiteUrl } from './scripts/site.mjs';
+import { resolvePagesBasePath, resolveSiteUrl } from './scripts/site.mjs';
 
 // Used for Open Graph/Twitter tags and the canonical link.
 const siteUrl = resolveSiteUrl();
+// Used by the <base> script in index.html.
+const pagesBasePath = resolvePagesBasePath();
 
 const APP_NAME = 'Knowlio - Daily Knowledge';
 const APP_DESCRIPTION =
@@ -17,13 +19,17 @@ function siteMetadata(): Plugin {
   return {
     name: 'knowlio-site-metadata',
     transformIndexHtml(html) {
-      return html.replaceAll('%SITE_URL%', siteUrl).replaceAll('%APP_DESCRIPTION%', APP_DESCRIPTION);
+      return html
+        .replaceAll('%SITE_URL%', siteUrl)
+        .replaceAll('%APP_DESCRIPTION%', APP_DESCRIPTION)
+        .replaceAll('%PAGES_BASE_PATH%', pagesBasePath);
     },
   };
 }
 
 export default defineConfig({
-  // Relative base: the same build works at / (Firebase Hosting) and /knowlio/ (GitHub Pages).
+  // Relative base: the same build works at / (Firebase Hosting) and /knowlio/ (GitHub Pages);
+  // the <base> script in index.html keeps it working at deeper paths.
   base: './',
   server: {
     port: 3000,
