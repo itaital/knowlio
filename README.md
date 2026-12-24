@@ -14,7 +14,7 @@ GitHub Action (daily + manual) ── Gemini ──> validate ──> public/con
 Browser ── fetch content/<today>.json (cached for offline) <──────────────────┘
 ```
 
-- The workflow [`daily-content.yml`](.github/workflows/daily-content.yml) runs every day and fills every missing date from today through today + 3 (UTC). The buffer covers time zones ahead of UTC and one failed run.
+- The workflow [`daily-content.yml`](.github/workflows/daily-content.yml) runs every day and fills every missing date from today through today + 7 (UTC). The buffer covers time zones ahead of UTC and a week of failed runs. Quotes come from a sourced Wikiquote bank and every day passes an AI fact-check before it is saved; see [docs/daily-content.md](docs/daily-content.md).
 - A day is committed only after it passes validation. There is no pull request to approve.
 - The app reads today's file using the user's local date. If it is not published yet, it shows the latest earlier day with a small "latest available" note. History lists only dates up to today.
 

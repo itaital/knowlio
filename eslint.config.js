@@ -36,4 +36,9 @@ export default tseslint.config(
       'preserve-caught-error': 'off',
     },
   },
+  {
+    // NON_LATIN_SCRIPT matches whole Unicode script ranges; combining marks inside them are intended.
+    files: ['scripts/lib/wikiquote.mjs'],
+    rules: { 'no-misleading-character-class': 'off' },
+  },
 );

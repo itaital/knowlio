@@ -23,13 +23,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Syntax-checks every script, including ones no test imports.
       - name: Check scripts
         run: |
-          node --check scripts/generateDailyContent.mjs
-          node --check scripts/validateContent.mjs
-          node --check scripts/lib/content.mjs
-          node --check scripts/lib/contentStore.mjs
-          node --check scripts/lib/gemini.mjs
+          find scripts -name '*.mjs' -print0 | sort -z | while IFS= read -r -d '' file; do
+            echo "node --check $file"
+            node --check "$file"
+          done
 
       # Validates public/content, runs the script unit tests, typecheck and ESLint, then builds.
       - name: Run tests
