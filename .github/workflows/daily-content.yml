@@ -1,0 +1,95 @@
+name: Daily content
+
+# Generates the next days of content with Gemini, commits it, then builds and deploys Pages.
+# Deploying here (instead of relying on deploy.yml) is required: pushes made with GITHUB_TOKEN
+# do not trigger other workflows.
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    outputs:
+      generation: ${{ steps.generate.outcome }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Days that were generated and validated are kept even if another day fails;
+      # the failure is reported by the last job after the site is deployed.
+      - name: Generate missing days
+        id: generate
+        continue-on-error: true
+        run: npm run generate:content
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+
+      - name: Validate content, run tests and build
+        run: npm test
+
+      - name: Commit new content
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/content
+          if git diff --cached --quiet; then
+            echo "No new content to commit."
+          else
+            git commit -m "chore: add daily content"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  report:
+    needs: [generate, deploy]
+    if: needs.generate.outputs.generation == 'failure'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fail because content generation did not finish
+        run: |
+          echo "::error::Some days could not be generated. Check the 'Generate missing days' step. Already published days are unaffected."
+          exit 1

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getBundle, listSavedDates } from '../services/factsService';
+import { getBundle, listAvailableDates } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
 import { Language } from '../constants';
 import QuoteCard from './QuoteCard';
@@ -7,6 +7,7 @@ import KnowledgeCard from './KnowledgeCard';
 import WhoWereTheyCard from './WhoWereTheyCard';
 import LoadingSpinner from './LoadingSpinner';
 import { Icon } from './Icon';
+import { getContentDateKey } from '../services/dateUtils';
 
 interface HistoryProps {
   language: Language;
@@ -14,28 +15,45 @@ interface HistoryProps {
 
 const History: React.FC<HistoryProps> = ({ language }) => {
   const [dates, setDates] = useState<string[]>([]);
+  const [datesLoaded, setDatesLoaded] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [bundle, setBundle] = useState<DailyQuoteBundle | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const savedDates = listSavedDates();
-    setDates(savedDates);
-    if (savedDates.length > 0) {
-      setSelectedDate(savedDates[0]);
-    }
+    let cancelled = false;
+    listAvailableDates(getContentDateKey()).then((availableDates) => {
+      if (cancelled) return;
+      setDates(availableDates);
+      setDatesLoaded(true);
+      if (availableDates.length > 0) {
+        setSelectedDate(availableDates[0]);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (!selectedDate) return;
+    let cancelled = false;
     const fetchBundleByDate = async () => {
       setLoading(true);
       setBundle(null);
-      const data = await getBundle(selectedDate);
-      setBundle(data);
-      setLoading(false);
+      try {
+        const data = await getBundle(selectedDate);
+        if (!cancelled) setBundle(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
     fetchBundleByDate();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedDate]);
   
   const content = bundle?.languages[language];
@@ -81,6 +99,12 @@ const History: React.FC<HistoryProps> = ({ language }) => {
         </div>
       )}
       
+      {datesLoaded && dates.length === 0 && (
+        <div className="text-center text-slate-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
+            <p>{language === Language.HEBREW ? 'עדיין אין תוכן בהיסטוריה.' : 'No history yet.'}</p>
+        </div>
+      )}
+
       {!content && !loading && selectedDate && (
         <div className="text-center text-slate-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
             <p>{language === Language.HEBREW ? 'אין תוכן זמין עבור התאריך והשפה שנבחרים.' : 'No content available for the selected date and language.'}</p>

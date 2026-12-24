@@ -1,20 +1,62 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Knowlio
 
-# Run and deploy your AI Studio app
+Knowlio is a daily knowledge page in **English and Hebrew**: three quotes, short biographies of their authors, and five interesting facts. Everyone sees the same page for the same calendar date (each user's own local date).
 
-This contains everything you need to run your app locally.
+The site is static. There is no server and no database: a scheduled GitHub Action generates the content, stores it as JSON files in this repository, and GitHub Pages serves it.
 
-View your app in AI Studio: https://ai.studio/apps/temp/1
+## How the daily flow works
 
-## Run Locally
+```text
+GitHub Action (daily + manual) ── Gemini ──> validate ──> public/content/YYYY-MM-DD.json
+                                                          public/content/index.json
+                                          commit to master ──> build ──> deploy to GitHub Pages
+                                                                              │
+Browser ── fetch content/<today>.json (cached in localStorage for offline) <──┘
+```
 
-**Prerequisites:**  Node.js
+- The workflow [`daily-content.yml`](.github/workflows/daily-content.yml) runs every day and fills every missing date from today through today + 3 (UTC). The buffer covers time zones ahead of UTC and one failed run.
+- A day is committed only after it passes validation. There is no pull request to approve.
+- The app reads today's file using the user's local date. If it is not published yet, it shows the latest earlier day with a small "latest available" note. History lists only dates up to today.
 
+Details, validation rules and troubleshooting: [`docs/daily-content.md`](docs/daily-content.md).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## One-time setup (repository owner)
+
+1. Get a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+2. In the repository open **Settings > Secrets and variables > Actions > New repository secret**, name it `GEMINI_API_KEY` and paste the key.
+3. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
+4. Open the **Actions** tab, choose **Daily content**, then **Run workflow** (on `master`). This creates the first days and deploys the site. After that it runs by itself every day.
+
+Optional: set a repository variable `GEMINI_MODEL` (Settings > Secrets and variables > Actions > Variables) to use a different Gemini model. The default is `gemini-helium`.
+
+## Run locally
+
+Prerequisite: Node.js 22.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm test             # validate content + generator tests + production build
+```
+
+Generate content locally (needs a key; the key is only read from the environment and never reaches the browser bundle):
+
+```bash
+# PowerShell: $env:GEMINI_API_KEY = "..."
+GEMINI_API_KEY=... npm run generate:content
+npm run validate:content
+```
+
+Preview a specific day in the app with `?date=YYYY-MM-DD`, for example `http://localhost:3000/?date=2026-01-15`.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `public/content/` | One JSON file per day plus `index.json` (the stored data) |
+| `scripts/generateDailyContent.mjs` | Fills missing days using an AI provider |
+| `scripts/lib/gemini.mjs` | The only module that talks to Gemini (replaceable) |
+| `scripts/validateContent.mjs`, `scripts/lib/content.mjs` | Content rules used by the generator, CI and `npm test` |
+| `scripts/tests/` | Offline tests for the generator, Gemini client and validator |
+| `services/factsService.ts` | Fetches and caches content in the app |
+| `.github/workflows/` | `daily-content.yml` (generate + deploy), `deploy.yml`, `validate.yml` |

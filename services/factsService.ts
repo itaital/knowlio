@@ -1,95 +1,139 @@
-
 import type { DailyQuoteBundle } from '../types';
-import { MOCK_DATA } from './mockData';
-import {
-  getArchivedBundle,
-  hasArchivedContent,
-  listReachedArchiveDates,
-} from './contentArchive';
-import { getLocalDateKey } from './dateUtils';
+import { isDateKey } from './dateUtils';
 
-const GIST_SIMULATION_DELAY = 500; // ms
+const CONTENT_URL = `${import.meta.env.BASE_URL}content/`;
+const BUNDLE_PREFIX = 'knowlio-content:';
+const INDEX_KEY = 'knowlio-content-index';
+const MAX_CACHED_DAYS = 90;
+const MAX_FALLBACK_TRIES = 3;
 
-// Simulates fetching from a remote source like a Gist
-async function fetchBundleFromGist(date: string): Promise<DailyQuoteBundle | null> {
-  console.log(`Simulating fetch for date: ${date}`);
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const data = MOCK_DATA[date];
-      if (data) {
-        resolve(data);
-      } else {
-        // In a real app, this would be a 404.
-        console.warn(`No mock data found for date: ${date}`);
-        resolve(null);
-      }
-    }, GIST_SIMULATION_DELAY);
+export interface ContentForDate {
+  bundle: DailyQuoteBundle;
+  date: string;
+  // True when the requested day is not published yet and an earlier day is shown instead.
+  isLatestAvailable: boolean;
+}
+
+function isBundle(value: unknown): value is DailyQuoteBundle {
+  const bundle = value as DailyQuoteBundle | null;
+  return Boolean(bundle && typeof bundle.date === 'string' && bundle.languages && typeof bundle.languages === 'object');
+}
+
+// undefined means "not published" (404, or something that is not JSON); other failures throw.
+async function fetchJson(file: string): Promise<unknown | undefined> {
+  const response = await fetch(`${CONTENT_URL}${file}`, {
+    cache: 'no-cache',
+    headers: { Accept: 'application/json' },
   });
-}
-
-function getBundleKey(date: string): string {
-  return `bundle_${date}`;
-}
-
-export async function getBundle(date: string): Promise<DailyQuoteBundle | null> {
-  const archivedBundle = getArchivedBundle(date);
-  if (archivedBundle) {
-    return archivedBundle;
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error(`Failed to load ${file}: HTTP ${response.status}`);
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
   }
+}
 
-  if (hasArchivedContent()) {
+function readCachedBundle(date: string): DailyQuoteBundle | null {
+  try {
+    const raw = localStorage.getItem(BUNDLE_PREFIX + date);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return isBundle(parsed) ? parsed : null;
+  } catch {
     return null;
   }
-
-  const key = getBundleKey(date);
-  
-  // 1. Try to load from localStorage (offline-first)
-  const cachedRaw = localStorage.getItem(key);
-  if (cachedRaw) {
-    try {
-      console.log(`Loaded from cache for date: ${date}`);
-      return JSON.parse(cachedRaw) as DailyQuoteBundle;
-    } catch (e) {
-      console.error("Failed to parse cached bundle", e);
-      // If parsing fails, remove the corrupted item
-      localStorage.removeItem(key);
-    }
-  }
-
-  // 2. If not in cache, fetch from "network"
-  const bundle = await fetchBundleFromGist(date);
-  if (bundle) {
-    // 3. Save to localStorage for future offline access
-    try {
-      localStorage.setItem(key, JSON.stringify(bundle));
-      console.log(`Saved to cache for date: ${date}`);
-    } catch (e) {
-      console.error("Failed to save bundle to localStorage", e);
-    }
-  }
-  
-  return bundle;
 }
 
-export function listSavedDates(): string[] {
-  if (hasArchivedContent()) {
-    return listReachedArchiveDates(getLocalDateKey());
-  }
-
+function listCachedBundleDates(): string[] {
   const dates: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && key.startsWith('bundle_')) {
-      dates.push(key.replace('bundle_', ''));
+    if (key?.startsWith(BUNDLE_PREFIX)) {
+      const date = key.slice(BUNDLE_PREFIX.length);
+      if (isDateKey(date)) dates.push(date);
     }
   }
-  // Also add mock data keys that might not be in localStorage yet
-  Object.keys(MOCK_DATA).forEach(date => {
-      if (!dates.includes(date)) {
-          dates.push(date);
-      }
-  });
+  return dates;
+}
 
-  // Sort descending (most recent first) and remove duplicates
-  return [...new Set(dates)].sort((a, b) => b.localeCompare(a));
+function cacheBundle(date: string, bundle: DailyQuoteBundle): void {
+  try {
+    localStorage.setItem(BUNDLE_PREFIX + date, JSON.stringify(bundle));
+    const dates = listCachedBundleDates().sort();
+    for (const old of dates.slice(0, Math.max(0, dates.length - MAX_CACHED_DAYS))) {
+      localStorage.removeItem(BUNDLE_PREFIX + old);
+    }
+  } catch (e) {
+    console.error('Failed to cache bundle', e);
+  }
+}
+
+function readCachedIndex(): string[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(INDEX_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter(isDateKey) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Network first so a corrected day shows up; the saved copy keeps the app working offline.
+export async function getBundle(date: string): Promise<DailyQuoteBundle | null> {
+  try {
+    const data = await fetchJson(`${date}.json`);
+    if (isBundle(data)) {
+      cacheBundle(date, data);
+      return data;
+    }
+    return readCachedBundle(date);
+  } catch (error) {
+    const cached = readCachedBundle(date);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+// Published dates up to and including `upTo`, newest first. Future pre-generated days stay hidden.
+export async function listAvailableDates(upTo: string): Promise<string[]> {
+  let dates: string[];
+  try {
+    const data = await fetchJson('index.json');
+    if (Array.isArray(data)) {
+      dates = data.filter(isDateKey);
+      try {
+        localStorage.setItem(INDEX_KEY, JSON.stringify(dates));
+      } catch (e) {
+        console.error('Failed to cache content index', e);
+      }
+    } else {
+      dates = readCachedIndex();
+    }
+  } catch {
+    dates = [...readCachedIndex(), ...listCachedBundleDates()];
+  }
+  return [...new Set(dates)].filter((date) => date <= upTo).sort((a, b) => b.localeCompare(a));
+}
+
+// The page for `date`, or the latest earlier published page when `date` is not published yet.
+export async function getContentForDate(date: string): Promise<ContentForDate | null> {
+  let failure: unknown;
+  try {
+    const bundle = await getBundle(date);
+    if (bundle) return { bundle, date, isLatestAvailable: false };
+  } catch (error) {
+    failure = error;
+  }
+
+  const earlier = (await listAvailableDates(date)).filter((d) => d < date).slice(0, MAX_FALLBACK_TRIES);
+  for (const earlierDate of earlier) {
+    try {
+      const bundle = await getBundle(earlierDate);
+      if (bundle) return { bundle, date: earlierDate, isLatestAvailable: true };
+    } catch {
+      // try the next earlier day
+    }
+  }
+
+  if (failure) throw failure;
+  return null;
 }

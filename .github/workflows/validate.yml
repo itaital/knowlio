@@ -25,14 +25,13 @@ jobs:
 
       - name: Check scripts
         run: |
-          node --check scripts/importContentArchive.mjs
-          node --check scripts/validateContentArchive.mjs
-          node --check scripts/archiveCoverageReport.mjs
-          node --check scripts/generateStaticArchive.mjs
+          node --check scripts/generateDailyContent.mjs
+          node --check scripts/validateContent.mjs
+          node --check scripts/lib/content.mjs
+          node --check scripts/lib/contentStore.mjs
+          node --check scripts/lib/gemini.mjs
           node --check public/service-worker.js
 
-      - name: Report archive coverage
-        run: npm run report:archive
-
+      # Validates public/content, runs the generator/validator unit tests, then builds.
       - name: Run tests
         run: npm test

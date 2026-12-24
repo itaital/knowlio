@@ -13,7 +13,9 @@ type View = 'home' | 'history';
 
 function App() {
   const [view, setView] = useState<View>('home');
-  const [language, setLanguage] = useLocalStorage<Language>('knowlio-lang', Language.ENGLISH);
+  const [storedLanguage, setLanguage] = useLocalStorage<Language>('knowlio-lang', Language.ENGLISH);
+  // Older versions also offered es/fr/de/tr; anything unsupported falls back to English.
+  const language = SUPPORTED_LANGUAGES.some(l => l.code === storedLanguage) ? storedLanguage : Language.ENGLISH;
   const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('knowlio-theme', 'light');
   const [notificationPermission, setNotificationPermission] = useState('default');
 

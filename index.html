@@ -20,27 +20,9 @@
         }
       }
     </script>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
-  }
-}
-</script>
-</head>
+  </head>
   <body class="bg-slate-50 dark:bg-slate-900">
     <div id="root"></div>
-    <script type="module">
-      if (location.hostname.endsWith('github.io')) {
-        const appScript = document.createElement('script');
-        appScript.type = 'module';
-        appScript.src = '/knowlio/assets/index2.js';
-        document.body.appendChild(appScript);
-      } else {
-        import('/index.tsx');
-      }
-    </script>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>

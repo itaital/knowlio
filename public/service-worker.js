@@ -1,4 +1,4 @@
-const CACHE_NAME = 'knowlio-cache-v2';
+const CACHE_NAME = 'knowlio-cache-v3';
 const appScope = self.registration.scope;
 const indexUrl = new URL('index.html', appScope).toString();
 const urlsToCache = [
@@ -7,6 +7,18 @@ const urlsToCache = [
   new URL('manifest.json', appScope).toString(),
   new URL('icon.svg', appScope).toString()
 ];
+
+function isContentRequest(url) {
+  return url.origin === self.location.origin && /\/content\/[^/]+\.json$/.test(url.pathname);
+}
+
+function cacheResponse(request, response) {
+  if (response.ok || response.type === 'opaque') {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+  }
+  return response;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,6 +32,10 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -33,17 +49,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Daily content changes every day: network first, saved copy only when offline.
+  if (isContentRequest(new URL(event.request.url))) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => cacheResponse(event.request, response))
+        .catch(() =>
+          caches.match(event.request, { ignoreVary: true }).then((cached) => cached || Response.error())
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
         if (response) {
           return response;
         }
-        return fetch(event.request).then((networkResponse) => {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return networkResponse;
-        });
+        return fetch(event.request).then((networkResponse) => cacheResponse(event.request, networkResponse));
       }
     )
   );

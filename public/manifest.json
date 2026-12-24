@@ -3,7 +3,7 @@
   "name": "Knowlio - Daily Knowledge",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "icon.svg",
       "type": "image/svg+xml",
       "sizes": "any"
     }
