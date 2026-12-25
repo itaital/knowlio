@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -31,6 +34,83 @@ jobs:
             node --check "$file"
           done
 
-      # Validates public/content, runs the script unit tests, typecheck and ESLint, then builds.
+      # Content validation, script tests, typecheck, ESLint, browser unit tests, build and
+      # end-to-end tests of the build.
       - name: Run tests
         run: npm test
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results
+            .vitest
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Firestore security rules, the push sender and the app's push flow against the Firebase emulators.
+  firebase-emulators:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The Firestore emulator of firebase-tools 16 needs Java 25 or newer.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Cache emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-16.0.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run rules, sender and push flow tests
+        run: npm run test:emulators
+
+  lighthouse:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Accessibility must stay at 100 (lighthouserc.json).
+      - name: Lighthouse
+        run: npm run test:lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/reports
+          retention-days: 7
+          if-no-files-found: ignore

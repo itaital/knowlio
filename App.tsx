@@ -1,101 +1,101 @@
-import React, { useState, useEffect } from 'react';
-import Home from './components/Home';
-import History from './components/History';
+import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
+import History from './components/History';
+import Home from './components/Home';
+import LegalPage from './components/LegalPage';
+import NotificationBanner from './components/NotificationBanner';
+import Saved from './components/Saved';
+import SettingsDialog from './components/SettingsDialog';
 import UpdatePrompt from './components/UpdatePrompt';
-import { useLocalStorage } from './hooks/useLocalStorage';
 import { useI18n } from './i18n/I18nProvider';
-import { getBundle } from './services/factsService';
-import { knowlioLogoSvg } from './components/Icon';
-import { getLocalDateKey } from './services/dateUtils';
+import { LEGAL_PAGES } from './i18n/pages';
+import { syncPush } from './services/push';
+import { type View, isPlainClick, viewHref, useRoute } from './services/routes';
+import { useStoredValue } from './services/storage';
+import { recordVisit } from './services/streak';
+import { applyTextSize, textSizeStore } from './services/textSize';
+import { applyTheme, themeStore } from './services/theme';
 
-
-type View = 'home' | 'history';
+const APP_TITLE = 'Knowlio - Daily Knowledge';
 
 function App() {
-  const [view, setView] = useState<View>('home');
-  const { t } = useI18n();
-  const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('knowlio-theme', 'light');
-  const [notificationPermission, setNotificationPermission] = useState(() =>
-    'Notification' in window ? Notification.permission : 'default',
+  const [view, navigate] = useRoute();
+  const { t, language } = useI18n();
+  const theme = useStoredValue(themeStore);
+  const textSize = useStoredValue(textSizeStore);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => applyTextSize(textSize), [textSize]);
+
+  // The streak counts local days the app was opened, including a tab left open overnight.
+  useEffect(() => {
+    recordVisit();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') recordVisit();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    void syncPush(language);
+  }, [language]);
+
+  useEffect(() => {
+    const titles: Record<View, string> = {
+      home: APP_TITLE,
+      history: `${t('nav.history')} - Knowlio`,
+      saved: `${t('nav.saved')} - Knowlio`,
+      about: `${LEGAL_PAGES[language].about.title} - Knowlio`,
+      privacy: `${LEGAL_PAGES[language].privacy.title} - Knowlio`,
+    };
+    document.title = titles[view];
+  }, [view, language, t]);
+
+  const toggleTheme = () => themeStore.set((previous) => (previous === 'light' ? 'dark' : 'light'));
+
+  const footerLink = (target: View, text: string) => (
+    <a
+      href={viewHref(target)}
+      onClick={(event) => {
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        navigate(target);
+      }}
+      aria-current={view === target ? 'page' : undefined}
+      className="underline-offset-2 hover:underline"
+    >
+      {text}
+    </a>
   );
 
-  const requestNotificationPermission = () => {
-    if (!('Notification' in window)) {
-      alert(t('notifications.unsupported'));
-      return;
-    }
-    Notification.requestPermission().then(permission => {
-      setNotificationPermission(permission);
-    });
-  };
-
-  useEffect(() => {
-    const notificationInterval = setInterval(() => {
-      if (notificationPermission !== 'granted') return;
-
-      const now = new Date();
-      // Check if it's 8:00 AM
-      if (now.getHours() === 8 && now.getMinutes() === 0) {
-        const todayStr = getLocalDateKey(now);
-        const notifiedKey = `notified_for_${todayStr}`;
-
-        if (!localStorage.getItem(notifiedKey)) {
-          // Pre-fetch data for offline access then show notification
-          getBundle(todayStr).then((bundle) => {
-            if (bundle) {
-               const iconUrl = `data:image/svg+xml;base64,${btoa(knowlioLogoSvg)}`;
-               new Notification('🧠 Knowlio', {
-                body: t('notifications.ready'),
-                icon: iconUrl,
-              });
-              localStorage.setItem(notifiedKey, 'true');
-            }
-          });
-        }
-      }
-    }, 60000); // Check every minute
-
-    return () => clearInterval(notificationInterval);
-  }, [notificationPermission, t]);
-
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
-  
-  const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
-  };
+  const isLegal = view === 'about' || view === 'privacy';
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300">
       <Header
         currentView={view}
-        onNavigate={setView}
+        onNavigate={navigate}
         currentTheme={theme}
         onToggleTheme={toggleTheme}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
-       {notificationPermission === 'default' && (
-        <div className="bg-yellow-100 dark:bg-yellow-900/50 border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-200 p-4 mx-4 sm:mx-6 md:mx-8 my-4 rounded-r-lg shadow-md" role="alert">
-          <div className="flex justify-between items-center">
-            <div>
-              <p className="font-bold">{t('notifications.title')}</p>
-              <p className="text-sm">{t('notifications.description')}</p>
-            </div>
-            <button onClick={requestNotificationPermission} className="ms-4 px-3 py-1 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600 transition-colors">
-              {t('notifications.enable')}
-            </button>
-          </div>
-        </div>
-      )}
+      {!isLegal && <NotificationBanner />}
       <main className="p-4 sm:p-6 md:p-8">
         {view === 'home' && <Home />}
         {view === 'history' && <History />}
+        {view === 'saved' && <Saved />}
+        {isLegal && <LegalPage kind={view} onNavigate={navigate} />}
       </main>
-      <footer className="text-center p-4 text-slate-500 dark:text-slate-400 text-sm">
+      <footer className="text-center p-4 text-slate-600 dark:text-slate-400 text-sm space-y-2">
+        <nav aria-label={t('settings.links')} className="flex justify-center gap-4">
+          {footerLink('about', t('footer.about'))}
+          {footerLink('privacy', t('footer.privacy'))}
+        </nav>
         <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
       </footer>
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onNavigate={navigate} />
       <UpdatePrompt />
     </div>
   );

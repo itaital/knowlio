@@ -1,13 +1,17 @@
 name: Publish site
 
-# Builds the app once and publishes it to Firebase Hosting and GitHub Pages.
-# Called by deploy.yml (push to master) and daily-content.yml (after new content).
+# Builds the app once and publishes it to Firebase Hosting and GitHub Pages, then checks the
+# live sites. Called by deploy.yml (push to master) and daily-content.yml (after new content).
 #
-# Repository settings used:
-#   secrets.FIREBASE_SERVICE_ACCOUNT  JSON key of a service account allowed to deploy Hosting.
-#                                     While it is missing, the Firebase job is skipped.
+# Repository settings used (all optional; see docs/setup.md):
+#   secrets.FIREBASE_SERVICE_ACCOUNT  JSON key of the deploy service account. While it is missing,
+#                                     the Firebase job is skipped.
 #   vars.SITE_URL                     Public URL (default https://knowlio-app-97a42.web.app).
 #   vars.PAGES_MODE                   "redirect" turns GitHub Pages into a redirect to SITE_URL.
+#   vars.VITE_*                       Build-time app settings: Firebase web config and VAPID key
+#                                     (push notifications), Cloudflare analytics token, report form
+#                                     link and contact email. A feature whose variables are missing
+#                                     is turned off.
 
 on:
   workflow_call:
@@ -25,6 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_URL: ${{ vars.SITE_URL }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
+      VITE_CF_ANALYTICS_TOKEN: ${{ vars.VITE_CF_ANALYTICS_TOKEN }}
+      VITE_REPORT_FORM_URL: ${{ vars.VITE_REPORT_FORM_URL }}
+      VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
 
     steps:
       - name: Checkout
@@ -41,8 +52,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate content, typecheck, lint, test and build
+      # Content validation, script tests, typecheck, lint, browser unit tests, build and
+      # end-to-end tests of the build (in the runner's Google Chrome).
+      - name: Test and build
         run: npm test
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results
+            .vitest
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Prepare GitHub Pages site
         run: npm run pages:prepare
@@ -77,6 +101,19 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+      - name: Checkout
+        if: vars.PAGES_MODE != 'redirect'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: scripts
+
+      - name: Check the live GitHub Pages site
+        if: vars.PAGES_MODE != 'redirect'
+        run: node scripts/smokeCheck.mjs --url="${PAGE_URL}"
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+
   firebase:
     needs: build
     runs-on: ubuntu-latest
@@ -86,12 +123,19 @@ jobs:
         id: credentials
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
           if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set; skipping the Firebase Hosting deploy."
+          fi
+          # Firestore (push subscriptions) is only deployed once push notifications are set up.
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ] && [ -n "$FIREBASE_APP_ID" ]; then
+            echo "firestore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "firestore=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout
@@ -100,12 +144,30 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
+      - name: Setup Node
+        if: steps.credentials.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Download build
         if: steps.credentials.outputs.configured == 'true'
         uses: actions/download-artifact@v4
         with:
           name: firebase-site
           path: dist
+
+      # Security rules first: the new app version may rely on them.
+      - name: Deploy Firestore rules and indexes
+        if: steps.credentials.outputs.firestore == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          trap 'rm -f "$key"' EXIT
+          GOOGLE_APPLICATION_CREDENTIALS="$key" npx --yes firebase-tools@16.0.1 deploy \
+            --only firestore --project "$FIREBASE_PROJECT_ID" --non-interactive
 
       - name: Deploy to Firebase Hosting
         if: steps.credentials.outputs.configured == 'true'
@@ -114,3 +176,9 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: ${{ env.FIREBASE_PROJECT_ID }}
           channelId: live
+
+      # Fails the run if the live site does not serve the app, the privacy policy, today's day
+      # and the newest day of this build.
+      - name: Check the live Firebase site
+        if: steps.credentials.outputs.configured == 'true'
+        run: node scripts/smokeCheck.mjs --url="https://${FIREBASE_PROJECT_ID}.web.app" --dist=dist

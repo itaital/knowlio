@@ -12,6 +12,17 @@
         base.href = location.pathname.indexOf(pagesBase) === 0 ? pagesBase : '/';
         document.head.appendChild(base);
       })();
+      // Saved theme and text size before the first paint (same keys and values as services/theme.ts
+      // and services/textSize.ts).
+      (function () {
+        try {
+          var root = document.documentElement;
+          if (JSON.parse(localStorage.getItem('knowlio-theme')) === 'dark') root.classList.add('dark');
+          var sizes = { large: '115%', xlarge: '130%' };
+          var size = JSON.parse(localStorage.getItem('knowlio-text-size'));
+          if (sizes[size]) root.style.fontSize = sizes[size];
+        } catch (e) {}
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Knowlio - Daily Knowledge</title>

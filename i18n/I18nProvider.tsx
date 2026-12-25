@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import {
   type AppLocale,
   type LanguageCode,
+  LANGUAGE_URL_PARAM,
   LOCALES,
   formatDateKey,
   getInitialLanguage,
@@ -28,6 +29,12 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setLanguage = useCallback((code: LanguageCode) => {
     storeLanguage(code);
     setLanguageState(code);
+    // A ?lang= link only sets the starting language; the user's own choice wins from now on.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(LANGUAGE_URL_PARAM)) {
+      url.searchParams.delete(LANGUAGE_URL_PARAM);
+      window.history.replaceState(window.history.state, '', url);
+    }
   }, []);
 
   const locale = getLocale(language);

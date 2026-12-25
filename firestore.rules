@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Knowlio stores nothing in Firestore except push subscriptions (see docs/push-notifications.md).
+// pushSubscriptions/{uid}: one document per anonymous Firebase Auth user.
+//   token       FCM registration token
+//   language    'en' or 'he'
+//   timeZone    IANA time zone, e.g. 'Asia/Jerusalem'
+//   createdAt   server time of creation
+//   updatedAt   server time of the last change
+//   nextSendAt  when the sender next looks at this subscription (set to the creation time by the
+//               app, then managed by the sender with the Admin SDK, which bypasses these rules)
+//   lastSentDate  YYYY-MM-DD local date of the last notification (sender only)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pushSubscriptions/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validSettings(data) {
+        return data.token is string
+          && data.token.size() > 0
+          && data.token.size() <= 4096
+          && data.language in ['en', 'he']
+          && data.timeZone is string
+          && data.timeZone.size() <= 64
+          && data.timeZone.matches('^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$')
+          && data.updatedAt == request.time;
+      }
+
+      // Users can read their own subscription (to check it), never list or read others.
+      allow get: if isOwner();
+      allow list: if false;
+
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['token', 'language', 'timeZone', 'createdAt', 'updatedAt', 'nextSendAt'])
+        && request.resource.data.keys().hasAll(['token', 'language', 'timeZone', 'createdAt', 'updatedAt', 'nextSendAt'])
+        && validSettings(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.nextSendAt == request.time;
+
+      // Only the token, language and time zone can change; the schedule belongs to the sender.
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['token', 'language', 'timeZone', 'updatedAt'])
+        && validSettings(request.resource.data);
+
+      allow delete: if isOwner();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

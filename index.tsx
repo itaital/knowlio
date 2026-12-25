@@ -2,6 +2,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { ToastProvider } from './components/Toast';
 import { I18nProvider } from './i18n/I18nProvider';
 import './index.css';
 
@@ -11,11 +12,14 @@ if (!rootElement) {
 }
 
 // The service worker is registered by components/UpdatePrompt (vite-plugin-pwa).
+// The static about/privacy pages ship pre-rendered HTML in #root; React replaces it.
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <I18nProvider>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </I18nProvider>
   </React.StrictMode>
 );

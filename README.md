@@ -1,8 +1,22 @@
 # Knowlio
 
-Knowlio is a daily knowledge page in **English and Hebrew**: three quotes, short biographies of their authors, and five interesting facts. Everyone sees the same page for the same calendar date (each user's own local date).
+Knowlio is a daily knowledge page in **English and Hebrew**: three quotes, short biographies of their authors, and five interesting facts. Everyone sees the same page for the same calendar date (each user's own local date). It is free, has no ads and no accounts, installs as an app (PWA) and works offline.
 
-The site is static. There is no server and no database: a scheduled GitHub Action generates the content and stores it as JSON files in this repository. The built site is published to **Firebase Hosting** (production) and to **GitHub Pages** (until the cutover). See [`docs/hosting.md`](docs/hosting.md).
+The site is static. Daily content is not in a database: a scheduled GitHub Action generates it and stores it as JSON files in this repository. The built site is published to **Firebase Hosting** (production) and to **GitHub Pages** (until the cutover). See [`docs/hosting.md`](docs/hosting.md). The only server-side data is the optional push notification subscriptions in Cloud Firestore.
+
+## Features
+
+- **Today and History**: today's page in the user's local date, or the latest published day with a note; earlier days in History.
+- **Saved**: a heart on every quote, fact and person keeps it (with its date and language) on the device.
+- **Share as image**: a branded picture of one item (language, right-to-left and dark mode aware) through the phone's share sheet, or downloaded with the text copied. "Share quotes" still shares all of today's quotes as text.
+- **Report a mistake**: a flag on every item opens a pre-filled Google Form (or a GitHub issue until the form is set up).
+- **Quote sources**: a "Source" link to Wikiquote when the day records one.
+- **Daily streak**: days in a row the app was opened on this device, shown in the header.
+- **Settings**: three text sizes, light or dark mode, and daily push notifications at about 8 AM local time (Firebase Cloud Messaging, opt-in). See [`docs/push-notifications.md`](docs/push-notifications.md).
+- **About** and **Privacy policy** pages in both languages, also as static pages at `/about/` and `/privacy/` for the Google Play listing.
+- Cookieless analytics (Cloudflare Web Analytics), only when its token is set.
+
+Owner setup for all of these, in order: [`docs/setup.md`](docs/setup.md).
 
 ## How the daily flow works
 
@@ -27,19 +41,34 @@ Details, validation rules and troubleshooting: [`docs/daily-content.md`](docs/da
 3. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
 4. Open the **Actions** tab, choose **Daily content**, then **Run workflow** (on `master`). This creates the first days and deploys the site. After that it runs by itself every day.
 5. Set up the Firebase deploy: follow [Set up the Firebase deploy](docs/hosting.md#set-up-the-firebase-deploy-once) (creates the `FIREBASE_SERVICE_ACCOUNT` secret). Until then, deploys skip Firebase and only update GitHub Pages.
+6. Turn on the optional services (contact email, report form, analytics, push notifications): [`docs/setup.md`](docs/setup.md).
 
-Optional: set a repository variable `GEMINI_MODEL` (Settings > Secrets and variables > Actions > Variables) to use a different Gemini model. The default is `gemini-helium`. `SITE_URL` and `PAGES_MODE` are described in [`docs/hosting.md`](docs/hosting.md).
+Optional: set a repository variable `GEMINI_MODEL` (Settings > Secrets and variables > Actions > Variables) to use a different Gemini model. The default is `gemini-helium`. `SITE_URL` and `PAGES_MODE` are described in [`docs/hosting.md`](docs/hosting.md); the `VITE_*` variables in [`docs/setup.md`](docs/setup.md).
 
 ## Run locally
 
-Prerequisite: Node.js 22.
+Prerequisites: Node.js 22 and Google Chrome (the tests run in it).
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # validate content + script tests + typecheck + ESLint + production build
+npm test             # everything below except the emulator and Lighthouse checks
 npm run build && npm run preview   # production build with the service worker
 ```
+
+Optional settings for local runs go in `.env.local` (copy [`.env.example`](.env.example)).
+
+| Command | What it runs |
+| --- | --- |
+| `npm run validate:content` | Content rules for `public/content/` |
+| `npm run test:scripts` | Node tests for the generator, sender, smoke check (`scripts/tests/`) |
+| `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
+| `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links, sharing |
+| `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy |
+| `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+) |
+| `npm run test:lighthouse` | Lighthouse CI on the build (accessibility must be 100) |
+
+`npm test` runs the first five plus the build. CI (`validate.yml`) also runs the emulator and Lighthouse checks. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's own browser instead of Chrome (`npx playwright install chromium`).
 
 Generate content locally (needs a key; the key is only read from the environment and never reaches the browser bundle):
 
@@ -49,17 +78,17 @@ GEMINI_API_KEY=... npm run generate:content
 npm run validate:content
 ```
 
-Preview a specific day in the app with `?date=YYYY-MM-DD`, for example `http://localhost:3000/?date=2026-01-15`.
+Preview a specific day in the app with `?date=YYYY-MM-DD`, for example `http://localhost:3000/?date=2026-01-15`. Add `&lang=he` to open it in Hebrew without changing the saved language.
 
 ## Languages
 
-The app starts in the language the user picked before; otherwise Hebrew when the device language is Hebrew, else English. All UI text lives in `i18n/locales/<code>.ts` and is read with `t('key')` from `useI18n()`; `i18n/languages.ts` holds the single list of languages (name, direction, date format).
+The app starts in the language the user picked before; otherwise Hebrew when the device language is Hebrew, else English. All UI text lives in `i18n/locales/<code>.ts` and is read with `t('key')` from `useI18n()`; `i18n/languages.ts` holds the single list of languages (name, direction, date format). The About and Privacy texts are in `i18n/pages/<code>.ts`.
 
 To add a language (for example Arabic `ar` or Russian `ru`):
 
-1. Copy `i18n/locales/he.ts` to `i18n/locales/<code>.ts`, set `code`, `nativeName`, `dir` and `dateLocale`, and translate every message. TypeScript reports any missing key.
-2. Add it to `LOCALES` in `i18n/languages.ts`.
-3. Make the content pipeline generate the same language code in `public/content/*.json`.
+1. Copy `i18n/locales/he.ts` to `i18n/locales/<code>.ts`, set `code`, `nativeName`, `dir` and `dateLocale`, and translate every message. TypeScript reports any missing key. Do the same for `i18n/pages/he.ts` (About and Privacy).
+2. Add it to `LOCALES` in `i18n/translate.ts` and `LEGAL_PAGES` in `i18n/pages/index.ts`.
+3. Make the content pipeline generate the same language code in `public/content/*.json`, and allow it in `firestore.rules` and `scripts/lib/push.mjs` (push notifications).
 
 ## Project layout
 
@@ -69,11 +98,16 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `scripts/generateDailyContent.mjs` | Fills missing days using an AI provider |
 | `scripts/lib/gemini.mjs` | The only module that talks to Gemini (replaceable) |
 | `scripts/validateContent.mjs`, `scripts/lib/content.mjs` | Content rules used by the generator, CI and `npm test` |
-| `scripts/tests/` | Offline tests for the generator, Gemini client and validator |
+| `scripts/tests/` | Offline tests for the generator, Gemini client, validator, push sender and smoke check |
+| `scripts/sendDailyPush.mjs`, `scripts/lib/push.mjs` | Hourly push notification sender |
+| `scripts/smokeCheck.mjs` | Post-deploy check of the live site |
 | `scripts/generateIcons.mjs`, `scripts/captureScreenshots.mjs` | Regenerate icons, favicon, Open Graph image and store screenshots |
 | `scripts/preparePages.mjs` | Builds the GitHub Pages artifact (full app or redirect) |
-| `services/factsService.ts` | Fetches and caches content in the app |
-| `i18n/` | Languages, UI dictionaries and the `t()` helper |
-| `service-worker.ts` | Offline cache and update flow (Workbox) |
-| `firebase.json` | Firebase Hosting rewrites and cache headers |
-| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push), `publish-site.yml` (shared build and deploy), `validate.yml` |
+| `components/` | React UI (`ItemActions.tsx`: save, share, report; `Saved.tsx`; `SettingsDialog.tsx`; `LegalPage.tsx`) |
+| `services/` | App logic: content fetching (`factsService.ts`), favorites, streak, text size, share card, report links, routes, push |
+| `config.ts` | Build-time settings from the `VITE_*` variables |
+| `i18n/` | Languages, UI dictionaries, the `t()` helper and the About/Privacy texts |
+| `service-worker.ts` | Offline cache, update flow and push notifications (Workbox) |
+| `firebase.json`, `firestore.rules`, `firestore.indexes.json` | Firebase Hosting, Firestore security rules and emulator settings |
+| `tests/` | `unit/` (Vitest in the browser), `e2e/` (Playwright), `rules/` and `emulator-e2e/` (Firebase emulators) |
+| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push), `publish-site.yml` (shared build, deploy and live check), `daily-push.yml` (hourly notifications), `validate.yml` |

@@ -2,9 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getContentForDate } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
-import QuoteCard from './QuoteCard';
-import KnowledgeCard from './KnowledgeCard';
-import WhoWereTheyCard from './WhoWereTheyCard';
+import DayContent from './DayContent';
 import LoadingSpinner from './LoadingSpinner';
 import { getContentDateKey } from '../services/dateUtils';
 
@@ -13,6 +11,7 @@ type LoadError = 'missing' | 'failed' | null;
 const Home: React.FC = () => {
   const { t, language, locale, formatDate } = useI18n();
   const [bundle, setBundle] = useState<DailyQuoteBundle | null>(null);
+  const [contentDate, setContentDate] = useState<string>('');
   const [latestDate, setLatestDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<LoadError>(null);
@@ -25,6 +24,7 @@ const Home: React.FC = () => {
       const result = await getContentForDate(getContentDateKey());
       if (result) {
         setBundle(result.bundle);
+        setContentDate(result.date);
         setLatestDate(result.isLatestAvailable ? result.date : null);
       } else {
         setBundle(null);
@@ -60,11 +60,11 @@ const Home: React.FC = () => {
         ? t('home.missing')
         : t('home.failed');
     return (
-      <div className="text-center text-red-500 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
+      <div className="text-center text-red-600 dark:text-red-400 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
         <p>{message}</p>
         <button
           onClick={fetchTodayBundle}
-          className="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-md hover:bg-indigo-600 transition-colors"
+          className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
         >
           {t('home.refresh')}
         </button>
@@ -93,9 +93,7 @@ const Home: React.FC = () => {
           {t('home.latestAvailable', { date: latestLabel })}
         </p>
       )}
-      <QuoteCard quotes={content.quoteOfTheDay} />
-      <KnowledgeCard items={content.interestingKnowledge} />
-      <WhoWereTheyCard people={content.whoWereThey} />
+      <DayContent content={content} date={contentDate || bundle.date} language={language} />
     </div>
   );
 };

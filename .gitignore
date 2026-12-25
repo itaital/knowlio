@@ -26,4 +26,11 @@ dist-ssr
 # Build outputs and local Firebase state
 pages-dist
 dev-dist
+dist-emulator
 .firebase/
+
+# Test output
+.vitest/
+test-results/
+playwright-report/
+.lighthouseci/

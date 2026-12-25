@@ -1,0 +1,67 @@
+name: Daily push
+
+# Sends the daily notification to subscribers whose local time is between 08:00 and 12:00, in
+# their language, at most once per local day (scripts/sendDailyPush.mjs, docs/push-notifications.md).
+# Runs every hour. Until push notifications are set up (docs/setup.md) it only prints a notice.
+#
+# Repository settings used:
+#   secrets.FIREBASE_SERVICE_ACCOUNT  service account with the Firestore and Cloud Messaging roles
+#   vars.VITE_FIREBASE_APP_ID         set once the Firebase web app is registered
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only report what would be sent (nothing is sent or changed)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Never two senders at once.
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ] && [ -n "$FIREBASE_APP_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Push notifications are not set up (FIREBASE_SERVICE_ACCOUNT secret and VITE_FIREBASE_APP_ID variable); nothing to send."
+          fi
+
+      - name: Checkout
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.config.outputs.configured == 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Send notifications
+        if: steps.config.outputs.configured == 'true'
+        run: node scripts/sendDailyPush.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

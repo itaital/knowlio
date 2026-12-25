@@ -2,9 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getBundle, listAvailableDates } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
-import QuoteCard from './QuoteCard';
-import KnowledgeCard from './KnowledgeCard';
-import WhoWereTheyCard from './WhoWereTheyCard';
+import DayContent from './DayContent';
 import LoadingSpinner from './LoadingSpinner';
 import { Icon } from './Icon';
 import { getContentDateKey } from '../services/dateUtils';
@@ -90,9 +88,7 @@ const History: React.FC = () => {
 
       {bundle && content && !loading && (
         <div className="space-y-6 animate-fade-in">
-          <QuoteCard quotes={content.quoteOfTheDay} />
-          <KnowledgeCard items={content.interestingKnowledge} />
-          <WhoWereTheyCard people={content.whoWereThey} />
+          <DayContent content={content} date={selectedDate} language={language} />
         </div>
       )}
       

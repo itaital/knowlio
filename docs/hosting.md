@@ -15,14 +15,22 @@ Daily content stays in GitHub: the JSON files in `public/content/` are part of t
 push to master ───────────────> deploy.yml ────────┐
 daily-content.yml (new content) ───────────────────┤
                                                    v
-                          publish-site.yml: npm test (content, tests, typecheck, lint, build)
+           publish-site.yml: npm test (content, tests, typecheck, lint, unit, build, e2e)
                                    │                                  │
-                     Firebase Hosting (live channel)         GitHub Pages (app or redirect)
-                     skipped while FIREBASE_SERVICE_ACCOUNT
-                     is not set
+                     Firestore rules + indexes (only once        GitHub Pages (app or redirect)
+                     push notifications are set up)                    │
+                                   │                             live check (app mode)
+                     Firebase Hosting (live channel)
+                                   │
+                     live check of https://knowlio-app-97a42.web.app
+                     (skipped while FIREBASE_SERVICE_ACCOUNT is not set)
 ```
 
 The build uses a relative base (`./`), so it works at `/` (Firebase) and at `/knowlio/` (Pages) without rebuilding.
+
+### Live check
+
+After each deploy, `scripts/smokeCheck.mjs` fetches the live site and fails the run unless it serves the app shell, the privacy policy, `content/index.json`, today's day (UTC date) and the newest day. On Firebase it also checks that the live index already lists the newest day of the build that was just deployed, so a stale copy is noticed. It retries for about 90 seconds. Run it by hand with `npm run smoke -- --url=https://knowlio-app-97a42.web.app`.
 
 ## Repository settings
 
@@ -34,6 +42,7 @@ All in **Settings > Secrets and variables > Actions**.
 | `FIREBASE_SERVICE_ACCOUNT` | Secret | Full JSON key of the deploy service account (below) |
 | `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. Used for Open Graph tags, the canonical link and the Pages redirect |
 | `PAGES_MODE` | Variable (optional) | `redirect` turns GitHub Pages into a redirect to `SITE_URL`. Anything else (or unset) keeps the full app on Pages |
+| `VITE_CONTACT_EMAIL`, `VITE_REPORT_FORM_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` | Variables (optional) | Build-time app settings: contact email, report form, analytics, push notifications. See [setup.md](setup.md) |
 
 ## Set up the Firebase deploy (once)
 
@@ -47,6 +56,8 @@ All in **Settings > Secrets and variables > Actions**.
 5. In the list, click the new `github-deploy@knowlio-app-97a42.iam.gserviceaccount.com` account, open the **Keys** tab, click **Add key > Create new key**, choose **JSON**, then **Create**. A `.json` file downloads.
 6. In GitHub open **itaital/knowlio > Settings > Secrets and variables > Actions > Secrets > New repository secret**. Name: `FIREBASE_SERVICE_ACCOUNT`. Secret: paste the whole content of the JSON file. Click **Add secret**. Then delete the downloaded file.
 7. Open **Actions > Deploy Site > Run workflow** on `master`. When it finishes, the **firebase** job shows a deploy and `https://knowlio-app-97a42.web.app` serves the app.
+
+These three roles are enough for Hosting. Daily push notifications need four more roles on the same account (Cloud Datastore User, Firebase Cloud Messaging API Admin, Firebase Rules Admin, Cloud Datastore Index Admin): see [setup.md, step 6.5](setup.md#65-give-the-deploy-service-account-the-extra-roles).
 
 If step 5 says key creation is disabled by an organisation policy, the project belongs to an organisation that blocks keys. Use the keyless Workload Identity Federation option described in the [action's documentation](https://github.com/FirebaseExtended/action-hosting-deploy#authenticate-with-workload-identity-federation-recommended).
 
@@ -78,13 +89,23 @@ To undo, delete the `PAGES_MODE` variable and deploy again.
 
 Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. Deeper paths such as `/some/old/link` (for example old Pages links forwarded after the cutover) open the app at that same URL: a small script at the top of `index.html` adds a `<base>` element pointing at the app root, so assets, content and the service worker still load from the root. The browser's preload scanner can request `…/<deep path>/assets/<file>` before that script runs, so `firebase.json` redirects such requests (301) to `/assets/<file>`. `public/.well-known/` is deployed (Google Play's `assetlinks.json` will go there for the Android app).
 
+## App pages and static files
+
+The app has five views with their own URLs: `/` (Today), `/history`, `/saved`, `/about/` and `/privacy/`. They all run the same `index.html`; links keep `?date=` and `?lang=`.
+
+- **About and Privacy as static pages**: the build also writes `about/index.html` and `privacy/index.html` with the English and Hebrew text already in the HTML (own title, description and canonical link), so crawlers and store reviewers can read them without JavaScript. They contain a static `<base href="../">`, so their assets load from the app root on Firebase and on Pages. Use `https://knowlio-app-97a42.web.app/privacy/` as the privacy policy URL in Google Play.
+- **`robots.txt` and `sitemap.xml`** are generated from `SITE_URL` (home, About, Privacy).
+- **GitHub Pages** has no rewrites, so in app mode `scripts/preparePages.mjs` also writes `404.html` (a copy of `index.html`) and links such as `/knowlio/saved` open the app.
+- **Analytics**: when `VITE_CF_ANALYTICS_TOKEN` is set, the Cloudflare Web Analytics script (`static.cloudflareinsights.com/beacon.min.js`, cookieless) is added to every page.
+
 ## Service worker and updates
 
 `service-worker.ts` is built with [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox, `injectManifest`):
 
-- **Precache**: the app shell (HTML, JS, CSS, icons, manifest). The app opens offline.
+- **Precache**: the app shell (HTML, JS, CSS, icons, manifest). The app opens offline. The Firebase SDK (only used to turn notifications on or off) is a separate file that is downloaded on demand and not precached.
 - **Daily content**: `content/*.json` is network first, falling back to the cache (up to 120 days) when offline. The app also keeps its own copy in `localStorage`.
 - **Updates**: when a new release is deployed, a small bilingual bar ("A new version of Knowlio is available" / "גרסה חדשה של Knowlio זמינה") offers **Update** (reloads into the new version) or **Later**. Open tabs and installed apps check for a new release every hour.
+- **Push notifications**: the same worker receives the daily Firebase Cloud Messaging message and shows it in the subscriber's language; a click opens or focuses the app. See [push-notifications.md](push-notifications.md).
 - **Migration**: the worker keeps the old URL `service-worker.js`, so devices with the previous hand-written worker update in place. It takes over without a prompt and deletes the old `knowlio-cache-*` caches.
 
 ## Icons, manifest and social images

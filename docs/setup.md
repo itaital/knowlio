@@ -1,0 +1,171 @@
+# Production setup checklist
+
+Everything the repository owner does by hand, in order. Steps 1 to 3 are already described in the README and in [hosting.md](hosting.md); the rest turn on the v1 features that need an account or a key. Each feature stays off (and the app keeps working) until its settings exist, so the steps can be done one at a time.
+
+All GitHub settings below are in **itaital/knowlio > Settings > Secrets and variables > Actions**. **Variables** are on the **Variables** tab, **secrets** on the **Secrets** tab. After changing variables, run **Actions > Deploy Site > Run workflow** (on `master`) so the next build picks them up.
+
+| # | Step | GitHub setting it creates |
+| --- | --- | --- |
+| 1 | Gemini key and daily content ([README](../README.md#one-time-setup-repository-owner)) | secret `GEMINI_API_KEY` |
+| 2 | Firebase Hosting deploy ([hosting.md](hosting.md#set-up-the-firebase-deploy-once)) | secret `FIREBASE_SERVICE_ACCOUNT` |
+| 3 | Contact email | variable `VITE_CONTACT_EMAIL` |
+| 4 | "Report a mistake" Google Form | variable `VITE_REPORT_FORM_URL` |
+| 5 | Cloudflare Web Analytics | variable `VITE_CF_ANALYTICS_TOKEN` |
+| 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` |
+| 7 | Deploy and test | - |
+| 8 | Later: Google Play listing | - |
+
+Why variables and not committed values: none of these values is secret (they all end up in the public JavaScript or HTML), but keeping them in repository variables means no code change is needed to set or change them, and a fork can use its own Firebase project. For local runs, copy [`.env.example`](../.env.example) to `.env.local` and fill in what you need.
+
+## 3. Contact email
+
+The About and Privacy pages show a contact address. Google Play requires one for the privacy policy.
+
+1. Choose an address you read (a dedicated one such as `knowlio.app@gmail.com` is fine).
+2. Add the variable `VITE_CONTACT_EMAIL` with that address.
+
+Until it is set, the pages point to the repository's GitHub issues instead.
+
+## 4. "Report a mistake" Google Form
+
+The flag on every quote, fact and person opens a form already filled in with the day, language, item type and text. Until the form exists, the flag opens a pre-filled GitHub issue in `itaital/knowlio` instead (the reporter needs a GitHub account).
+
+1. Open [Google Forms](https://forms.google.com/) and create a **Blank form**. Title: `Knowlio - report a mistake`.
+2. Add these questions, in this order, with exactly these types:
+
+   | Question | Type | Required |
+   | --- | --- | --- |
+   | Date | Short answer | No |
+   | Language | Short answer | No |
+   | Item type | Short answer | No |
+   | Item text | Paragraph | No |
+   | What is wrong? | Paragraph | **Yes** |
+   | Your email (optional, only if you want a reply) | Short answer | No |
+
+   Optional: add the Hebrew wording to each title, for example `What is wrong? / מה לא נכון?`.
+3. Open the **Settings** tab, then **Responses**: set **Collect email addresses** to **Do not collect**, and make sure **Limit to 1 response** is off (so no Google sign-in is needed).
+4. Click the **⋮** menu at the top right, then **Get pre-filled link**. Type these placeholders, in capitals, into the first four questions and leave the others empty:
+
+   | Question | Type this |
+   | --- | --- |
+   | Date | `DATE` |
+   | Language | `LANGUAGE` |
+   | Item type | `TYPE` |
+   | Item text | `TEXT` |
+
+5. Click **Get link**, then **Copy link**. It looks like
+   `https://docs.google.com/forms/d/e/1FAIpQLSe.../viewform?usp=pp_url&entry.1534939278=DATE&entry.991234567=LANGUAGE&entry.554433221=TYPE&entry.778899001=TEXT`.
+   The `entry.<number>` parts are the field IDs; the app replaces `DATE`, `LANGUAGE`, `TYPE` and `TEXT` with the real values, so you never need to copy the IDs separately. (To find an ID by hand, open the form, right-click a question's input, choose **Inspect**, and look for `name="entry.<number>"`.)
+6. Add the variable `VITE_REPORT_FORM_URL` with the whole link.
+7. In the form's **Responses** tab, click **Link to Sheets** to collect reports in a spreadsheet, and use **⋮ > Get email notifications for new responses**.
+
+The app sends codes that are easy to filter: language `en` or `he`, type `quote`, `fact` or `person`. A link that is not `https://` or has none of the placeholders is ignored (the GitHub issue fallback is used).
+
+## 5. Cloudflare Web Analytics
+
+Cookieless visit counts, so no consent banner is needed. The script is only added to the build when the token is set.
+
+1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/) (a free account is enough; the site does not have to use Cloudflare DNS).
+2. Open **Analytics & Logs > Web Analytics** and click **Add a site**.
+3. Hostname: `knowlio-app-97a42.web.app` (or your custom domain later). Choose the **JavaScript snippet** setup (not automatic setup) and click **Done**.
+4. In the snippet, copy the value of `token`, for example `data-cf-beacon='{"token": "0123456789abcdef0123456789abcdef"}'`: copy only `0123456789abcdef0123456789abcdef`.
+5. Add the variable `VITE_CF_ANALYTICS_TOKEN` with that value.
+
+The app is a single-page app; the snippet is configured to count every in-app page change. Visitors with ad blockers are not counted, so treat the numbers as approximate. To turn analytics off, delete the variable and deploy.
+
+## 6. Daily push notifications
+
+One notification a day at about 08:00 in each subscriber's time zone and language. Notifications use Firebase Cloud Messaging (free) and store each subscription in Cloud Firestore (free Spark quota: about one read and one write per subscriber per day). How it works: [push-notifications.md](push-notifications.md).
+
+All steps in the [Firebase console](https://console.firebase.google.com/) of the project **knowlio-app-97a42**.
+
+### 6.1 Create the Firestore database
+
+1. **Build > Firestore Database > Create database**.
+2. If asked for an edition, choose **Standard edition**.
+3. **Location**: one close to most users, for example `me-west1 (Tel Aviv)` or `europe-west1 (Belgium)`. It cannot be changed later.
+4. Choose **Start in production mode** and click **Create**. (The real security rules come from [`firestore.rules`](../firestore.rules) with the next deploy.)
+
+### 6.2 Turn on anonymous sign-in
+
+1. **Build > Authentication > Get started**.
+2. **Sign-in method** tab, **Anonymous**, switch **Enable** on, **Save**.
+
+Users never see a sign-in: the app uses a random anonymous ID only to protect each subscription.
+
+### 6.3 Register the web app (config values)
+
+1. Click the gear next to **Project Overview > Project settings**, **General** tab.
+2. Under **Your apps**, click **Add app** and the web icon `</>`. Nickname: `Knowlio web`. Leave **Also set up Firebase Hosting** unticked. Click **Register app**.
+3. The page shows a `firebaseConfig` block. Copy three values:
+
+   | `firebaseConfig` field | GitHub variable |
+   | --- | --- |
+   | `apiKey` | `VITE_FIREBASE_API_KEY` |
+   | `messagingSenderId` | `VITE_FIREBASE_MESSAGING_SENDER_ID` |
+   | `appId` | `VITE_FIREBASE_APP_ID` |
+
+   (`authDomain` and `projectId` are derived from the project ID; you can find this block again later under **Project settings > General > Your apps**.)
+
+### 6.4 Create the Web Push (VAPID) key
+
+1. **Project settings > Cloud Messaging** tab.
+2. Check that **Firebase Cloud Messaging API (V1)** shows **Enabled**. If not, click its **⋮ > Manage API in Google Cloud Console** and click **Enable**.
+3. Under **Web configuration > Web Push certificates**, click **Generate key pair**.
+4. Copy the **Key pair** value (a long string that starts with `B`). It goes into the variable `VITE_FIREBASE_VAPID_KEY`.
+
+### 6.5 Give the deploy service account the extra roles
+
+The `github-deploy` service account (created in [hosting.md](hosting.md#set-up-the-firebase-deploy-once)) also deploys the Firestore rules and runs the hourly sender.
+
+1. Open [Google Cloud > IAM](https://console.cloud.google.com/iam-admin/iam?project=knowlio-app-97a42) and check that the project selector shows **knowlio-app-97a42**.
+2. Find `github-deploy@knowlio-app-97a42.iam.gserviceaccount.com` and click the pencil (**Edit principal**).
+3. Click **Add another role** for each of these, then **Save**:
+
+   | Role | Used for |
+   | --- | --- |
+   | **Cloud Datastore User** | the sender reads and updates subscriptions |
+   | **Firebase Cloud Messaging API Admin** | the sender sends the notifications |
+   | **Firebase Rules Admin** | the deploy publishes `firestore.rules` |
+   | **Cloud Datastore Index Admin** | the deploy publishes `firestore.indexes.json` |
+
+   Keep the three existing roles (Firebase Hosting Admin, Service Usage Consumer, API Keys Viewer). The same JSON key keeps working; nothing changes in GitHub.
+
+### 6.6 Add the GitHub variables
+
+Add the four variables from 6.3 and 6.4: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`.
+
+Optional hardening: the web API key is public by design (Firestore is protected by the security rules), but you can limit where it is used. In [Google Cloud > APIs & Services > Credentials](https://console.cloud.google.com/apis/credentials?project=knowlio-app-97a42), open the **Browser key** that Firebase created, choose **Website restrictions** and add `https://knowlio-app-97a42.web.app/*`, `https://knowlio-app-97a42.firebaseapp.com/*`, `https://itaital.github.io/*`, `http://localhost/*` and your custom domain if you add one. Leave **API restrictions** as they are.
+
+## 7. Deploy and test
+
+1. **Actions > Deploy Site > Run workflow** on `master`. In the **firebase** job you should see, in order: **Deploy Firestore rules and indexes**, **Deploy to Firebase Hosting**, **Check the live Firebase site** (all green).
+2. Open `https://knowlio-app-97a42.web.app`:
+   - **About** and **Privacy policy** (footer) show your contact email.
+   - The flag on an item opens your Google Form, already filled in.
+   - Settings (gear) > **Daily notification**: switch it on and allow notifications.
+3. **Actions > Daily push > Run workflow**, tick **Only report what would be sent**. The log ends with a line like `[dry run] Due: 1, sent: 1 {"en":1}, ...` (or `rescheduled: 1` when it is not between 08:00 and 12:00 for you, which is also fine). The workflow then runs every hour by itself; the first real notification arrives the next morning at about 08:00.
+4. Cloudflare **Web Analytics** shows the first visits after a few minutes.
+
+On an iPhone or iPad (iOS 16.4 or later) Web Push only works for the installed app: in Safari tap **Share > Add to Home Screen**, open Knowlio from the Home Screen, then turn the notification on. The app explains this in Settings.
+
+To stop all notifications, delete the variable `VITE_FIREBASE_APP_ID` (the hourly workflow then only prints a notice) and deploy.
+
+## 8. Later: Google Play (TWA)
+
+The privacy policy has a stable address for the store listing: `https://knowlio-app-97a42.web.app/privacy/` (English and Hebrew on one page; `?lang=he` opens the app version in Hebrew). The About page is `/about/`. Use your custom domain instead once it is live.
+
+Suggested **Data safety** answers, matching [the privacy policy](../i18n/pages/en.ts) (review them before submitting):
+
+| Question | Answer |
+| --- | --- |
+| Does your app collect or share any of the required user data types? | Yes |
+| Is all of the user data collected by your app encrypted in transit? | Yes |
+| Do you provide a way for users to request that their data is deleted? | Yes (turning notifications off deletes the record; or by email) |
+| **Device or other IDs** (push token and anonymous Firebase ID) | Collected, not shared. Optional (only when notifications are on). Purpose: **App functionality** |
+| **App activity > App interactions** (page views counted by Cloudflare Web Analytics) | Collected, not shared. Not optional. Purpose: **Analytics**. Not linked to an identity |
+| Location, personal info, messages, photos, contacts, financial, health | Not collected |
+
+The time zone stored with a notification subscription (for example `Asia/Jerusalem`) is used only to pick the send time. It is coarser than Play's "approximate location"; if you prefer to be conservative, also declare **Location > Approximate location** for **App functionality**, optional.
+
+Other store answers: no ads; target audience general (not designed for children); content rating questionnaire: reference/education, no user-generated content shared with others.

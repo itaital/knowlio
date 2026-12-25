@@ -100,5 +100,7 @@ if (mode === 'redirect') {
   console.log(`GitHub Pages: redirect ${basePath} -> ${siteUrl}`);
 } else {
   await fs.cp(distDir, outDir, { recursive: true });
+  // GitHub Pages has no rewrites: serve the app for in-app paths such as /saved or /history.
+  await fs.copyFile(path.join(outDir, 'index.html'), path.join(outDir, '404.html'));
   console.log('GitHub Pages: full app (set PAGES_MODE=redirect after the Firebase cutover)');
 }

@@ -1,0 +1,158 @@
+import { describe, expect, test } from 'vitest';
+import { type ContentItem, parseQuote, quoteItems, safeSourceUrl } from '../../services/contentItems';
+import { favoritesStore, sortFavorites, toggleFavorite } from '../../services/favorites';
+import { buildFormReportUrl, buildReportUrl, reportFields, truncateText } from '../../services/report';
+import { viewFromPath, viewHref } from '../../services/routes';
+import { CARD_HEIGHT, CARD_WIDTH, createShareCard, drawShareCard } from '../../services/shareCard';
+import { nextStreak, parseStreak } from '../../services/streak';
+import { applyTextSize } from '../../services/textSize';
+import { makeDay } from './fixtures';
+
+const FORM =
+  'https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=pp_url&entry.1=DATE&entry.2=LANGUAGE&entry.3=Type&entry.4=TEXT';
+
+const item = (overrides: Partial<ContentItem> = {}): ContentItem => ({
+  id: '2026-12-25:en:quote:0',
+  type: 'quote',
+  date: '2026-12-25',
+  language: 'en',
+  index: 0,
+  text: 'Imagination is the discovering faculty.',
+  author: 'Ada Lovelace',
+  ...overrides,
+});
+
+describe('streak', () => {
+  const empty = parseStreak(null);
+
+  test('grows on consecutive days, resets after a gap and keeps the best', () => {
+    let streak = nextStreak(empty, '2026-12-30');
+    streak = nextStreak(streak, '2026-12-31');
+    streak = nextStreak(streak, '2027-01-01');
+    expect(streak).toEqual({ count: 3, lastDate: '2027-01-01', best: 3 });
+    expect(nextStreak(streak, '2027-01-01')).toBe(streak);
+    expect(nextStreak(streak, '2027-01-03')).toEqual({ count: 1, lastDate: '2027-01-03', best: 3 });
+  });
+
+  test('ignores a clock that moved back and repairs bad stored values', () => {
+    const streak = { count: 4, lastDate: '2026-12-25', best: 6 };
+    expect(nextStreak(streak, '2026-12-24')).toBe(streak);
+    expect(parseStreak({ count: -3, lastDate: '2026-12-25', best: 'x' })).toEqual({ count: 1, lastDate: '2026-12-25', best: 1 });
+    expect(parseStreak({ count: 2, lastDate: 'yesterday' })).toEqual(empty);
+  });
+});
+
+describe('report links', () => {
+  test('fills the Google Form placeholders', () => {
+    const url = new URL(buildFormReportUrl(FORM, reportFields(item({ language: 'he', type: 'fact', heading: 'כותרת', text: 'טקסט' })))!);
+    expect(url.searchParams.get('entry.1')).toBe('2026-12-25');
+    expect(url.searchParams.get('entry.2')).toBe('he');
+    expect(url.searchParams.get('entry.3')).toBe('fact');
+    expect(url.searchParams.get('entry.4')).toBe('כותרת: טקסט');
+    expect(url.searchParams.get('usp')).toBe('pp_url');
+  });
+
+  test('falls back to a GitHub issue when the form link is missing or unusable', () => {
+    const issue = () => ({ title: 'T', body: 'B' });
+    for (const template of ['', 'not a url', 'http://docs.google.com/forms?entry.1=DATE', 'https://docs.google.com/forms?entry.1=x']) {
+      expect(buildReportUrl(reportFields(item()), issue, template)).toBe('https://github.com/itaital/knowlio/issues/new?title=T&body=B');
+    }
+    expect(buildReportUrl(reportFields(item()), issue, FORM)).toContain('docs.google.com');
+  });
+
+  test('passes the day link to the issue text and keeps long texts short', () => {
+    let pageUrl = '';
+    buildReportUrl(reportFields(item({ language: 'he' })), (_fields, url) => {
+      pageUrl = url;
+      return { title: '', body: '' };
+    }, '');
+    expect(pageUrl).toBe('https://knowlio.test/?date=2026-12-25&lang=he');
+
+    const long = truncateText('word '.repeat(400));
+    expect(long.length).toBeLessThanOrEqual(700);
+    expect(long.endsWith('…')).toBe(true);
+    expect(reportFields(item()).text).toBe('"Imagination is the discovering faculty." - Ada Lovelace');
+  });
+});
+
+describe('content items', () => {
+  test('splits quotes into text and author and attaches https sources only', () => {
+    expect(parseQuote('Be yourself - everyone else is taken. – Oscar Wilde')).toEqual({
+      text: 'Be yourself - everyone else is taken.',
+      author: 'Oscar Wilde',
+    });
+    expect(parseQuote('No author here')).toEqual({ text: 'No author here', author: '' });
+    const items = quoteItems(makeDay('2026-12-25', { sources: true }).languages.en, '2026-12-25', 'en');
+    expect(items[0].id).toBe('2026-12-25:en:quote:0');
+    expect(safeSourceUrl(items[0].source)).toBe('https://en.wikiquote.org/wiki/Ada_Lovelace');
+    expect(safeSourceUrl(items[1].source)).toBeNull();
+    // Days without quoteSources (older format) still work.
+    expect(quoteItems(makeDay('2026-12-24').languages.en, '2026-12-24', 'en')[0].source).toBeUndefined();
+  });
+
+  test('favorites keep the date and language and sort newest day first', () => {
+    toggleFavorite(item({ id: 'a', date: '2026-12-20' }), new Date('2026-12-25T10:00:00Z'));
+    toggleFavorite(item({ id: 'b', date: '2026-12-24', language: 'he' }), new Date('2026-12-25T09:00:00Z'));
+    const sorted = sortFavorites(favoritesStore.get());
+    expect(sorted.map((favorite) => [favorite.id, favorite.date, favorite.language])).toEqual([
+      ['b', '2026-12-24', 'he'],
+      ['a', '2026-12-20', 'en'],
+    ]);
+    expect(sorted[1].savedAt).toBe('2026-12-25T10:00:00.000Z');
+    expect(toggleFavorite(item({ id: 'a' }))).toBe(false);
+    expect(favoritesStore.get().map((favorite) => favorite.id)).toEqual(['b']);
+  });
+});
+
+describe('routes', () => {
+  test('maps paths below the app root to views', () => {
+    expect(viewFromPath('/', '/')).toBe('home');
+    expect(viewFromPath('/saved', '/')).toBe('saved');
+    expect(viewFromPath('/knowlio/history', '/knowlio/')).toBe('history');
+    expect(viewFromPath('/privacy/', '/')).toBe('privacy');
+    expect(viewFromPath('/about/index.html', '/')).toBe('about');
+    expect(viewFromPath('/unknown', '/')).toBe('home');
+    expect(viewHref('saved', '?date=2026-12-25', '/knowlio/')).toBe('/knowlio/saved?date=2026-12-25');
+  });
+});
+
+describe('text size', () => {
+  test('scales the root font size', () => {
+    const root = document.createElement('html');
+    applyTextSize('xlarge', root);
+    expect(root.style.fontSize).toBe('130%');
+    expect(root.dataset.textSize).toBe('xlarge');
+    applyTextSize('normal', root);
+    expect(root.style.fontSize).toBe('');
+  });
+});
+
+describe('share card', () => {
+  const labels = { appName: 'Knowlio', typeLabel: 'Quote', dateLabel: 'December 25, 2026', siteLabel: 'knowlio.test' };
+
+  test('renders a PNG of the card size', async () => {
+    const blob = await createShareCard({ item: item(), theme: 'light', dir: 'ltr', labels });
+    expect(blob.type).toBe('image/png');
+    const bitmap = await createImageBitmap(blob);
+    expect([bitmap.width, bitmap.height]).toEqual([CARD_WIDTH, CARD_HEIGHT]);
+  });
+
+  test('uses the dark palette and handles long Hebrew text right to left', () => {
+    const pixel = (theme: 'light' | 'dark') => {
+      const canvas = document.createElement('canvas');
+      canvas.width = CARD_WIDTH;
+      canvas.height = CARD_HEIGHT;
+      const ctx = canvas.getContext('2d')!;
+      drawShareCard(ctx, {
+        item: item({ language: 'he', type: 'person', heading: 'עדה לאבלייס', text: 'מתמטיקאית '.repeat(120), author: undefined }),
+        theme,
+        dir: 'rtl',
+        labels: { ...labels, appName: 'Knowlio', typeLabel: 'אישיות', dateLabel: '25 בדצמבר 2026' },
+      });
+      return Array.from(ctx.getImageData(4, 4, 1, 1).data.slice(0, 3));
+    };
+    const [light, dark] = [pixel('light'), pixel('dark')];
+    expect(light.reduce((a, b) => a + b)).toBeGreaterThan(600);
+    expect(dark.reduce((a, b) => a + b)).toBeLessThan(200);
+  });
+});
