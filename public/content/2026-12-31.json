@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-31",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "I wish to write such rhymes as shall not suggest a restraint, but contrariwise the wildest freedom. - Ralph Waldo Emerson",
+        "The subject may appear an insignificant one, but we shall see that it possesses some interest; and the maxim \"de minimis lex non curat,\" does not apply to science. - Charles Darwin",
+        "The sad truth of the matter is that most evil is done by people who never made up their minds to be or do either evil or good. - Hannah Arendt"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Ralph Waldo Emerson",
+          "bio": "Ralph Waldo Emerson (1803–1882) was an American essayist, lecturer, philosopher, and poet. A leading figure of the transcendentalist movement, he championed individualism, self-reliance, and a deep connection to nature through influential works like Nature and Self-Reliance."
+        },
+        {
+          "name": "Charles Darwin",
+          "bio": "Charles Darwin (1809–1882) was an English naturalist, geologist, and biologist best known for developing the theory of evolution by natural selection. After his voyage aboard HMS Beagle, he published his landmark 1859 book, On the Origin of Species."
+        },
+        {
+          "name": "Hannah Arendt",
+          "bio": "Hannah Arendt (1906–1975) was a German-born American philosopher and historian who settled in the United States in 1941. She wrote widely studied works on human thought, ethics, and society, including The Human Condition and The Life of the Mind."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Uranus Spins Nearly Sideways Around the Sun",
+          "text": "Unlike most planets in our solar system, Uranus rotates with an axial tilt of about 98 degrees, meaning it effectively rolls sideways along its orbit. Because Uranus takes 84 Earth years to circle the Sun, this extreme tilt gives each pole roughly 42 years of continuous sunlight followed by 42 years of darkness.",
+          "category": "space"
+        },
+        {
+          "title": "Sea Otters Have the Densest Mammal Fur",
+          "text": "Unlike seals and whales, sea otters lack a thick layer of insulating blubber to keep warm in chilly Pacific waters. Instead, they rely on the densest fur of any mammal, with up to one million hairs per square inch. This thick coat traps a layer of air against their skin, keeping them dry and warm.",
+          "category": "nature"
+        },
+        {
+          "title": "How the Rosetta Stone Unlocked Egyptian Hieroglyphs",
+          "text": "In 1799, French soldiers repairing a fort near the Egyptian town of Rashid uncovered a granodiorite slab known as the Rosetta Stone. It bears the same 196 BCE royal decree carved in three scripts: Egyptian hieroglyphs, Demotic, and Ancient Greek. Because scholars already understood Ancient Greek, Jean-François Champollion deciphered hieroglyphs in 1822.",
+          "category": "history"
+        },
+        {
+          "title": "Water Can Freeze and Boil Simultaneously",
+          "text": "Under controlled laboratory conditions, pure water can exist as a solid, liquid, and gas simultaneously. Known as the triple point, this state occurs at 0.01 degrees Celsius and a pressure of 611.657 pascals, about 0.006 times normal sea-level air pressure. At this exact balance, ice, liquid water, and vapor coexist in stable equilibrium.",
+          "category": "science"
+        },
+        {
+          "title": "Africa Spans All Four of Earth's Hemispheres",
+          "text": "Africa is the only continent that extends into all four of Earth's hemispheres: Northern, Southern, Eastern, and Western. Both the Equator and the Prime Meridian pass across African land, with the Equator crossing near the center of the continent and the Prime Meridian cutting through West Africa. Their intersection lies offshore in the Gulf of Guinea.",
+          "category": "geography"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "ab0dfa89eb36",
+          "author": "Ralph Waldo Emerson",
+          "source": "Journals (1822–1863); June 27, 1839",
+          "url": "https://en.wikiquote.org/wiki/Ralph_Waldo_Emerson"
+        },
+        {
+          "id": "6d2ce7404eca",
+          "author": "Charles Darwin",
+          "source": "The Formation of Vegetable Mould through the Action of Worms (1881); Introduction, p. 2.",
+          "url": "https://en.wikiquote.org/wiki/Charles_Darwin"
+        },
+        {
+          "id": "d3f728f3b66d",
+          "author": "Hannah Arendt",
+          "source": "The Life of the Mind (1978), \"Thinking\"",
+          "url": "https://en.wikiquote.org/wiki/Hannah_Arendt"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אני מבקש לכתוב חרוזים שלא ירמזו על הגבלה, אלא להפך, על החופש הפרוע ביותר. - ראלף וולדו אמרסון",
+        "הנושא עשוי להיראות חסר חשיבות, אך נראה כי יש בו עניין מסוים; והכלל \"החוק אינו עוסק בזוטות\" אינו חל על המדע. - צ'ארלס דרווין",
+        "האמת העצובה היא שרוב הרוע נעשה בידי אנשים שמעולם לא החליטו אם להיות או לעשות רע או טוב. - חנה ארנדט"
+      ],
+      "whoWereThey": [
+        {
+          "name": "ראלף וולדו אמרסון",
+          "bio": "ראלף וולדו אמרסון (1803–1882) היה מסאי, מרצה, פילוסוף ומשורר אמריקאי. כדמות מובילה בתנועה הטרנסצנדנטליסטית, הוא קידם אינדיבידואליזם, הסתמכות עצמית וחיבור עמוק לטבע ביצירות משפיעות כמו \"הטבע\" ו\"הסתמכות עצמית\"."
+        },
+        {
+          "name": "צ'ארלס דרווין",
+          "bio": "צ'ארלס דרווין (1809–1882) היה חוקר טבע, גאולוג וביולוג אנגלי, הידוע בעיקר בזכות פיתוח תורת האבולוציה בדרך הברירה הטבעית. לאחר מסעו על סיפון הספינה ביגל, פרסם בשנת 1859 את ספרו פורץ הדרך \"מוצא המינים\"."
+        },
+        {
+          "name": "חנה ארנדט",
+          "bio": "חנה ארנדט (1906–1975) הייתה פילוסופית והיסטוריונית אמריקאית ילידת גרמניה, שהשתקעה בארצות הברית בשנת 1941. היא כתבה ספרים רבי השפעה על חשיבה אנושית, מוסר וחברה, ובהם \"המצב האנושי\" ו\"חיי הרוח\"."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "אורנוס מסתובב כמעט על הצד סביב השמש",
+          "text": "בניגוד לרוב כוכבי הלכת במערכת השמש, ציר הסיבוב של אורנוס נטוי בזווית של כ-98 מעלות, כך שלמעשה הוא מתגלגל על צידו לאורך מסלולו. מכיוון שהקפה אחת של אורנוס סביב השמש נמשכת 84 שנות ארץ, הנטייה הקיצונית הזו יוצרת בכל קוטב כ-42 שנות אור יום רצופות ואחריהן 42 שנות חושך.",
+          "category": "space"
+        },
+        {
+          "title": "ללוטרות הים יש הפרווה הצפופה מבין היונקים",
+          "text": "בניגוד לכלבי ים וללווייתנים, ללוטרות הים אין שכבת שומן עבה המבודדת אותן במי האוקיינוס השקט הקרים. במקומה הן מסתמכות על הפרווה הצפופה ביותר בקרב היונקים, הכוללת עד כ-155 אלף שערות בכל סנטימטר רבוע. הפרווה העבה לוכדת שכבת אוויר צמוד לעורן, ובכך שומרת על גופן יבש וחמים.",
+          "category": "nature"
+        },
+        {
+          "title": "אבן רוזטה והמפתח לפענוח כתב החרטומים",
+          "text": "בשנת 1799 מצאו חיילים צרפתים ששיפצו מבצר ליד העיר רשיד שבמצרים לוח גרנודיוריט המכונה אבן רוזטה. על האבן חקוק אותו צו מלכותי משנת 196 לפני הספירה בשלושה כתבים: חרטומים מצריים, כתב דמוטי ויוונית עתיקה. מאחר שחוקרים כבר הכירו יוונית עתיקה, הצליח ז'אן-פרנסואה שמפוליון לפענח את כתב החרטומים בשנת 1822.",
+          "category": "history"
+        },
+        {
+          "title": "מים יכולים לקפוא ולרתוח באותו הרגע",
+          "text": "בתנאי מעבדה מבוקרים יכולים מים טהורים להתקיים בו זמנית כמוצק, כנוזל וכגז. מצב זה נקרא הנקודה המשולשת, ובמים הוא מתרחש בטמפרטורה של 0.01 מעלות צלזיוס ובלחץ של 611.657 פסקל, שהם כ-0.006 מלחץ האוויר הרגיל בגובה פני הים. באיזון מדויק זה מתקיימים קרח, מים נוזליים ואדים בשיווי משקל יציב.",
+          "category": "science"
+        },
+        {
+          "title": "אפריקה שוכנת בכל ארבעת חצאי כדור הארץ",
+          "text": "אפריקה היא היבשת היחידה המשתרעת על פני כל ארבעת חצאי כדור הארץ: הצפוני, הדרומי, המזרחי והמערבי. גם קו המשווה וגם קו גריניץ' עוברים בשטח היבשת, כאשר קו המשווה חוצה את מרכז אפריקה וקו גריניץ' עובר דרך מערב היבשת. נקודת המפגש ביניהם נמצאת מול החוף, במימי מפרץ גינאה.",
+          "category": "geography"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "ab0dfa89eb36",
+          "author": "Ralph Waldo Emerson",
+          "source": "Journals (1822–1863); June 27, 1839",
+          "url": "https://en.wikiquote.org/wiki/Ralph_Waldo_Emerson"
+        },
+        {
+          "id": "6d2ce7404eca",
+          "author": "Charles Darwin",
+          "source": "The Formation of Vegetable Mould through the Action of Worms (1881); Introduction, p. 2.",
+          "url": "https://en.wikiquote.org/wiki/Charles_Darwin"
+        },
+        {
+          "id": "d3f728f3b66d",
+          "author": "Hannah Arendt",
+          "source": "The Life of the Mind (1978), \"Thinking\"",
+          "url": "https://en.wikiquote.org/wiki/Hannah_Arendt"
+        }
+      ]
+    }
+  }
+}
