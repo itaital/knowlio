@@ -72,14 +72,16 @@ function legalPages(contactEmail: string): Plugin {
         ).join('');
         const page = LEGAL_PAGES.en[kind];
         const body = `<div class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans"><main class="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 space-y-8">${articles}</main></div>`;
-        const source = html
+        // Point the page's own canonical and og:url at this page (before the article is inserted,
+        // so the article's link to the app home page stays as it is).
+        const template = html.replaceAll(`"${siteUrl}/"`, `"${siteUrl}/${kind}/"`);
+        const source = template
           // A static <base> (the first one wins) so the preload scanner already fetches assets from the
           // app root: "../" is "/" on Firebase Hosting and "/knowlio/" on GitHub Pages.
           .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <base href="../" />')
-          .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
           .replaceAll(APP_TITLE, `${escapeHtml(page.title)} - Knowlio`)
           .replaceAll(APP_DESCRIPTION, escapeHtml(page.description))
-          .replaceAll(`"${siteUrl}/"`, `"${siteUrl}/${kind}/"`);
+          .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
         if (!source.includes('<div id="root"><div') || !source.includes('<base href="../" />')) {
           this.error('index.html must contain <meta charset="UTF-8" /> and an empty <div id="root"></div>');
         }

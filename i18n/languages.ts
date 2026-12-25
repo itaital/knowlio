@@ -55,6 +55,12 @@ export function readUrlLanguage(search = window.location.search): LanguageCode |
 // ?lang= wins, then a saved choice, otherwise the device language. Detection is not saved,
 // so it keeps following the device until the user picks a language.
 export function getInitialLanguage(): LanguageCode {
+  return readUrlLanguage() ?? getPreferredLanguage();
+}
+
+// The user's own language, ignoring a ?lang= link: a saved choice, otherwise the device language.
+// Push notifications use it, so opening a shared link does not change their language.
+export function getPreferredLanguage(): LanguageCode {
   const device = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return readUrlLanguage() ?? readStoredLanguage() ?? detectLanguage(device);
+  return readStoredLanguage() ?? detectLanguage(device);
 }

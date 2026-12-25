@@ -42,6 +42,16 @@ test('turn daily notifications on, follow a language change, receive the daily s
   // The subscription follows the app language.
   await page.getByLabel('בחירת שפה').selectOption('en');
   await expect.poll(async () => (await subscriptions())[0]?.fields.language.stringValue).toBe('en');
+  const synced = (await subscriptions())[0].fields.updatedAt.timestampValue;
+
+  // A ?lang= link only changes what is shown; the notifications keep the user's own language.
+  await page.goto('/?lang=he');
+  await expect(page.getByRole('button', { name: 'הגדרות' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  const [kept] = await subscriptions();
+  expect(kept.fields.language.stringValue).toBe('en');
+  expect(kept.fields.updatedAt.timestampValue).toBe(synced);
+  await page.goto('/');
 
   // The hourly sender, at 08:30 in Jerusalem, with a stand-in for FCM.
   const sendAt = new Date(nextSendTime(new Date(), 'Asia/Jerusalem').getTime() + 30 * 60 * 1000);

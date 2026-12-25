@@ -187,6 +187,11 @@ test('privacy policy and about pages work as direct links', async ({ page }) => 
   expect(html).toContain('Privacy policy');
   expect(html).toContain('מדיניות פרטיות');
   expect(html).toContain('<base href="../" />');
+  // The page's own address is /privacy/; the policy's link to the app is the home page.
+  const canonical = /<link rel="canonical" href="([^"]+)\/privacy\/" \/>/.exec(html)?.[1];
+  expect(canonical).toMatch(/^https:\/\//);
+  expect(html).toContain(`<meta property="og:url" content="${canonical}/privacy/" />`);
+  expect(html).toContain(`<a href="${canonical}/"`);
 
   await expect(page.getByRole('heading', { level: 2, name: 'Privacy policy' })).toBeVisible();
   await expect(page).toHaveTitle('Privacy policy - Knowlio');

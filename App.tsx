@@ -8,6 +8,7 @@ import Saved from './components/Saved';
 import SettingsDialog from './components/SettingsDialog';
 import UpdatePrompt from './components/UpdatePrompt';
 import { useI18n } from './i18n/I18nProvider';
+import { getPreferredLanguage } from './i18n/languages';
 import { LEGAL_PAGES } from './i18n/pages';
 import { syncPush } from './services/push';
 import { type View, isPlainClick, viewHref, useRoute } from './services/routes';
@@ -38,8 +39,9 @@ function App() {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
+  // `language` is only a trigger: setLanguage saves the choice before this runs.
   useEffect(() => {
-    void syncPush(language);
+    void syncPush(getPreferredLanguage());
   }, [language]);
 
   useEffect(() => {
