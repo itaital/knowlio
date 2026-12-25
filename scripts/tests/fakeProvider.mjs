@@ -7,8 +7,11 @@ export function createProvider() {
     async generateDay(request) {
       return fakeAnswer(request);
     },
+    async reviseDay(request) {
+      return fakeAnswer(request);
+    },
     async reviewDay() {
-      return { approved: true, problems: [], replaceQuotes: [] };
+      return { approved: true, problems: [], replaceQuotes: [], fixes: [] };
     },
   };
 }

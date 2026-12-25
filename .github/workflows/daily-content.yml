@@ -37,24 +37,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Days that were generated and validated are kept even if another day fails;
-      # the failure is reported by the last job after the site is deployed.
+      # Days that were generated, validated and reviewed are kept even if another day fails. The step
+      # fails only when today or tomorrow (in UTC+14) is still missing; other unfilled buffer days only
+      # produce a warning and are retried by the next run. The failure is reported by the last job
+      # after the site is published.
       - name: Generate missing days
         id: generate
         continue-on-error: true
+        timeout-minutes: 240
         run: npm run generate:content
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
 
-      - name: Validate content, run tests and build
-        run: npm test
+      # Only the content checks: a flaky browser test must not stop a day's content from being committed.
+      # publish-site.yml runs the full npm test before deploying.
+      - name: Validate content and run script tests
+        run: npm run validate:content && npm run test:scripts
 
       - name: Commit new content
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/content
+          git add public/content data/rejectedQuotes.json
           if git diff --cached --quiet; then
             echo "No new content to commit."
           else
@@ -79,5 +84,5 @@ jobs:
     steps:
       - name: Fail because content generation did not finish
         run: |
-          echo "::error::Some days could not be generated. Check the 'Generate missing days' step. Already published days are unaffected."
+          echo "::error::Content for today or tomorrow is missing. Check the 'Generate missing days' step and re-run the workflow. Already published days are unaffected."
           exit 1

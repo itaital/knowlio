@@ -1,0 +1,19 @@
+{
+  "about": "Quote bank entries rejected by the AI review. scripts/generateDailyContent.mjs never picks them again.",
+  "quotes": [
+    {
+      "id": "e955aa7abda1",
+      "author": "William Butler Yeats",
+      "text": "I knew a phoenix in my youth, so let them have their day.",
+      "date": "2026-12-28",
+      "reason": "en: quoteOfTheDay[0] is taken out of context from Yeats's poem 'His Phoenix', so 'them' has no clear referent and the quote is hard to understand on its own."
+    },
+    {
+      "id": "539eeef91d49",
+      "author": "Confucius",
+      "text": "Being in humaneness is good. If we select other goodness and thus are far apart from humaneness, how can we be the wise?",
+      "date": "2026-12-30",
+      "reason": "en: quoteOfTheDay[1] is a clunky, inaccurate translation of Confucius's Analects 4.1."
+    }
+  ]
+}

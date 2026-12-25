@@ -103,23 +103,38 @@ Days with `"contentVersion": 2` (everything the generator writes now) must also 
 - picks the day's 3 quotes from the quote bank: unused quotes, authors not used within 60 days before or after the date, three different authors from different fields when possible. The choice is deterministic for a date
 - picks the day's 5 fact categories, preferring those least used in the 10 days around the date, so topics rotate
 - asks Gemini to write only the biographies, the Hebrew quote translations (using an established translation when one exists) and the 5 facts. The generator writes the English quotes, author names, sources and categories itself, so the model cannot change them
-- validates the answer offline (all rules above). If it fails, it retries with the reasons, without spending a review call
-- sends a valid day to a second Gemini call, the **AI review**, which checks fact accuracy, that quotes, authors and biographies match, natural and grammatical Hebrew with consistent name spelling and no niqqud, and sensitive content (no current politics, contested religious claims, graphic violence or medical advice; suitable for all ages). It returns `{ approved, problems, replaceQuotes }`. If it does not approve, the day is regenerated with the problems as feedback; quotes it flags in `replaceQuotes` are swapped for other bank quotes
-- writes a day only when it passed every rule and the review (atomic write); a day that never passes is skipped and the command exits with an error, while days that succeeded are kept
-- rebuilds `index.json`
+- writes one **draft** per day, then corrects that draft until it passes; it never throws a draft away and starts over:
+  1. offline checks (all rules above). If the draft fails, it goes to a **revise** call with the list of errors, which returns the corrected draft (no review is spent on a broken draft)
+  2. the **AI review**, a separate Gemini call that checks fact accuracy (including contested "only/first/largest" claims), that quotes, authors and biographies match, natural and grammatical Hebrew (no calques, correct agreement, consistent name spelling, no niqqud), and sensitive content (no current politics, contested religious claims, graphic violence or medical advice; suitable for all ages). It returns `{ approved, problems, fixes, replaceQuotes }`
+  3. if the review lists `fixes` (the corrected text of each flagged field), the generator applies them to the draft, re-checks it offline and reviews it again, telling the reviewer what was fixed. Problems without fixes go to a revise call. Fixes can never change the English quotes or names, which come from the bank
+  4. a quote listed in `replaceQuotes` is swapped for another bank quote, the reviser writes the new Hebrew quote and biographies, and the rejected quote is recorded in `data/rejectedQuotes.json` so it is never picked again. The workflow commits that file with the content
+- writes a day only when it passed every rule and a review approved it (atomic write), then rebuilds `index.json`
+- fills the earliest missing days first, so a limit or outage never leaves today missing while later days are filled
 
-Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`.
+Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`, `--rejected=data/rejectedQuotes.json`.
 
-### Gemini calls per run
+### When the run is red
 
-| Case | Model calls |
+The run fails only when **today or tomorrow in UTC+14** (the earliest time zone, so the dates any user may open next) has no file after the run. Any other day it could not fill is reported as a warning, and the next daily run retries it; the 7-day buffer leaves plenty of room. The job summary lists the days saved, the days missed with the reason, and the number of model calls.
+
+### Gemini calls, limits and timing
+
+| | Model calls |
 | --- | --- |
-| A normal day (passes first time) | 2 (generate + review) |
-| Worst case for one day | 6 (3 attempts, each generate + review) |
-| Hard cap per run (`MAX_CALLS_PER_RUN`) | 30 |
+| A day approved at the first review | 2 (draft + review) |
+| A day with one round of fixes | 3 (draft + review + review) |
+| A day with a revision or a swapped quote | 4 (draft + review + revise + review) |
+| Most calls for one day (`MAX_CALLS_PER_DAY`, at most 4 reviews) | 7 |
+| Most calls in one run (`MAX_CALLS_PER_RUN`) | 40 |
 
-A normal daily run adds one day, so it makes 2 calls (6 at worst). The first run after a gap fills up to 8 days; it stops at 30 calls and leaves the remaining days for the next run (they are still within the buffer). Separately, each call retries HTTP 429/5xx up to 3 more times with backoff (5 s, 15 s, 45 s), so the absolute worst case is 120 HTTP requests in one run. These numbers are well within the Gemini free tier daily request limits.
-
+- A normal daily run adds one day: 2-4 calls. Filling 8 missing days typically takes 20-30 calls, under the cap of 40. When the cap is reached, the remaining (later) days wait for the next run.
+- Each call takes about 1-4 minutes (the model reasons before answering), so 40 calls take about 1.5-2.5 hours. The generator starts no new day after 200 minutes, and the step times out at 240 minutes, inside the 6-hour job limit.
+- **Pacing**: at least 20 s between the starts of two requests, so at most 3 requests per minute.
+- **HTTP 429 (per-minute quota)**: the client reads `RetryInfo.retryDelay` from the error body, waits that long (60 s if missing) plus a few seconds, and retries, up to 6 times per call.
+- **HTTP 429 with a per-day quota** (`quotaId` containing `PerDay`): the run stops at once, keeps every saved day and reports the rest as missed.
+- **HTTP 5xx / network errors**: exponential backoff with jitter (about 20 s, 40 s, 80 s, 160 s, 300 s), up to 5 retries per call.
+- None of these temporary failures counts as a content attempt: the same step is tried again with the same draft. A day that still fails after two such outages is left for the next run, and the generator moves on to the next day.
+- Error logs show the status, `quotaId`, `quotaValue` and `retryDelay` instead of the raw body, for example `HTTP 429 RESOURCE_EXHAUSTED quotaId=GenerateRequestsPerMinutePerProjectPerModel-FreeTier quotaValue=10 retryDelay=37s`.
 ## Setting up the repository
 
 1. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey).
@@ -143,14 +158,15 @@ The scheduled run happens daily at 02:37 UTC. Exact timing does not matter becau
 
 ## Replacing Gemini
 
-The only Gemini-specific code is `scripts/lib/gemini.mjs`. A provider is an object with two methods:
+The only Gemini-specific code is `scripts/lib/gemini.mjs`. A provider is an object with these methods:
 
 ```js
 generateDay({ date, recent, previousErrors, quotes, categories }) // => Promise<{ languages: { en, he } }>
-reviewDay({ date, bundle }) // => Promise<{ approved, problems: string[], replaceQuotes: number[] }>
+reviewDay({ date, bundle, previousProblems }) // => Promise<{ approved, problems: string[], fixes: { path, value }[], replaceQuotes: number[] }>
+reviseDay({ date, draft, problems, quotes, categories }) // => Promise<{ languages: { en, he } }>  (optional)
 ```
 
-`recent` has `quotes` and `factTitles` to avoid, `previousErrors` explains why the last attempt was rejected, `quotes` are the day's bank quotes (`{ text, author, source }`) and `categories` the 5 fact topics in order. The generator refuses a provider without `reviewDay`, because no day is saved without a review. To use another provider, write a module exporting `createProvider(env)` and run:
+`recent` has `quotes` and `factTitles` to avoid, `previousErrors` explains why the last attempt was rejected, `quotes` are the day's bank quotes (`{ text, author, source }`) and `categories` the 5 fact topics in order. The generator refuses a provider without `reviewDay`, because no day is saved without a review. Without `reviseDay` it falls back to `generateDay` with the problems as `previousErrors`. A provider error with `transient: true` is retried without using up content attempts; `quotaExhausted: true` stops the run. To use another provider, write a module exporting `createProvider(env)` and run:
 
 ```bash
 node scripts/generateDailyContent.mjs --provider=./my-provider.mjs
@@ -164,9 +180,12 @@ or change `createProviderFromEnv` in `scripts/lib/gemini.mjs`. The generator val
 | --- | --- |
 | Run fails with `GEMINI_API_KEY is not set` | The repository secret is missing or misspelled |
 | `HTTP 404` / model not found from Gemini | Set the `GEMINI_MODEL` repository variable to a current free-tier model |
-| `HTTP 429` | Free-tier rate limit. The client retries with backoff; re-run later |
+| `HTTP 429 ... PerMinute` in the log | Free-tier rate limit; the client waits the `retryDelay` and continues |
+| `Gemini daily quota exhausted` | The free daily quota is used up; the run keeps what it saved and the next run continues |
+| `HTTP 503 UNAVAILABLE` | Gemini is overloaded; the client backs off and retries, and missed days are retried by the next run |
 | A day keeps being rejected | The run log lists the validation errors and review problems; re-running usually fixes it |
 | `the quote bank has only N author(s) available` | Too few authors are free under the 60-day rule; add authors and rebuild the bank |
-| `Call limit of 30 reached` | Many days were missing; the rest are generated on the next run |
+| `the run reached its limit of 40 model calls` | Many days were missing; the rest are generated on the next run |
+| The same bank quote keeps getting rejected | It is recorded in `data/rejectedQuotes.json` and never picked again |
 | Site says no content found | The first run has not happened yet. Run the workflow manually |
 | Commit step fails | `master` is protected; allow the Actions bot to push |

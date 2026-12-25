@@ -1,8 +1,10 @@
 // The sourced quote bank (data/quoteBank.json, built by scripts/buildQuoteBank.mjs from English Wikiquote).
 // New days take their English quotes from here, word for word.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { QUOTES_PER_DAY, normalizeKey, parseQuote } from './content.mjs';
-import { readJson } from './contentStore.mjs';
+import { formatJson, readJson } from './contentStore.mjs';
 import { AUTHOR_COOLDOWN_DAYS, authorsInCooldown, createRng } from './variety.mjs';
 
 export const DEFAULT_BANK_PATH = 'data/quoteBank.json';
@@ -139,4 +141,32 @@ export function bankMismatch(quote, entry) {
   if (!entry) return 'is not in the quote bank';
   if (quote !== quoteString(entry)) return `must be exactly the bank quote "${quoteString(entry)}"`;
   return null;
+}
+
+// Bank quotes the AI review rejected (out of context, poor translation, ...). They are never picked again.
+// The file is committed by the daily workflow so later runs see it.
+export const DEFAULT_REJECTED_PATH = 'data/rejectedQuotes.json';
+
+export function loadRejectedQuotes(file = DEFAULT_REJECTED_PATH) {
+  if (!fs.existsSync(file)) return { quotes: [] };
+  const data = readJson(file);
+  return { ...data, quotes: Array.isArray(data?.quotes) ? data.quotes : [] };
+}
+
+export function rejectedIds(data) {
+  return new Set((data?.quotes ?? []).map((entry) => entry.id));
+}
+
+// entries: [{ id, author, text, date, reason }]. Returns the updated data; writes it when anything changed.
+export function addRejectedQuotes(file, data, entries) {
+  const ids = rejectedIds(data);
+  const added = entries.filter((entry) => entry?.id && !ids.has(entry.id));
+  if (!added.length) return data;
+  const next = {
+    about: 'Quote bank entries rejected by the AI review. scripts/generateDailyContent.mjs never picks them again.',
+    quotes: [...data.quotes, ...added],
+  };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, formatJson(next), 'utf8');
+  return next;
 }
