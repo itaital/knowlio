@@ -63,7 +63,7 @@ Optional settings for local runs go in `.env.local` (copy [`.env.example`](.env.
 | `npm run validate:content` | Content rules for `public/content/` |
 | `npm run test:scripts` | Node tests for the generator, sender, smoke check (`scripts/tests/`) |
 | `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
-| `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links, sharing |
+| `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links (GitHub fallback and a configured Google Form), sharing. Ignores any `VITE_*` settings from the environment or `.env` files |
 | `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy |
 | `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+) |
 | `npm run test:lighthouse` | Lighthouse CI on the build (accessibility must be 100) |
