@@ -28,6 +28,8 @@ daily-content.yml (new content) ────────────────
 
 The build uses a relative base (`./`), so it works at `/` (Firebase) and at `/knowlio/` (Pages) without rebuilding.
 
+The Validate workflow exercises the production build in a secure loopback context at both paths, including a mobile-width Hebrew view, service-worker updates, and offline navigation. It also checks optional settings both unset and with synthetic configuration, without contacting analytics or Firebase.
+
 ### Live check
 
 After each deploy, `scripts/smokeCheck.mjs` fetches the live site and fails the run unless it serves the app shell, the privacy policy, `content/index.json`, today's day (UTC date) and the newest day. On Firebase it also checks that the live index already lists the newest day of the build that was just deployed, so a stale copy is noticed. It retries for about 90 seconds. Run it by hand with `npm run smoke -- --url=https://knowlio-app-97a42.web.app`.
@@ -103,7 +105,7 @@ The app has five views with their own URLs: `/` (Today), `/history`, `/saved`, `
 `service-worker.ts` is built with [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox, `injectManifest`):
 
 - **Precache**: the app shell (HTML, JS, CSS, icons, manifest). The app opens offline. The Firebase SDK (only used to turn notifications on or off) is a separate file that is downloaded on demand and not precached.
-- **Daily content**: `content/*.json` is network first, falling back to the cache (up to 120 days) when offline. The app also keeps its own copy in `localStorage`.
+- **Daily content**: `content/*.json` is network first, falling back to the cache (up to 120 days) when offline. The app also keeps a local copy of read days, so Today can show a previously read day even when several newer days are not cached.
 - **Updates**: when a new release is deployed, a small bilingual bar ("A new version of Knowlio is available" / "גרסה חדשה של Knowlio זמינה") offers **Update** (reloads into the new version) or **Later**. Open tabs and installed apps check for a new release every hour.
 - **Push notifications**: the same worker receives the daily Firebase Cloud Messaging message and shows it in the subscriber's language; a click opens or focuses the app. See [push-notifications.md](push-notifications.md).
 - **Migration**: the worker keeps the old URL `service-worker.js`, so devices with the previous hand-written worker update in place. It takes over without a prompt and deletes the old `knowlio-cache-*` caches.

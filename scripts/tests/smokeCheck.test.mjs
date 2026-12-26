@@ -68,3 +68,21 @@ test('a listed day whose file is not deployed is reported', async () => {
     await site.close();
   }
 });
+
+test('a malformed or empty content index is reported without aborting smoke retries', async () => {
+  const files = { '/': APP, '/privacy/': PRIVACY, '/content/index.json': '' };
+  const site = await serve(files);
+  try {
+    for (const index of [null, {}, [null, '2026-12-25'], []]) {
+      files['/content/index.json'] = JSON.stringify(index);
+      const problems = await checkSite({ url: site.url, today: '2026-12-25' });
+      assert.deepEqual(problems, [
+        Array.isArray(index) && index.length === 0
+          ? 'content index: no published days'
+          : 'content index: index.json is not a list of dates',
+      ]);
+    }
+  } finally {
+    await site.close();
+  }
+});

@@ -75,10 +75,14 @@ export async function checkSite({ url, today, expectedLatest = '' }) {
 
   let index = [];
   await attempt('content index', async () => {
-    index = await getJson(`${url}/content/index.json`);
-    if (!Array.isArray(index) || !index.every((date) => DATE_KEY.test(date))) throw new Error('index.json is not a list of dates');
+    const data = await getJson(`${url}/content/index.json`);
+    if (!Array.isArray(data) || !data.every((date) => typeof date === 'string' && DATE_KEY.test(date))) {
+      throw new Error('index.json is not a list of dates');
+    }
+    if (data.length === 0) throw new Error('no published days');
+    index = data;
   });
-  if (index.length === 0) return problems.length ? problems : ['content index: no published days'];
+  if (index.length === 0) return problems;
 
   const published = index.filter((date) => date <= today).sort();
   const latest = [...index].sort().at(-1);

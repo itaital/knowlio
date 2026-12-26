@@ -46,12 +46,16 @@ function readCachedBundle(date: string): DailyQuoteBundle | null {
 
 function listCachedBundleDates(): string[] {
   const dates: string[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key?.startsWith(BUNDLE_PREFIX)) {
-      const date = key.slice(BUNDLE_PREFIX.length);
-      if (isDateKey(date)) dates.push(date);
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(BUNDLE_PREFIX)) {
+        const date = key.slice(BUNDLE_PREFIX.length);
+        if (isDateKey(date)) dates.push(date);
+      }
     }
+  } catch (error) {
+    console.warn('Could not list locally saved content', error);
   }
   return dates;
 }
@@ -132,6 +136,13 @@ export async function getContentForDate(date: string): Promise<ContentForDate | 
     } catch {
       // try the next earlier day
     }
+  }
+
+  // Avoid more network requests, but don't discard older days already saved on this device.
+  const cachedDates = listCachedBundleDates().filter((day) => day < date && !earlier.includes(day)).sort().reverse();
+  for (const cachedDate of cachedDates) {
+    const bundle = readCachedBundle(cachedDate);
+    if (bundle) return { bundle, date: cachedDate, isLatestAvailable: true };
   }
 
   if (failure) throw failure;

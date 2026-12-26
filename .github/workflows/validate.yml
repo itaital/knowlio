@@ -38,6 +38,23 @@ jobs:
       # end-to-end tests of the build.
       - name: Run tests
         run: npm test
+        env:
+          CHECK_OPTIONAL_CONFIG: unset
+
+      # Exercise configured UI with synthetic values only. The test blocks external requests and
+      # doesn't request notification permission or load Cloudflare's real script.
+      - name: Test optional configuration in a production build
+        env:
+          CHECK_OPTIONAL_CONFIG: configured
+          VITE_CONTACT_EMAIL: knowlio-test@example.invalid
+          VITE_CF_ANALYTICS_TOKEN: syntheticAnalyticsToken123
+          VITE_FIREBASE_API_KEY: synthetic-test-key
+          VITE_FIREBASE_APP_ID: '1:123:web:synthetic'
+          VITE_FIREBASE_MESSAGING_SENDER_ID: '123'
+          VITE_FIREBASE_VAPID_KEY: synthetic-test-vapid-key
+        run: |
+          npm run build
+          npm run test:e2e -- hosting.spec.ts --grep 'optional configuration'
 
       - name: Upload test results
         if: failure()

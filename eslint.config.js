@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-emulator', 'dev-dist', 'node_modules', 'public', '.firebase', '.vitest', 'test-results', '.lighthouseci'] },
+  { ignores: ['dist', 'dist-emulator', 'dev-dist', 'pages-dist', 'node_modules', 'public', '.firebase', '.vitest', 'test-results', '.lighthouseci'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
