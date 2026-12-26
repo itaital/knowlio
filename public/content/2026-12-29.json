@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-29",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "The fact is that poetry is not the books in the library . . . Poetry is the encounter of the reader with the book, the discovery of the book. - Jorge Luis Borges",
+        "As with every phenomenon of the objective universe, the first step toward understanding work is to analyze it. - Peter Drucker",
+        "The sediments are a sort of epic poem of the earth. - Rachel Carson"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Jorge Luis Borges",
+          "bio": "Jorge Luis Borges was an Argentine short-story writer, essayist, poet, and translator who lived from 1899 to 1986. He is best known for imaginative, philosophical works such as Ficciones and The Aleph, which explore labyrinths, mirrors, infinity, memory, and identity."
+        },
+        {
+          "name": "Peter Drucker",
+          "bio": "Peter Drucker was an Austrian-born American management consultant, educator, and author who lived from 1909 to 2005. Often considered one of the founders of modern management theory, he wrote dozens of influential books, including The Effective Executive and Innovation and Entrepreneurship."
+        },
+        {
+          "name": "Rachel Carson",
+          "bio": "Rachel Carson was an American marine biologist, writer, and conservationist who lived from 1907 to 1964. She is known for Silent Spring, which highlighted the dangers of synthetic pesticides, and for her acclaimed sea trilogy, including The Sea Around Us."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "The Body's Three Smallest Bones",
+          "text": "The three smallest bones in the human body sit inside the middle ear: the malleus, incus, and stapes. Commonly called the hammer, anvil, and stirrup for their shapes, they transmit sound vibrations from the eardrum to the inner ear. Measuring about 3 millimeters long, the stapes is already near its full adult size at birth.",
+          "category": "human-body"
+        },
+        {
+          "title": "Why Ultramarine Blue Once Rivaled Gold",
+          "text": "For centuries, natural ultramarine was made by grinding and purifying lapis lazuli, a stone brought to Europe mainly from mines in present-day Afghanistan. Its name comes from Latin words meaning beyond the sea. Because extraction was laborious and transport long, high-grade ultramarine sometimes cost more than gold by weight until a synthetic version was developed in 1826.",
+          "category": "art"
+        },
+        {
+          "title": "The Accidental Origin of Microwave Ovens",
+          "text": "In 1945, engineer Percy Spencer was testing a radar magnetron at Raytheon when microwaves melted a candy bar in his pocket. Realizing the waves heated food rapidly, he helped build an enclosed cooking box. In 1947, Raytheon introduced the Radarange, a commercial microwave oven standing nearly 1.8 meters tall and weighing about 340 kilograms.",
+          "category": "technology"
+        },
+        {
+          "title": "Why Honey Lasts for Thousands of Years",
+          "text": "Properly sealed honey can stay edible for thousands of years. Bees reduce flower nectar's water content to below 20 percent by fanning it with their wings, leaving little moisture for most microbes to grow. It is also naturally acidic, with a typical pH near 3.9. Archaeologists have discovered sealed Egyptian tomb honey preserved millennia later.",
+          "category": "food"
+        },
+        {
+          "title": "The Whistled Language of La Gomera",
+          "text": "On La Gomera in Spain's Canary Islands, residents developed Silbo Gomero, a whistled form of Spanish that carries across deep valleys for more than 3 kilometers. It reduces Spanish speech sounds to two whistled vowels and four whistled consonants. Local schools began teaching it in 1999, and UNESCO recognized it as intangible cultural heritage in 2009.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "c6c5c47fb454",
+          "author": "Jorge Luis Borges",
+          "source": "\"Poetry\" (1977)",
+          "url": "https://en.wikiquote.org/wiki/Jorge_Luis_Borges"
+        },
+        {
+          "id": "5ef8315129ac",
+          "author": "Peter Drucker",
+          "source": "1960s - 1980s, MANAGEMENT: Tasks, Responsibilities, Practices (1973), Part 1; p. 182",
+          "url": "https://en.wikiquote.org/wiki/Peter_Drucker"
+        },
+        {
+          "id": "7e6b04093dc8",
+          "author": "Rachel Carson",
+          "source": "The Sea Around Us (1951); Chapter 6, Page 98",
+          "url": "https://en.wikiquote.org/wiki/Rachel_Carson"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "העובדה היא שהשירה אינה הספרים שבספרייה... השירה היא המפגש של הקורא עם הספר, גילוי הספר. - חורחה לואיס בורחס",
+        "כמו בכל תופעה ביקום האובייקטיבי, הצעד הראשון בדרך להבנת העבודה הוא לנתח אותה. - פיטר דרוקר",
+        "המשקעים הם מעין פואמה אפית של כדור הארץ. - רייצ'ל קרסון"
+      ],
+      "whoWereThey": [
+        {
+          "name": "חורחה לואיס בורחס",
+          "bio": "חורחה לואיס בורחס היה סופר, מסאי, משורר ומתרגם ארגנטינאי שחי בין השנים 1899 ל-1986. הוא נודע בעיקר בזכות יצירותיו הפילוסופיות והדמיוניות, כגון בדיונות והאלף, העוסקות בנושאים כמו מבוכים, מראות, אינסוף, זיכרון וזהות."
+        },
+        {
+          "name": "פיטר דרוקר",
+          "bio": "פיטר דרוקר היה יועץ ניהול, מחנך ומחבר אמריקאי יליד אוסטריה, שחי בין השנים 1909 ל-2005. הוא נחשב לאחד ממייסדי תורת הניהול המודרנית, וכתב עשרות ספרים משפיעים, ובהם המנהל האפקטיבי וחדשנות ויזמות."
+        },
+        {
+          "name": "רייצ'ל קרסון",
+          "bio": "רייצ'ל קרסון הייתה ביולוגית ימית, סופרת ופעילת שימור סביבה אמריקאית שחייתה בין השנים 1907 ל-1964. היא נודעה בזכות ספרה אביב דומם, שהתריע על סכנות חומרי ההדברה הסינתטיים, ובזכות טרילוגיית הים עטורת השבחים שלה, הכוללת את הים שסביבנו."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "שלוש העצמות הקטנות ביותר בגוף",
+          "text": "שלוש העצמות הקטנות ביותר בגוף האדם נמצאות באוזן התיכונה: הפטיש, הסדן והארכוף. עצמות אלה, שקיבלו את שמותיהן על פי צורתן, מעבירות רעידות קול מעור התוף אל האוזן הפנימית. אורכה של עצם הארכוף הוא כ-3 מילימטרים, וכבר בלידה היא קרובה לגודלה המלא אצל אדם בוגר.",
+          "category": "human-body"
+        },
+        {
+          "title": "מדוע צבע אולטרמרין התחרה בעבר בזהב",
+          "text": "במשך מאות שנים, הפיגמנט הטבעי אולטרמרין הופק מטחינה וטיהור של אבן הלפיס לזולי, שהגיעה לאירופה בעיקר ממכרות באפגניסטן של ימינו. שמו נגזר מלטינית ופירושו מעבר לים. בשל תהליך ההפקה המורכב והמסע הארוך, אולטרמרין איכותי עלה לעיתים יותר מזהב לפי משקל, עד שפותחה גרסה סינתטית בשנת 1826.",
+          "category": "art"
+        },
+        {
+          "title": "הגילוי המקרי שהוליד את המיקרוגל",
+          "text": "בשנת 1945 בדק המהנדס פרסי ספנסר מגנטרון של מכ\"ם בחברת ריית'און, כשגלי מיקרו המיסו חטיף מתוק בכיסו. כשהבין שהגלים מחממים מזון במהירות, הוא סייע לבנות תא בישול סגור. בשנת 1947 השיקה ריית'און את הריידאריינג', תנור מיקרוגל מסחרי בגובה כמעט 1.8 מטרים ובמשקל של כ-340 קילוגרמים.",
+          "category": "technology"
+        },
+        {
+          "title": "מדוע דבש נשמר אלפי שנים",
+          "text": "דבש אטום היטב יכול להישאר אכיל במשך אלפי שנים. הדבורים מפחיתות את תכולת המים בצוף הפרחים לפחות מ-20 אחוז באמצעות נפנוף בכנפיהן, וכך נותרת מעט מאוד לחות עבור רוב המיקרואורגניזמים. הדבש גם חומצי באופן טבעי, וערך ה-pH הטיפוסי שלו קרוב ל-3.9. ארכיאולוגים מצאו דבש אטום בקברים מצריים עתיקים שנשמר אלפי שנים לאחר מכן.",
+          "category": "food"
+        },
+        {
+          "title": "שפת השריקות של האי לה גומרה",
+          "text": "באי לה גומרה שבאיים הקנריים של ספרד פיתחו התושבים את סילבו גומרו, צורה משורקת של השפה הספרדית שנשמעת מעבר לעמקים עמוקים למרחק של יותר מ-3 קילומטרים. השפה מצמצמת את צלילי הדיבור בספרדית לשתי תנועות משורקות וארבעה עיצורים משורקים. בתי הספר המקומיים החלו ללמד אותה בשנת 1999, ובשנת 2009 ארגון אונסק\"ו הכיר בה כמורשת תרבותית בלתי מוחשית.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "c6c5c47fb454",
+          "author": "Jorge Luis Borges",
+          "source": "\"Poetry\" (1977)",
+          "url": "https://en.wikiquote.org/wiki/Jorge_Luis_Borges"
+        },
+        {
+          "id": "5ef8315129ac",
+          "author": "Peter Drucker",
+          "source": "1960s - 1980s, MANAGEMENT: Tasks, Responsibilities, Practices (1973), Part 1; p. 182",
+          "url": "https://en.wikiquote.org/wiki/Peter_Drucker"
+        },
+        {
+          "id": "7e6b04093dc8",
+          "author": "Rachel Carson",
+          "source": "The Sea Around Us (1951); Chapter 6, Page 98",
+          "url": "https://en.wikiquote.org/wiki/Rachel_Carson"
+        }
+      ]
+    }
+  }
+}
