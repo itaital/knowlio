@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { DAYS_AHEAD, applyFixes, criticalDates, normalizeBundle, reportRun, runGenerator } from '../generateDailyContent.mjs';
 import { addDays, parseQuote } from '../lib/content.mjs';
 import { listDayDates, readJson, writeDay } from '../lib/contentStore.mjs';
-import { buildReviewPrompt, buildReviseUserPrompt, buildUserPrompt, createGeminiProvider, parseGeminiError } from '../lib/gemini.mjs';
+import { buildReviewPrompt, buildReviseUserPrompt, buildUserPrompt, createGeminiProvider, createProviderFromEnv, parseGeminiError, withFallback } from '../lib/gemini.mjs';
+import { createRequestBudget, parseDailyRequests, quotaDay } from '../lib/requestBudget.mjs';
 import { indexBank, loadRejectedQuotes, quoteId } from '../lib/quoteBank.mjs';
 import { FACT_CATEGORIES } from '../lib/variety.mjs';
 import { clone, fakeAnswer, makeBankData, makeBundle } from './fixtures.mjs';
@@ -275,6 +276,40 @@ test('an exhausted daily quota stops the run cleanly and keeps what was saved', 
     assert.match(result.stopped, /daily quota/);
     assert.equal(provider.calls.length, 2);
     assert.deepEqual(listDayDates(dir), [TODAY]);
+  }));
+
+test('an overloaded model stops the run instead of retrying the day, and later days wait for the next run', () =>
+  withTempDir(async (dir) => {
+    const provider = fakeProvider(undefined, (request) => {
+      if (request.date === '2026-01-11') throw Object.assign(new Error('Gemini gemini-helium overloaded after 2 retries (HTTP 503)'), { overloaded: true });
+      return APPROVE;
+    });
+
+    const result = await run(dir, { provider, ahead: 2 });
+    assert.deepEqual(result.generated, [TODAY]);
+    assert.deepEqual(result.failed, []);
+    assert.deepEqual(result.deferred, ['2026-01-11', '2026-01-12']);
+    assert.match(result.stopped, /overloaded.*the next run retries/);
+    assert.equal(provider.reviews.length, 2, 'the overloaded review is not repeated');
+  }));
+
+test('a day is started only when the daily budget can finish it; with no budget left nothing is called', () =>
+  withTempDir(async (dir) => {
+    let remaining = 5;
+    const provider = fakeProvider((request) => ((remaining -= 1), fakeAnswer(request)), () => ((remaining -= 1), APPROVE));
+    provider.remainingRequests = () => remaining;
+
+    const result = await run(dir, { provider, ahead: 3 });
+    assert.deepEqual(result.generated, [TODAY]);
+    assert.deepEqual(result.deferred, ['2026-01-11', '2026-01-12', '2026-01-13']);
+    assert.match(result.stopped, /only 3 Gemini request\(s\) left/);
+
+    remaining = 0;
+    const empty = await run(dir, { provider, ahead: 3 });
+    assert.deepEqual(empty.generated, []);
+    assert.equal(empty.calls, 0);
+    assert.equal(provider.calls.length, 1);
+    assert.deepEqual(empty.deferred, ['2026-01-11', '2026-01-12', '2026-01-13']);
   }));
 
 test('the run stops at its call limit and at its time limit, leaving later days for the next run', () =>
@@ -548,21 +583,137 @@ test('a per-day 429 stops at once with quotaExhausted', async () => {
   assert.deepEqual(waits, []);
 });
 
-test('503 errors back off exponentially with jitter, then fail as transient', async () => {
+test('a 503 is retried twice after long waits, every answer counts against the budget, then the call fails as overloaded', async () => {
   let calls = 0;
   const body = { error: { code: 503, status: 'UNAVAILABLE', message: 'The model is currently experiencing high demand. Please try again later.' } };
-  const { provider, waits } = testProvider(async () => (calls++, jsonResponse(503, body)), { random: () => 1 });
+  const budget = createRequestBudget({ limit: 18, now: () => Date.parse('2026-12-26T09:15:00Z') });
+  const { provider, waits, logs } = testProvider(async () => (calls++, jsonResponse(503, body)), { random: () => 1, budget, model: 'm' });
   await assert.rejects(provider.reviewDay({ date: TODAY, bundle: makeBundle(TODAY) }), (error) => {
-    assert.equal(error.transient, true);
+    assert.equal(error.overloaded, true);
+    assert.equal(error.transient, undefined);
     assert.match(error.message, /HTTP 503 UNAVAILABLE: The model is currently experiencing high demand\./);
     return true;
   });
-  assert.equal(calls, 6);
-  assert.deepEqual(waits, [20_000, 40_000, 80_000, 160_000, 300_000]);
+  assert.equal(calls, 3);
+  assert.deepEqual(waits, [180_000, 420_000]);
+  assert.equal(budget.used('m'), 3);
+  assert.equal(provider.remainingRequests(), 15);
+  assert.match(logs[0], /counts against the daily quota/);
 
-  const jittered = testProvider(async () => jsonResponse(503, body), { random: () => 0, maxServerRetries: 2 });
+  const jittered = testProvider(async () => jsonResponse(503, body), { random: () => 0 });
   await assert.rejects(jittered.provider.generateDay({ date: TODAY }));
-  assert.deepEqual(jittered.waits, [10_000, 20_000]);
+  assert.deepEqual(jittered.waits, [135_000, 315_000]);
+});
+
+test('network errors are retried without using the budget, then fail as transient', async () => {
+  let calls = 0;
+  const budget = createRequestBudget({ limit: 18 });
+  const { provider, waits } = testProvider(async () => {
+    calls++;
+    throw Object.assign(new TypeError('fetch failed'), { code: 'ECONNRESET' });
+  }, { random: () => 1, budget, model: 'm' });
+  await assert.rejects(provider.generateDay({ date: TODAY }), (error) => {
+    assert.equal(error.transient, true);
+    assert.match(error.message, /unreachable after 5 retries.*fetch failed/);
+    return true;
+  });
+  assert.equal(calls, 6);
+  assert.deepEqual(waits, [15_000, 30_000, 60_000, 120_000, 240_000]);
+  assert.equal(budget.used('m'), 0);
+});
+
+test('the daily budget is shared by the runs of one Pacific quota day and stops requests before Google does', () =>
+  withTempDir(async (dir) => {
+    const file = path.join(dir, 'usage.json');
+    assert.equal(quotaDay(Date.parse('2026-12-26T07:59:00Z')), '2026-12-25');
+    assert.equal(quotaDay(Date.parse('2026-12-26T08:00:00Z')), '2026-12-26');
+    assert.equal(quotaDay(Date.parse('2026-07-01T07:00:00Z')), '2026-07-01');
+    assert.equal(parseDailyRequests(undefined), 18);
+    assert.equal(parseDailyRequests(''), 18);
+    assert.equal(parseDailyRequests('250'), 250);
+    assert.throws(() => parseDailyRequests('lots'), /GEMINI_DAILY_REQUESTS/);
+
+    const morning = () => Date.parse('2026-12-26T09:15:00Z');
+    let calls = 0;
+    const first = testProvider(async () => (calls++, answerOf({ languages: {} })), { budget: createRequestBudget({ limit: 3, file, now: morning }), model: 'm' });
+    await first.provider.generateDay({ date: TODAY });
+    await first.provider.generateDay({ date: TODAY });
+    assert.deepEqual(readJson(file), { quotaDay: '2026-12-26', requests: { m: 2 }, exhausted: [] });
+
+    // The 17:15 UTC run of the same quota day continues from the file.
+    const evening = createRequestBudget({ limit: 3, file, now: () => Date.parse('2026-12-26T17:15:00Z') });
+    const second = testProvider(async () => (calls++, answerOf({ languages: {} })), { budget: evening, model: 'm' });
+    assert.equal(second.provider.remainingRequests(), 1);
+    await second.provider.generateDay({ date: TODAY });
+    await assert.rejects(second.provider.generateDay({ date: TODAY }), (error) => {
+      assert.equal(error.quotaExhausted, true);
+      assert.match(error.message, /budget for m is used up \(3 of 3 requests on quota day 2026-12-26\)/);
+      return true;
+    });
+    assert.equal(calls, 3);
+
+    // A per-day 429 marks the model exhausted for the rest of the quota day; the next day starts fresh.
+    const other = createRequestBudget({ limit: 18, file, now: morning });
+    const limited = testProvider(async () => jsonResponse(429, quotaBody('GenerateRequestsPerDayPerProjectPerModel-FreeTier', '79491s')), { budget: other, model: 'x' });
+    await assert.rejects(limited.provider.generateDay({ date: TODAY }), /daily quota exhausted for x/);
+    assert.deepEqual(readJson(file).exhausted, ['x']);
+    assert.equal(createRequestBudget({ limit: 18, file, now: morning }).remaining('x'), 0);
+    assert.equal(createRequestBudget({ limit: 18, file, now: () => Date.parse('2026-12-27T08:30:00Z') }).remaining('x'), 18);
+  }));
+
+test('the fallback model takes over the same call when the primary is overloaded or out of quota', async () => {
+  const fake = (name, behaviour, remaining = 10) => {
+    const seen = [];
+    return {
+      name,
+      seen,
+      stats: {},
+      remainingRequests: () => remaining,
+      async generateDay(request) {
+        seen.push(request.date);
+        return behaviour(request);
+      },
+      async reviewDay() {
+        return APPROVE;
+      },
+      async reviseDay() {
+        return {};
+      },
+    };
+  };
+  const overloaded = () => {
+    throw Object.assign(new Error('overloaded after 2 retries'), { overloaded: true });
+  };
+  const logs = [];
+  const primary = fake('gemini:a', overloaded);
+  const fallback = fake('gemini:b', () => ({ ok: true }), 7);
+  const provider = withFallback(primary, fallback, (line) => logs.push(line));
+  assert.equal(provider.remainingRequests(), 17);
+  assert.deepEqual(await provider.generateDay({ date: TODAY }), { ok: true });
+  assert.deepEqual(await provider.generateDay({ date: '2026-01-11' }), { ok: true });
+  assert.deepEqual(primary.seen, [TODAY], 'the primary is not tried again in the same run');
+  assert.deepEqual(fallback.seen, [TODAY, '2026-01-11']);
+  assert.equal(provider.remainingRequests(), 7);
+  assert.match(logs[0], /Switching to the fallback model gemini:b: overloaded/);
+
+  const quota = withFallback(
+    fake('gemini:a', () => {
+      throw Object.assign(new Error('daily quota'), { quotaExhausted: true });
+    }),
+    fake('gemini:b', overloaded),
+    () => {},
+  );
+  await assert.rejects(quota.generateDay({ date: TODAY }), (error) => error.overloaded === true);
+
+  const plain = withFallback(fake('gemini:a', () => { throw new Error('HTTP 400'); }), fake('gemini:b', () => ({})), () => {});
+  await assert.rejects(plain.generateDay({ date: TODAY }), /HTTP 400/);
+
+  const single = createProviderFromEnv({ GEMINI_API_KEY: 'k', GEMINI_FALLBACK_MODEL: '' });
+  assert.equal(single.name, 'gemini:gemini-helium');
+  assert.equal(single.remainingRequests(), 18);
+  const both = createProviderFromEnv({ GEMINI_API_KEY: 'k', GEMINI_FALLBACK_MODEL: 'gemini-4-hydrogen', GEMINI_DAILY_REQUESTS: '5' });
+  assert.equal(both.name, 'gemini:gemini-helium (fallback gemini:gemini-4-hydrogen)');
+  assert.equal(both.remainingRequests(), 10);
 });
 
 test('requests are paced, client errors are not retried, and the key never leaks', async () => {

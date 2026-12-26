@@ -111,7 +111,7 @@ Days with `"contentVersion": 2` (everything the generator writes now) must also 
 - writes a day only when it passed every rule and a review approved it (atomic write), then rebuilds `index.json`
 - fills the earliest missing days first, so a limit or outage never leaves today missing while later days are filled
 
-Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`, `--rejected=data/rejectedQuotes.json`.
+Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`, `--rejected=data/rejectedQuotes.json`, `--usage=data/geminiUsage.json`.
 
 ### When the run is red
 
@@ -127,27 +127,64 @@ The run fails only when **today or tomorrow in UTC+14** (the earliest time zone,
 | Most calls for one day (`MAX_CALLS_PER_DAY`, at most 4 reviews) | 7 |
 | Most calls in one run (`MAX_CALLS_PER_RUN`) | 40 |
 
-- A normal daily run adds one day: 2-4 calls. Filling 8 missing days typically takes 20-30 calls, under the cap of 40. When the cap is reached, the remaining (later) days wait for the next run.
-- Each call takes about 1-4 minutes (the model reasons before answering), so 40 calls take about 1.5-2.5 hours. The generator starts no new day after 200 minutes, and the step times out at 240 minutes, inside the 6-hour job limit.
+#### The free-tier daily quota
+
+The free tier allows **20 requests per day per model** (`quotaId=GenerateRequestsPerDayPerProjectPerModel-FreeTier quotaValue=20`), counted per Google Cloud project. The quota day starts at **midnight Pacific time**: 08:00 UTC in winter, 07:00 UTC in summer. Every request Google answers counts, **including 503 "high demand" and 429 answers**. Only network failures that never reached Google (`fetch failed`) are free. In run 51924912111, 9 model calls plus 11 retries after a 503 used exactly the 20 requests.
+
+The generator therefore keeps a **daily request budget**:
+
+- Default: 18 requests per model per quota day, a margin of 2 under 20 for requests that were answered but not recorded (a cancelled job, a manual test). Change it with the repository variable `GEMINI_DAILY_REQUESTS`.
+- Every answered request is recorded in `data/geminiUsage.json` (`{ quotaDay, requests: { model: count }, exhausted: [model] }`) as soon as it is answered. The workflow commits this file, so later runs on the same quota day continue from the same count. A new quota day starts from zero.
+- When the budget is used up, no request is sent. When Google answers with a per-day 429, the model is marked `exhausted` until the next quota day.
+- A day is started only when at least 4 requests are left (`MIN_REQUESTS_TO_START_DAY`), which covers draft + review + fixes or revision + review. A day cut off later by the budget is not saved and is retried by the next run.
+
+**Days per quota day:** a day costs 2-4 requests, about 3 on average. One model's 18 requests therefore fill **about 4-6 days**, enough to refill most of the 7-day buffer after an outage. A normal day only needs one new day (2-4 requests), so most of the quota is spare. Each overload costs at most 3 requests (see below) and stops the run.
+
+#### Two runs a day
+
+The workflow runs at **09:15 UTC** and **17:15 UTC**. Both start after the quota reset in winter and summer and share one quota day.
+
+- The morning run fills the buffer.
+- The evening run uses what is left if the morning run stopped early (overloaded model, time limit). If nothing is missing, it makes no calls.
+- If the budget is already used up, it exits within a minute without calling Gemini. Missing later days are a warning; the run is red only by the rule above.
+- A run can take up to 4 hours, so the morning run ends before the evening run starts. The `pages` concurrency group queues runs and never runs two at once.
+
+The timing still fits the red rule. At 09:15 UTC it is 23:15 in UTC+14, so the run fills the next UTC+14 day before it starts there. At 17:15 UTC the dates needed next have been inside the 7-day buffer for days. The earliest missing day is always generated first.
+
+#### Retries
+
 - **Pacing**: at least 20 s between the starts of two requests, so at most 3 requests per minute.
-- **HTTP 429 (per-minute quota)**: the client reads `RetryInfo.retryDelay` from the error body, waits that long (60 s if missing) plus a few seconds, and retries, up to 6 times per call.
-- **HTTP 429 with a per-day quota** (`quotaId` containing `PerDay`): the run stops at once, keeps every saved day and reports the rest as missed.
-- **HTTP 5xx / network errors**: exponential backoff with jitter (about 20 s, 40 s, 80 s, 160 s, 300 s), up to 5 retries per call.
-- None of these temporary failures counts as a content attempt: the same step is tried again with the same draft. A day that still fails after two such outages is left for the next run, and the generator moves on to the next day.
-- Error logs show the status, `quotaId`, `quotaValue` and `retryDelay` instead of the raw body, for example `HTTP 429 RESOURCE_EXHAUSTED quotaId=GenerateRequestsPerMinutePerProjectPerModel-FreeTier quotaValue=10 retryDelay=37s`.
+- **HTTP 5xx ("high demand")**: only 2 retries, after about 3 and 7 minutes, because each answer costs quota. If the model is still overloaded, the run switches to the fallback model if one is configured. Otherwise it stops: saved days are kept, the rest are a warning, and the next run retries. An overload costs at most 3 requests.
+- **HTTP 429 (per-minute quota)**: the client reads `RetryInfo.retryDelay` from the error body, waits that long (60 s if missing) plus a few seconds, and retries, up to 2 times per call. After that it is treated like an overload.
+- **HTTP 429 with a per-day quota** (`quotaId` containing `PerDay`): the model is marked exhausted. The run switches to the fallback model or stops at once, keeping every saved day.
+- **Network errors** (`fetch failed`) cost no quota: exponential backoff with jitter (about 15 s, 30 s, 60 s, 120 s, 240 s), up to 5 retries per call. A failed step is tried again with the same draft, without using up a content attempt. A day that still fails after two such outages is left for the next run.
+- Each call takes about 1-4 minutes (the model reasons before answering). 18 requests take about 1 hour, and with a fallback model about 2 hours. The generator starts no new day after 200 minutes, and the step times out at 240 minutes.
+- Error logs show the status, `quotaId`, `quotaValue` and `retryDelay` instead of the raw body, for example `HTTP 429 RESOURCE_EXHAUSTED quotaId=GenerateRequestsPerMinutePerProjectPerModel-FreeTier quotaValue=10 retryDelay=37s`. The run summary lists the requests used per model on the current quota day.
+
+#### More quota: a fallback model or the paid tier
+
+- **Fallback model (free).** Free-tier quotas are per model, so a second free-tier model doubles the daily budget. Set the repository variable `GEMINI_FALLBACK_MODEL`.
+  - When the primary model is overloaded or out of quota, the same call and the rest of the run go to the fallback. The fallback gets the same prompts, the same offline rules and the same AI review.
+  - In December 2026, Google's [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists `gemini-4-hydrogen` (stable, structured output supported) as free of charge on the Standard free tier. It is the suggested value. Google does not publish the free-tier daily limit per model on that page; check it in [AI Studio > Rate limits](https://aistudio.google.com/rate-limit).
+  - Leave the variable empty to use only `GEMINI_MODEL`.
+- **Paid tier.** Linking a billing account (Tier 1) raises the daily limits far above what Knowlio needs. Pricing is per token; a day is a few thousand tokens per call. Set `GEMINI_DAILY_REQUESTS` to the new per-model limit minus a small margin, for example `200`. A paid key also stops Google from using the prompts to improve its products.
+
 ## Setting up the repository
 
 1. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. **Settings > Secrets and variables > Actions > New repository secret**: name `GEMINI_API_KEY`.
 3. **Settings > Pages > Source: GitHub Actions**. For Firebase Hosting add the `FIREBASE_SERVICE_ACCOUNT` secret ([hosting.md](hosting.md#set-up-the-firebase-deploy-once)).
 4. If `master` is protected, allow `github-actions[bot]` to push to it, otherwise the commit step of the workflow fails.
-5. Optional: repository variable `GEMINI_MODEL` (default `gemini-helium`, which has a free tier). Model names change over time; set this variable if Google retires the default.
+5. Optional repository variables (**Settings > Secrets and variables > Actions > Variables**):
+   - `GEMINI_MODEL`: default `gemini-helium`, which has a free tier. Model names change over time; set this variable if Google retires the default.
+   - `GEMINI_FALLBACK_MODEL`: a second free-tier model with its own quota, for example `gemini-4-hydrogen`. Empty means no fallback.
+   - `GEMINI_DAILY_REQUESTS`: requests per model per quota day. Default `18`; raise it on a paid tier.
 
 ## Running the workflow manually
 
-**Actions > Daily content > Run workflow** (choose `master`). Use this for the first run and any time you want to refill after a failure. It is safe to run repeatedly: existing days are never overwritten.
+**Actions > Daily content > Run workflow** (choose `master`). Use this for the first run and any time you want to refill after a failure. It is safe to run repeatedly: existing days are never overwritten. A manual run uses the same daily budget as the scheduled runs, so on a day whose quota is used up it changes nothing.
 
-The scheduled run happens daily at 02:37 UTC. Exact timing does not matter because content is always generated 7 days ahead.
+Scheduled runs happen daily at 09:15 and 17:15 UTC, after the quota resets at midnight Pacific time. GitHub may start them late; that is harmless because content is generated 7 days ahead.
 
 ## How the app shows content
 
@@ -166,7 +203,7 @@ reviewDay({ date, bundle, previousProblems }) // => Promise<{ approved, problems
 reviseDay({ date, draft, problems, quotes, categories }) // => Promise<{ languages: { en, he } }>  (optional)
 ```
 
-`recent` has `quotes` and `factTitles` to avoid, `previousErrors` explains why the last attempt was rejected, `quotes` are the day's bank quotes (`{ text, author, source }`) and `categories` the 5 fact topics in order. The generator refuses a provider without `reviewDay`, because no day is saved without a review. Without `reviseDay` it falls back to `generateDay` with the problems as `previousErrors`. A provider error with `transient: true` is retried without using up content attempts; `quotaExhausted: true` stops the run. To use another provider, write a module exporting `createProvider(env)` and run:
+`recent` has `quotes` and `factTitles` to avoid, `previousErrors` explains why the last attempt was rejected, `quotes` are the day's bank quotes (`{ text, author, source }`) and `categories` the 5 fact topics in order. The generator refuses a provider without `reviewDay`, because no day is saved without a review. Without `reviseDay` it falls back to `generateDay` with the problems as `previousErrors`. A provider error with `transient: true` is retried without using up content attempts; `overloaded: true` and `quotaExhausted: true` stop the run. An optional `remainingRequests()` method lets the generator skip days the daily budget cannot finish. To use another provider, write a module exporting `createProvider(env)` and run:
 
 ```bash
 node scripts/generateDailyContent.mjs --provider=./my-provider.mjs
@@ -181,8 +218,9 @@ or change `createProviderFromEnv` in `scripts/lib/gemini.mjs`. The generator val
 | Run fails with `GEMINI_API_KEY is not set` | The repository secret is missing or misspelled |
 | `HTTP 404` / model not found from Gemini | Set the `GEMINI_MODEL` repository variable to a current free-tier model |
 | `HTTP 429 ... PerMinute` in the log | Free-tier rate limit; the client waits the `retryDelay` and continues |
-| `Gemini daily quota exhausted` | The free daily quota is used up; the run keeps what it saved and the next run continues |
-| `HTTP 503 UNAVAILABLE` | Gemini is overloaded; the client backs off and retries, and missed days are retried by the next run |
+| `Gemini daily quota exhausted` or `daily request budget ... is used up` | The day's quota is used up; the run keeps what it saved, switches to `GEMINI_FALLBACK_MODEL` if set, and the next run after the quota reset continues. Usage is in `data/geminiUsage.json` |
+| `HTTP 503 UNAVAILABLE` / `overloaded after 2 retries` | Gemini is overloaded. After two slow retries the run switches to the fallback model or stops, and the evening or next run retries |
+| `only N Gemini request(s) left in today's budget` | Not enough quota left to finish another day; it waits for the next quota day |
 | A day keeps being rejected | The run log lists the validation errors and review problems; re-running usually fixes it |
 | `the quote bank has only N author(s) available` | Too few authors are free under the 60-day rule; add authors and rebuild the bank |
 | `the run reached its limit of 40 model calls` | Many days were missing; the rest are generated on the next run |

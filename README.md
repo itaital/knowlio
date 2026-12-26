@@ -43,7 +43,7 @@ Details, validation rules and troubleshooting: [`docs/daily-content.md`](docs/da
 5. Set up the Firebase deploy: follow [Set up the Firebase deploy](docs/hosting.md#set-up-the-firebase-deploy-once) (creates the `FIREBASE_SERVICE_ACCOUNT` secret). Until then, deploys skip Firebase and only update GitHub Pages.
 6. Turn on the optional services (contact email, report form, analytics, push notifications): [`docs/setup.md`](docs/setup.md).
 
-Optional: set a repository variable `GEMINI_MODEL` (Settings > Secrets and variables > Actions > Variables) to use a different Gemini model. The default is `gemini-helium`. `SITE_URL` and `PAGES_MODE` are described in [`docs/hosting.md`](docs/hosting.md); the `VITE_*` variables in [`docs/setup.md`](docs/setup.md).
+Optional: set a repository variable `GEMINI_MODEL` (Settings > Secrets and variables > Actions > Variables) to use a different Gemini model. The default is `gemini-helium`. `GEMINI_FALLBACK_MODEL` (a second free-tier model, e.g. `gemini-4-hydrogen`) and `GEMINI_DAILY_REQUESTS` (default 18, under the free tier's 20 requests per model per day) are explained in [`docs/daily-content.md`](docs/daily-content.md#the-free-tier-daily-quota). `SITE_URL` and `PAGES_MODE` are described in [`docs/hosting.md`](docs/hosting.md); the `VITE_*` variables in [`docs/setup.md`](docs/setup.md).
 
 ## Run locally
 

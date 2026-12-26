@@ -10,8 +10,13 @@
 // previous attempt for this date was rejected (may be empty), `quotes` are today's 3 sourced quotes
 // ({ text, author, source }) and `categories` the topics of the 5 facts, in order.
 //
-// Errors thrown by a provider may carry `transient: true` (temporary outage or rate limit, worth trying the
-// same step again later) or `quotaExhausted: true` (daily quota used up; the run should stop).
+// Errors thrown by a provider may carry `transient: true` (temporary network failure, worth trying the
+// same step again), `overloaded: true` (the model kept answering 503; the run should stop or switch model
+// instead of spending its daily quota on retries) or `quotaExhausted: true` (daily quota or daily request
+// budget used up; the run should stop or switch model).
+// A provider may also have `remainingRequests()`, the requests it can still send this quota day.
+
+import { createRequestBudget, parseDailyRequests } from './requestBudget.mjs';
 
 export const DEFAULT_MODEL = 'gemini-helium';
 const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -20,13 +25,18 @@ const SERVER_STATUS = new Set([500, 502, 503, 504]);
 // Minimum time between the starts of two requests. Each call already takes 1-4 minutes, so this only
 // matters for quick answers; it keeps the run below 3 requests per minute.
 export const MIN_INTERVAL_MS = 20_000;
+// Every answered request counts against the free-tier daily quota (20 per model), including 429 and 5xx
+// answers, so retries are few and slow.
 // 429 per-minute limits: wait the server's retryDelay (or 60 s) and retry, up to this many times per call.
-export const MAX_RATE_LIMIT_RETRIES = 6;
+export const MAX_RATE_LIMIT_RETRIES = 2;
 export const DEFAULT_RETRY_DELAY_MS = 60_000;
-// 5xx and network errors: exponential backoff with jitter, 20 s, 40 s, 80 s, 160 s, 300 s (capped).
-export const MAX_SERVER_RETRIES = 5;
-export const SERVER_BACKOFF_BASE_MS = 20_000;
-export const SERVER_BACKOFF_MAX_MS = 300_000;
+// 5xx ("high demand"): 2 retries after about 3 and 7 minutes. If the model is still overloaded the call
+// fails with `overloaded` and the run switches to the fallback model or stops; the next run retries.
+export const SERVER_RETRY_DELAYS_MS = [180_000, 420_000];
+// Network errors never reach Google and cost no quota: exponential backoff 15 s ... 240 s with jitter.
+export const MAX_NETWORK_RETRIES = 5;
+export const NETWORK_BACKOFF_BASE_MS = 15_000;
+export const NETWORK_BACKOFF_MAX_MS = 240_000;
 
 const languageSchema = {
   type: 'object',
@@ -228,6 +238,7 @@ export function describeGeminiError(info) {
 export function createGeminiProvider({
   apiKey,
   model = DEFAULT_MODEL,
+  budget,
   fetchImpl = globalThis.fetch,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now = () => Date.now(),
@@ -235,14 +246,15 @@ export function createGeminiProvider({
   log = (message) => console.log(message),
   minIntervalMs = MIN_INTERVAL_MS,
   maxRateLimitRetries = MAX_RATE_LIMIT_RETRIES,
-  maxServerRetries = MAX_SERVER_RETRIES,
   defaultRetryDelayMs = DEFAULT_RETRY_DELAY_MS,
-  serverBackoffBaseMs = SERVER_BACKOFF_BASE_MS,
-  serverBackoffMaxMs = SERVER_BACKOFF_MAX_MS,
+  serverRetryDelaysMs = SERVER_RETRY_DELAYS_MS,
+  maxNetworkRetries = MAX_NETWORK_RETRIES,
+  networkBackoffBaseMs = NETWORK_BACKOFF_BASE_MS,
+  networkBackoffMaxMs = NETWORK_BACKOFF_MAX_MS,
 } = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY is not set');
   let lastStart = -Infinity;
-  const stats = { requests: 0, rateLimited: 0, serverErrors: 0 };
+  const stats = { requests: 0, rateLimited: 0, serverErrors: 0, networkErrors: 0 };
 
   async function pace() {
     const wait = lastStart + minIntervalMs - now();
@@ -250,12 +262,22 @@ export function createGeminiProvider({
     lastStart = now();
   }
 
+  function checkBudget() {
+    if (!budget || budget.remaining(model) > 0) return;
+    throw Object.assign(
+      new Error(`the daily request budget for ${model} is used up (${budget.used(model)} of ${budget.limit} requests on quota day ${budget.day})`),
+      { quotaExhausted: true },
+    );
+  }
+
   async function post(body) {
     let rateLimited = 0;
     let serverErrors = 0;
+    let networkErrors = 0;
     for (;;) {
+      checkBudget();
       await pace();
-      stats.requests += 1;
+      checkBudget();
       let info;
       try {
         const response = await fetchImpl(`${API_ROOT}/${encodeURIComponent(model)}:generateContent`, {
@@ -263,6 +285,9 @@ export function createGeminiProvider({
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify(body),
         });
+        // Google answered, so the request counts against the daily quota whatever the status.
+        stats.requests += 1;
+        budget?.spend(model);
         if (response.ok) return await response.json();
         info = parseGeminiError(response.status, await response.text());
       } catch (error) {
@@ -272,25 +297,40 @@ export function createGeminiProvider({
 
       if (info.status === 429) {
         stats.rateLimited += 1;
-        if (info.daily) throw Object.assign(new Error(`Gemini daily quota exhausted (${description})`), { quotaExhausted: true });
+        if (info.daily) {
+          budget?.exhaust(model);
+          throw Object.assign(new Error(`Gemini daily quota exhausted for ${model} (${description})`), { quotaExhausted: true });
+        }
         rateLimited += 1;
         if (rateLimited > maxRateLimitRetries) {
-          throw Object.assign(new Error(`Gemini still rate limited after ${maxRateLimitRetries} waits (${description})`), { transient: true });
+          throw Object.assign(new Error(`Gemini ${model} still rate limited after ${maxRateLimitRetries} waits (${description})`), { overloaded: true });
         }
         const wait = (info.retryDelayMs ?? defaultRetryDelayMs) + Math.round(random() * 5000);
         log(`  Gemini ${description}; waiting ${Math.round(wait / 1000)} s (rate limit ${rateLimited}/${maxRateLimitRetries})`);
         await sleep(wait);
         continue;
       }
-      if (info.status === 'network' || SERVER_STATUS.has(info.status)) {
+      if (SERVER_STATUS.has(info.status)) {
         stats.serverErrors += 1;
         serverErrors += 1;
-        if (serverErrors > maxServerRetries) {
-          throw Object.assign(new Error(`Gemini unavailable after ${maxServerRetries} retries (${description})`), { transient: true });
+        if (serverErrors > serverRetryDelaysMs.length) {
+          throw Object.assign(new Error(`Gemini ${model} overloaded after ${serverRetryDelaysMs.length} retries (${description})`), { overloaded: true });
         }
-        const cap = Math.min(serverBackoffMaxMs, serverBackoffBaseMs * 2 ** (serverErrors - 1));
+        const delay = serverRetryDelaysMs[serverErrors - 1];
+        const wait = Math.round(delay * (0.75 + random() * 0.25));
+        log(`  Gemini ${description}; retrying in ${Math.round(wait / 1000)} s (${serverErrors}/${serverRetryDelaysMs.length}, counts against the daily quota)`);
+        await sleep(wait);
+        continue;
+      }
+      if (info.status === 'network') {
+        stats.networkErrors += 1;
+        networkErrors += 1;
+        if (networkErrors > maxNetworkRetries) {
+          throw Object.assign(new Error(`Gemini unreachable after ${maxNetworkRetries} retries (${description})`), { transient: true });
+        }
+        const cap = Math.min(networkBackoffMaxMs, networkBackoffBaseMs * 2 ** (networkErrors - 1));
         const wait = Math.round(cap / 2 + random() * (cap / 2));
-        log(`  Gemini ${description}; retrying in ${Math.round(wait / 1000)} s (${serverErrors}/${maxServerRetries})`);
+        log(`  Gemini ${description}; retrying in ${Math.round(wait / 1000)} s (${networkErrors}/${maxNetworkRetries}, no quota used)`);
         await sleep(wait);
         continue;
       }
@@ -325,7 +365,11 @@ export function createGeminiProvider({
 
   return {
     name: `gemini:${model}`,
+    model,
     stats,
+    remainingRequests() {
+      return budget ? budget.remaining(model) : Infinity;
+    },
     generateDay(request) {
       return generateJson({ system: SYSTEM_PROMPT, prompt: buildUserPrompt(request), schema: RESPONSE_SCHEMA, temperature: 0.9 });
     },
@@ -338,6 +382,51 @@ export function createGeminiProvider({
   };
 }
 
-export function createProviderFromEnv(env = process.env) {
-  return createGeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || DEFAULT_MODEL });
+// Uses `primary` until it runs out of daily quota or stays overloaded, then sends the same call and every
+// later call of the run to `fallback`. Both use the same prompts and the same review bar.
+export function withFallback(primary, fallback, log = (message) => console.log(message)) {
+  let active = primary;
+  const providers = [primary, fallback];
+  const call = (method) => async (request) => {
+    for (;;) {
+      try {
+        return await active[method](request);
+      } catch (error) {
+        if (active === primary && (error.quotaExhausted || error.overloaded)) {
+          log(`  Switching to the fallback model ${fallback.name}: ${error.message}`);
+          active = fallback;
+          continue;
+        }
+        throw error;
+      }
+    }
+  };
+  return {
+    name: `${primary.name} (fallback ${fallback.name})`,
+    get stats() {
+      return Object.fromEntries(providers.map((provider) => [provider.name, provider.stats]));
+    },
+    get active() {
+      return active.name;
+    },
+    remainingRequests() {
+      const usable = active === primary ? providers : [fallback];
+      return usable.reduce((sum, provider) => sum + (provider.remainingRequests?.() ?? Infinity), 0);
+    },
+    generateDay: call('generateDay'),
+    reviseDay: call('reviseDay'),
+    reviewDay: call('reviewDay'),
+  };
+}
+
+// GEMINI_MODEL (default gemini-helium), optional GEMINI_FALLBACK_MODEL (a second free-tier model with its
+// own daily quota) and GEMINI_DAILY_REQUESTS (requests per model per quota day, default 18).
+export function createProviderFromEnv(env = process.env, { budget, ...options } = {}) {
+  const requestBudget = budget ?? createRequestBudget({ limit: parseDailyRequests(env.GEMINI_DAILY_REQUESTS) });
+  const model = env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const fallbackModel = env.GEMINI_FALLBACK_MODEL?.trim();
+  const primary = createGeminiProvider({ ...options, apiKey: env.GEMINI_API_KEY, model, budget: requestBudget });
+  if (!fallbackModel || fallbackModel === model) return primary;
+  const fallback = createGeminiProvider({ ...options, apiKey: env.GEMINI_API_KEY, model: fallbackModel, budget: requestBudget });
+  return withFallback(primary, fallback, options.log);
 }

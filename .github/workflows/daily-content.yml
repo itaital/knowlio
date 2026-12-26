@@ -6,7 +6,12 @@ name: Daily content
 
 on:
   schedule:
-    - cron: '37 2 * * *'
+    # The Gemini free-tier daily quota resets at midnight Pacific time (08:00 UTC in winter, 07:00 UTC in
+    # summer), so both runs start after the reset and share one quota day. The first run fills the
+    # buffer; the second one uses what is left if the first stopped early (overloaded model, time limit).
+    # data/geminiUsage.json tells the second run how many requests the first one used.
+    - cron: '15 9 * * *'
+    - cron: '15 17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,6 +54,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          # Optional second free-tier model with its own daily quota, e.g. gemini-4-hydrogen.
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          # Requests per model per quota day (default 18, under the free tier's 20). Raise it on a paid tier.
+          GEMINI_DAILY_REQUESTS: ${{ vars.GEMINI_DAILY_REQUESTS }}
 
       # Only the content checks: a flaky browser test must not stop a day's content from being committed.
       # publish-site.yml runs the full npm test before deploying.
@@ -59,7 +68,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/content data/rejectedQuotes.json
+          git add public/content data/rejectedQuotes.json data/geminiUsage.json
           if git diff --cached --quiet; then
             echo "No new content to commit."
           else

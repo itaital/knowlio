@@ -15,6 +15,7 @@ import {
 } from './lib/content.mjs';
 import { DEFAULT_CONTENT_DIR, listDayDates, readDays, writeDay } from './lib/contentStore.mjs';
 import { createProviderFromEnv } from './lib/gemini.mjs';
+import { DEFAULT_USAGE_PATH, createRequestBudget, parseDailyRequests } from './lib/requestBudget.mjs';
 import { findVarietyProblems, validateQualityBundle } from './lib/qualityRules.mjs';
 import {
   DEFAULT_BANK_PATH,
@@ -36,11 +37,15 @@ export const HISTORY_DAYS = 60;
 export const MAX_CALLS_PER_DAY = 7;
 // Reviews per day. A day is saved only after a review approves it.
 export const MAX_REVIEWS_PER_DAY = 4;
-// A temporary failure (503, rate limit that outlasted the provider's waits) repeats the same step; after
-// this many in one day the day is given up for this run. These never count as content attempts.
+// A temporary network failure (Gemini unreachable after the provider's retries; no quota used) repeats
+// the same step; after this many in one day the day is given up for this run. These never count as
+// content attempts. An overloaded model (503 after the provider's retries) stops the run instead.
 export const MAX_TRANSIENT_FAILURES_PER_DAY = 2;
-// Hard cap on model calls in one run, to stay inside the free tier.
+// Hard cap on model calls in one run.
 export const MAX_CALLS_PER_RUN = 40;
+// A day is started only if at least this many requests are left in the daily budget: draft + review +
+// fixes or a revision + review covers most days (see docs/daily-content.md).
+export const MIN_REQUESTS_TO_START_DAY = 4;
 // No new day is started after this many minutes, so the job finishes well before its timeout.
 export const MAX_RUN_MINUTES = 200;
 
@@ -290,6 +295,7 @@ async function produceDay(ctx, date) {
       }
     } catch (error) {
       if (error.quotaExhausted) return { status: 'stopped', reason: error.message, quota: true };
+      if (error.overloaded) return { status: 'stopped', reason: `${error.message}; the next run retries`, overloaded: true };
       if (error.transient) {
         transient += 1;
         calls -= 1;
@@ -320,6 +326,7 @@ export async function runGenerator({
   maxReviews = MAX_REVIEWS_PER_DAY,
   maxTransient = MAX_TRANSIENT_FAILURES_PER_DAY,
   maxRunMinutes = MAX_RUN_MINUTES,
+  minRequestsToStartDay = MIN_REQUESTS_TO_START_DAY,
   historyDays = HISTORY_DAYS,
   now = () => Date.now(),
   log = console.log,
@@ -365,6 +372,13 @@ export async function runGenerator({
       result.deferred.push(date);
       continue;
     }
+    const remaining = provider.remainingRequests?.() ?? Infinity;
+    if (remaining < minRequestsToStartDay) {
+      result.stopped = `only ${remaining} Gemini request(s) left in today's budget, starting a day needs ${minRequestsToStartDay}; the next run after the quota reset continues`;
+      result.deferred.push(date);
+      log(`${date}: not started: ${result.stopped}`);
+      continue;
+    }
 
     let outcome;
     try {
@@ -400,6 +414,7 @@ export function reportRun({ result, contentDir, critical, env = process.env, wri
     `Model calls: ${result.calls}`,
   ];
   if (result.stopped) lines.push(`Stopped early: ${result.stopped}`);
+  if (result.quota) lines.push(result.quota);
   if (missingCritical.length) lines.push(`MISSING NEEDED DAYS: ${missingCritical.join(', ')}`);
   for (const line of lines) write(line);
 
@@ -428,8 +443,8 @@ function parseArgs(argv) {
   return args;
 }
 
-async function loadProvider(providerPath) {
-  if (!providerPath) return createProviderFromEnv();
+async function loadProvider(providerPath, budget) {
+  if (!providerPath) return createProviderFromEnv(process.env, { budget });
   const mod = await import(pathToFileURL(path.resolve(providerPath)).href);
   return mod.createProvider ? mod.createProvider(process.env) : mod.default;
 }
@@ -445,7 +460,11 @@ async function main() {
   const critical = criticalDates(args.today ? Date.parse(`${today}T00:00:00Z`) : Date.now());
 
   const missing = datesFromToday(today, ahead).filter((date) => !listDayDates(contentDir).includes(date));
-  const provider = missing.length ? await loadProvider(args.provider) : undefined;
+  const budget = createRequestBudget({
+    limit: parseDailyRequests(process.env.GEMINI_DAILY_REQUESTS),
+    file: args.usage ?? DEFAULT_USAGE_PATH,
+  });
+  const provider = missing.length ? await loadProvider(args.provider, budget) : undefined;
   const result = await runGenerator({
     contentDir,
     today,
@@ -454,6 +473,10 @@ async function main() {
     bankPath: args.bank ?? DEFAULT_BANK_PATH,
     rejectedPath: args.rejected ?? DEFAULT_REJECTED_PATH,
   });
+  if (missing.length) {
+    const used = Object.entries(budget.snapshot().requests).map(([model, count]) => `${model} ${count}/${budget.limit}`);
+    result.quota = `Gemini requests on quota day ${budget.day} (Pacific): ${used.join(', ') || 'none'}`;
+  }
   process.exitCode = reportRun({ result, contentDir, critical }).exitCode;
 }
 

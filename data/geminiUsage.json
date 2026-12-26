@@ -1,0 +1,9 @@
+{
+  "quotaDay": "2026-12-26",
+  "requests": {
+    "gemini-helium": 20
+  },
+  "exhausted": [
+    "gemini-helium"
+  ]
+}
