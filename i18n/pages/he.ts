@@ -95,12 +95,6 @@ const pages: LegalPages = {
         ],
       },
       {
-        heading: 'מקור התוכן',
-        blocks: [
-          'העובדות, הביוגרפיות והתרגומים לעברית נכתבים מראש על ידי Google Gemini, מודל בינה מלאכותית, ונבדקים בבדיקה אוטומטית נוספת של בינה מלאכותית. שום דבר ממה שאתם עושים באפליקציה אינו נשלח ל-Gemini. הציטוטים לקוחים מ[ויקיציטוט האנגלי](https://en.wikiquote.org) לפי רישיון [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ומקשרים למקור שלהם כשהוא מתועד. תוכן שנכתב בבינה מלאכותית עלול לכלול טעויות; אפשר לדווח עליהן בעזרת הדגל שליד כל פריט.',
-        ],
-      },
-      {
         heading: 'דיווח על טעות ושיתוף',
         blocks: [
           '"דיווח על טעות" פותח טופס Google או עמוד פתיחת Issue ב-GitHub, שכבר כוללים את התאריך, השפה, סוג הפריט והטקסט שלו. שום דבר אינו נשלח עד שמגישים את הטופס, ומה שמגישים שם כפוף ל[מדיניות הפרטיות של Google](https://policies.google.com/privacy) או ל[הצהרת הפרטיות של GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).',

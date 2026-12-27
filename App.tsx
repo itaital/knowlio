@@ -95,6 +95,22 @@ function App() {
           {footerLink('about', t('footer.about'))}
           {footerLink('privacy', t('footer.privacy'))}
         </nav>
+        <p>
+          {t('footer.quotes')}{' '}
+          <a href="https://en.wikiquote.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            {t('footer.wikiquote')}
+          </a>
+          ,{' '}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            dir="ltr"
+            className="underline underline-offset-2"
+          >
+            CC BY-SA 4.0
+          </a>
+        </p>
         <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
       </footer>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onNavigate={navigate} />

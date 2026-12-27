@@ -95,12 +95,6 @@ const pages: LegalPages = {
         ],
       },
       {
-        heading: 'Where the content comes from',
-        blocks: [
-          'The daily facts, biographies and Hebrew translations are written in advance by Google Gemini, an AI model, and checked by a second automated AI review. Nothing you do in the app is sent to Gemini. Quotes come from English [Wikiquote](https://en.wikiquote.org) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and link to their source when one is recorded. AI-written content can contain mistakes; please report them with the flag on each item.',
-        ],
-      },
-      {
         heading: 'Reporting a mistake and sharing',
         blocks: [
           '"Report a mistake" opens a Google Form or a GitHub issue page, filled in with the item\'s date, language, type and text. Nothing is sent until you submit it there, and what you submit is handled under the [Google privacy policy](https://policies.google.com/privacy) or the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).',

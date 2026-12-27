@@ -81,6 +81,8 @@ export default defineLocale({
     'footer.rights': '© {year} Knowlio. כל הזכויות שמורות.',
     'footer.about': 'אודות',
     'footer.privacy': 'מדיניות פרטיות',
+    'footer.quotes': 'ציטוטים:',
+    'footer.wikiquote': 'ויקיציטוט',
     'update.available': 'גרסה חדשה של Knowlio זמינה.',
     'update.reload': 'עדכון',
     'update.dismiss': 'אחר כך',

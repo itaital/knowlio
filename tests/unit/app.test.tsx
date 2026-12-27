@@ -203,6 +203,18 @@ describe('About and privacy', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'מדיניות פרטיות' })).toBeTruthy();
     expect(document.title).toBe('מדיניות פרטיות - Knowlio');
   });
+
+  test('the footer credits Wikiquote and its license', async () => {
+    mockContent(DAYS);
+    renderApp('/?date=2026-12-25&lang=he');
+    await screen.findByText('עובדה 2026-12-25');
+
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'ויקיציטוט' }).getAttribute('href')).toBe('https://en.wikiquote.org');
+    expect(within(footer).getByRole('link', { name: 'CC BY-SA 4.0' }).getAttribute('href')).toBe(
+      'https://creativecommons.org/licenses/by-sa/4.0/',
+    );
+  });
 });
 
 describe('Report a mistake', () => {

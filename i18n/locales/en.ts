@@ -78,6 +78,8 @@ export const messages = {
   'footer.rights': '© {year} Knowlio. All rights reserved.',
   'footer.about': 'About',
   'footer.privacy': 'Privacy policy',
+  'footer.quotes': 'Quotes:',
+  'footer.wikiquote': 'Wikiquote',
   'update.available': 'A new version of Knowlio is available.',
   'update.reload': 'Update',
   'update.dismiss': 'Later',
