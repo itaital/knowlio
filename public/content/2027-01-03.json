@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-03",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Every day is a journey, and the journey itself is home. - Matsuo Bashō",
+        "All journeys have secret destinations of which the traveler is unaware. - Martin Buber",
+        "I think the reason dance has held such an ageless magic for the world is that it has been the symbol of the performance of living. - Martha Graham"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Matsuo Bashō",
+          "bio": "Matsuo Bashō (1644–1694) was a Japanese poet of the Edo period, widely regarded as a master of the verse form now known as haiku. His travelogue Oku no Hosomichi, blending prose and poetry, was published posthumously in 1702."
+        },
+        {
+          "name": "Martin Buber",
+          "bio": "Martin Buber (1878–1965) was an Austrian-born Israeli philosopher and writer known for his philosophy of dialogue. In his 1923 book I and Thou, he distinguished I-Thou from I-It relationships, and he also helped popularize Hasidic tales through his retellings."
+        },
+        {
+          "name": "Martha Graham",
+          "bio": "Martha Graham (1894–1991) was an American dancer and choreographer who shaped modern dance during the twentieth century. In 1926 she founded the Martha Graham Dance Company in New York City, developing a movement technique centered on breathing, contraction, and release."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Jupiter's Moon Io Has Hundreds of Volcanoes",
+          "text": "Jupiter's innermost large moon, Io, hosts more than 400 active volcanoes, making it the most geologically active body known in the Solar System. Its eruptions are driven primarily by tidal heating, as gravitational pulls from Jupiter and neighboring moons Europa and Ganymede continually stretch and flex Io's rocky interior.",
+          "category": "space"
+        },
+        {
+          "title": "Honeybees Map Flowers Using a Waggle Dance",
+          "text": "Returning worker honeybees tell nestmates where to find flowers by performing a figure-eight waggle dance inside the hive. On the vertical honeycomb, the angle of the central waggle run relative to straight up indicates the food's direction relative to the sun, while the run's duration signals distance. Karl von Frisch shared the 1973 Nobel Prize for decoding it.",
+          "category": "nature"
+        },
+        {
+          "title": "QR Codes Began in Japanese Car Factories",
+          "text": "The QR code, short for Quick Response, was invented in 1994 by engineer Masahiro Hara and his team at the Japanese company Denso Wave to track automobile parts. Inspired by the black-and-white board game Go, they designed square patterns readable from any angle, capable of holding up to 7,089 numeric characters in a single symbol.",
+          "category": "technology"
+        },
+        {
+          "title": "Two Tiny Islands Separate Russia and Alaska",
+          "text": "In the Bering Strait, Russia's Big Diomede Island and Alaska's Little Diomede Island lie about 3.8 kilometers apart. Because the International Date Line runs directly between them, Big Diomede is 21 hours ahead of its neighbor during standard time, earning them the nicknames Tomorrow Island and Yesterday Island. In winter, sea ice sometimes bridges the narrow gap.",
+          "category": "geography"
+        },
+        {
+          "title": "Why Solid Ice Floats on Liquid Water",
+          "text": "Unlike most substances, water expands when it freezes. As liquid water drops to 0 degrees Celsius, hydrogen bonds lock its molecules into an open hexagonal crystal lattice with extra space between them. That makes ice roughly 8 percent less dense than liquid water at the same temperature, allowing floating ice sheets to insulate aquatic life below during winter.",
+          "category": "science"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "e9ebbb5fa53f",
+          "author": "Matsuo Bashō",
+          "source": "Oku no Hosomichi - The Narrow Road to the Interior (1702)",
+          "url": "https://en.wikiquote.org/wiki/Matsuo_Bash%C5%8D"
+        },
+        {
+          "id": "240d062756a4",
+          "author": "Martin Buber",
+          "source": "The Legend of the Baal-Shem (1955),1995 edition, p. 36",
+          "url": "https://en.wikiquote.org/wiki/Martin_Buber"
+        },
+        {
+          "id": "fc01d25597cc",
+          "author": "Martha Graham",
+          "source": "I Am A Dancer (1952)",
+          "url": "https://en.wikiquote.org/wiki/Martha_Graham"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "כל יום הוא מסע, והמסע עצמו הוא הבית. - מצואו באשו",
+        "לכל המסעות יש יעדים סודיים שהנוסע אינו מודע להם. - מרטין בובר",
+        "אני חושבת שהסיבה לכך שהריקוד שמר על קסם על-זמני עבור העולם היא שהוא היה הסמל למופע החיים. - מרתה גרהם"
+      ],
+      "whoWereThey": [
+        {
+          "name": "מצואו באשו",
+          "bio": "מצואו באשו (1644–1694) היה משורר יפני מתקופת אדו, הנחשב לרב-אמן של צורת השירה הידועה כיום כהייקו. יומן המסע שלו אוקו נו הוסומיצ'י, ששילב פרוזה ושירה, ראה אור לאחר מותו בשנת 1702."
+        },
+        {
+          "name": "מרטין בובר",
+          "bio": "מרטין בובר (1878–1965) היה פילוסוף וסופר ישראלי יליד אוסטריה, הידוע בזכות פילוסופיית הדיאלוג שלו. בספרו אני ואתה משנת 1923 הבחין בין יחסי אני-אתה לבין יחסי אני-לז, והוא גם תרם להפצת סיפורי החסידות באמצעות עיבודיו."
+        },
+        {
+          "name": "מרתה גרהם",
+          "bio": "מרתה גרהם (1894–1991) הייתה רקדנית וכוריאוגרפית אמריקאית שעיצבה את המחול המודרני במאה העשרים. בשנת 1926 ייסדה בניו יורק את להקת המחול מרתה גרהם, ופיתחה טכניקת תנועה המתבססת על נשימה, כיווץ ושחרור."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "מאות הרי געש פעילים בירח איו",
+          "text": "בירח איו, הפנימי מבין ירחיו הגדולים של צדק, יש יותר מ-400 הרי געש פעילים, מה שהופך אותו לגרם השמיים הפעיל ביותר מבחינה גאולוגית המוכר במערכת השמש. ההתפרצויות בו מונעות בעיקר מחימום גאותי, כאשר כוחות המשיכה של צדק ושל הירחים השכנים אירופה וגנימד מותחים ומעוותים בהתמדה את פנים הירח הסלעי.",
+          "category": "space"
+        },
+        {
+          "title": "דבורי הדבש ממפות פרחים באמצעות ריקוד",
+          "text": "דבורי דבש פועלות השבות אל הכוורת מודיעות לחברותיהן היכן למצוא פרחים באמצעות ריקוד נענוע בצורת שמונה. על חלת הדבש האנכית, זווית ריצת הנענוע המרכזית ביחס לכיוון מעלה מציינת את כיוון המזון ביחס לשמש, ואילו משך הריצה מסמן את המרחק. החוקר קארל פון פריש חלק את פרס נובל לשנת 1973 על פענוח הריקוד.",
+          "category": "nature"
+        },
+        {
+          "title": "קוד QR נולד במפעלי רכב ביפן",
+          "text": "קוד ה-QR, שפירושו תגובה מהירה באנגלית, הומצא בשנת 1994 בידי המהנדס מסאהירו הארה וצוותו בחברה היפנית דנסו וייב לצורך מעקב אחר חלקי רכב. בהשראת משחק הלוח גו, המתבסס על כלים בשחור ולבן, הם עיצבו דפוסים ריבועיים הניתנים לסריקה מכל זווית ומסוגלים לאחסן עד 7,089 ספרות בסמל אחד.",
+          "category": "technology"
+        },
+        {
+          "title": "שני איים קטנים מפרידים בין רוסיה לאלסקה",
+          "text": "במצר ברינג שוכנים האי דיומד הגדול שברוסיה והאי דיומד הקטן שבאלסקה במרחק של כ-3.8 קילומטרים זה מזה. משום שקו התאריך הבינלאומי עובר בדיוק ביניהם, דיומד הגדול מקדים את שכנו ב-21 שעות בשעון חורף, ולכן הם מכונים אי המחר ואי האתמול. בחורף, קרח ימי יוצר לעיתים גשר על פני המצר הצר.",
+          "category": "geography"
+        },
+        {
+          "title": "מדוע קרח מוצק צף על מים נוזליים",
+          "text": "בניגוד לרוב החומרים, מים מתרחבים כשהם קופאים. כאשר מים נוזליים מתקררים ל-0 מעלות צלזיוס, קשרי מימן נועלים את המולקולות שלהם לסריג גבישי משושה ופתוח, עם רווחים נוספים ביניהן. כתוצאה מכך, הקרח צפוף בכ-8 אחוזים פחות ממים נוזליים באותה טמפרטורה, וכך שכבות הקרח הצפות מבודדות את החיים במים שמתחתיהן בחורף.",
+          "category": "science"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "e9ebbb5fa53f",
+          "author": "Matsuo Bashō",
+          "source": "Oku no Hosomichi - The Narrow Road to the Interior (1702)",
+          "url": "https://en.wikiquote.org/wiki/Matsuo_Bash%C5%8D"
+        },
+        {
+          "id": "240d062756a4",
+          "author": "Martin Buber",
+          "source": "The Legend of the Baal-Shem (1955),1995 edition, p. 36",
+          "url": "https://en.wikiquote.org/wiki/Martin_Buber"
+        },
+        {
+          "id": "fc01d25597cc",
+          "author": "Martha Graham",
+          "source": "I Am A Dancer (1952)",
+          "url": "https://en.wikiquote.org/wiki/Martha_Graham"
+        }
+      ]
+    }
+  }
+}
