@@ -7,7 +7,6 @@ export interface LegalRenderContext {
   dir: 'ltr' | 'rtl';
   // e.g. "Last updated: December 25, 2026"
   updatedLabel: string;
-  siteUrl: string;
   privacyUrl: string;
   contactEmail: string;
   contactFallback: string;
@@ -32,11 +31,7 @@ export function fillPlaceholders(text: string, context: LegalRenderContext): str
   const contact = context.contactEmail
     ? `[${context.contactEmail}](mailto:${context.contactEmail})`
     : `[${context.contactFallback}](${context.githubIssuesUrl})`;
-  const siteHost = context.siteUrl.replace(/^https?:\/\//, '');
-  return text
-    .replaceAll('{contact}', contact)
-    .replaceAll('{siteUrl}', `[${siteHost}](${context.siteUrl}/)`)
-    .replaceAll('{privacyUrl}', context.privacyUrl);
+  return text.replaceAll('{contact}', contact).replaceAll('{privacyUrl}', context.privacyUrl);
 }
 
 // Splits "text [label](url) text" into parts. Only https:, mailto:, absolute paths and simple

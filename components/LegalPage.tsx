@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { CONTACT_EMAIL, GITHUB_REPO, SITE_URL } from '../config';
+import { CONTACT_EMAIL, GITHUB_REPO } from '../config';
 import { useI18n } from '../i18n/I18nProvider';
 import { LEGAL_PAGES } from '../i18n/pages';
 import { renderLegalArticle } from '../i18n/pages/render';
@@ -17,7 +17,6 @@ const LegalPage: React.FC<{ kind: LegalPageKind; onNavigate: (view: View) => voi
       lang: locale.code,
       dir: locale.dir,
       updatedLabel: t('legal.lastUpdated', { date: formatDate(LEGAL_UPDATED) }),
-      siteUrl: SITE_URL,
       privacyUrl: VIEW_PATHS.privacy,
       contactEmail: CONTACT_EMAIL,
       contactFallback: pages.contactFallback,

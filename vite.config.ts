@@ -61,7 +61,6 @@ function legalPages(contactEmail: string): Plugin {
               updatedLabel: translate(locale.code, 'legal.lastUpdated', {
                 date: formatDateKey(locale.code, LEGAL_UPDATED),
               }),
-              siteUrl,
               privacyUrl: 'privacy/',
               contactEmail,
               contactFallback: LEGAL_PAGES[locale.code].contactFallback,
@@ -72,8 +71,7 @@ function legalPages(contactEmail: string): Plugin {
         ).join('');
         const page = LEGAL_PAGES.en[kind];
         const body = `<div class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans"><main class="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 space-y-8">${articles}</main></div>`;
-        // Point the page's own canonical and og:url at this page (before the article is inserted,
-        // so the article's link to the app home page stays as it is).
+        // Point the page's own canonical and og:url at this page.
         const template = html.replaceAll(`"${siteUrl}/"`, `"${siteUrl}/${kind}/"`);
         const source = template
           // A static <base> (the first one wins) so the preload scanner already fetches assets from the

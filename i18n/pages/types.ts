@@ -1,5 +1,5 @@
 // The About and Privacy pages. Text may contain [label](url) links and the placeholders
-// {contact}, {siteUrl} and {privacyUrl}. Keep this module free of browser APIs: vite.config.ts
+// {contact} and {privacyUrl}. Keep this module free of browser APIs: vite.config.ts
 // also uses it to write the static about/index.html and privacy/index.html.
 
 // A string is a paragraph; an array of strings is a bulleted list.
@@ -28,4 +28,4 @@ export interface LegalPages {
 export type LegalPageKind = 'about' | 'privacy';
 
 // Change when the text of either page changes; shown as "Last updated".
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-27';

@@ -11,17 +11,6 @@ const pages: LegalPages = {
     ],
     sections: [
       {
-        heading: 'How the content is made',
-        blocks: [
-          'A new page is prepared every day, a few days ahead of time.',
-          [
-            'Quotes come from a curated bank of sourced quotes from English [Wikiquote](https://en.wikiquote.org), available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). When a quote has a recorded source, its "Source" link opens the Wikiquote page.',
-            'The facts, the biographies and the Hebrew translations are written by Google Gemini, an AI model. Every day passes automatic checks and a second AI review for accuracy, language and suitability before it is published.',
-            'AI can still make mistakes. If you find one, tap the flag on the item to report it.',
-          ],
-        ],
-      },
-      {
         heading: 'What you can do',
         blocks: [
           [
@@ -52,7 +41,7 @@ const pages: LegalPages = {
     description:
       'What Knowlio stores and why: preferences on your device, an optional notification token, and cookieless analytics. No ads, no accounts.',
     intro: [
-      'Knowlio ("the app") is a free daily knowledge app in English and Hebrew, available at {siteUrl} and as an app for Android. It has no ads and no user accounts. This policy explains exactly what data the app uses and why.',
+      'Knowlio ("the app") is a free daily knowledge app in English and Hebrew, available on the web and as an app for Android. It has no ads and no user accounts. This policy explains exactly what data the app uses and why.',
     ],
     sections: [
       {
