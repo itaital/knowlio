@@ -1,6 +1,7 @@
 {
   "quotaDay": "2026-12-26",
   "requests": {
+    "gemini-4-hydrogen": 17,
     "gemini-helium": 20
   },
   "exhausted": [

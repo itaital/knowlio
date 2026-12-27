@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-30",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Obedience is not truly performed by the body, if the heart is dissatisfied. - Saadi",
+        "Truth is the daughter of time, and I feel no shame in being her midwife. - Johannes Kepler",
+        "All types of knowledge, ultimately mean self knowledge. - Bruce Lee"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Saadi",
+          "bio": "Saadi Shirazi, who lived from around 1210 to 1291, was a major Persian poet and prose writer of the medieval period. Born in Shiraz, he traveled widely and is best known for his influential works Bustan and Gulistan."
+        },
+        {
+          "name": "Johannes Kepler",
+          "bio": "Johannes Kepler was a German astronomer, mathematician, and astrologer who lived from 1571 to 1630. A key figure in the Scientific Revolution, he is best known for formulating the three laws of planetary motion and advancing modern optics."
+        },
+        {
+          "name": "Bruce Lee",
+          "bio": "Bruce Lee, who lived from 1940 to 1973, was a Hong Kong-American martial artist, actor, and filmmaker. He founded the hybrid martial arts philosophy Jeet Kune Do and helped popularize martial arts cinema worldwide through films such as Enter the Dragon."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Why English Spelling Differs From Pronunciation",
+          "text": "English spelling often diverges from spoken pronunciation because printing presses arrived in England in the late fifteenth century, just as the Great Vowel Shift was underway. As pronunciations continued changing over the following centuries, standardized printed spellings largely remained fixed, preserving older patterns such as silent letters in many common words.",
+          "category": "language"
+        },
+        {
+          "title": "Undersea Cables Carry Most Global Internet Data",
+          "text": "More than ninety-five percent of international internet traffic travels through fiber-optic cables laid along the ocean floor rather than via satellites. These armored submarine cables, often no wider than a garden hose, transmit data as pulses of light across thousands of kilometers, connecting continents in fractions of a second.",
+          "category": "technology"
+        },
+        {
+          "title": "Why Ancient Greek Statues Were Originally Colorful",
+          "text": "Although ancient Greek and Roman marble sculptures appear plain white today, they were originally painted in vivid colors. Using ultraviolet light and chemical analysis, researchers have detected microscopic traces of pigments such as red ochre, cinnabar, and Egyptian blue, which gradually wore away over centuries of exposure and cleaning.",
+          "category": "art"
+        },
+        {
+          "title": "How Much Energy the Human Brain Uses",
+          "text": "Although the adult human brain accounts for only about two percent of total body weight, it consumes roughly twenty percent of the body's energy and oxygen at rest. Neurons require a constant supply of glucose and oxygen to maintain electrical signals, even when a person is asleep.",
+          "category": "human-body"
+        },
+        {
+          "title": "How Popcorn Kernels Pop When Heated",
+          "text": "Popcorn comes from a specific variety of corn whose kernels have a hard outer hull and a moist, starchy interior. When heated above one hundred eighty degrees Celsius, the trapped water turns into steam, building pressure until the hull bursts open and the hot starch rapidly expands into foam.",
+          "category": "food"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "06c6ad51f9fe",
+          "author": "Saadi",
+          "source": "A Dictionary of Thoughts (1891); \"Obedience\", p. 381",
+          "url": "https://en.wikiquote.org/wiki/Saadi"
+        },
+        {
+          "id": "7ccd34e9a9e1",
+          "author": "Johannes Kepler",
+          "source": "As quoted by Shafique N. Virani, The Ismailis in the Middle Ages: A History of Survival, A search for Salvation (2007) p. 28.",
+          "url": "https://en.wikiquote.org/wiki/Johannes_Kepler"
+        },
+        {
+          "id": "2c8c7ed5aa70",
+          "author": "Bruce Lee",
+          "source": "Bruce Lee: The Lost Interview (1971)",
+          "url": "https://en.wikiquote.org/wiki/Bruce_Lee"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "ציות אינו מבוצע באמת על ידי הגוף, אם הלב אינו שבע רצון. - סעדי",
+        "האמת היא בתו של הזמן, ואיני חש בושה להיות המיילד שלה. - יוהאנס קפלר",
+        "כל סוגי הידע משמעותם בסופו של דבר הכרה עצמית. - ברוס לי"
+      ],
+      "whoWereThey": [
+        {
+          "name": "סעדי",
+          "bio": "סעדי שיראזי, שחי בקירוב בין השנים 1210 ל-1291, היה משורר וסופר פרסי מרכזי בימי הביניים. הוא נולד בשיראז, הרבה לנדוד, ונודע בעיקר בזכות יצירותיו הספרותיות המשפיעות בוסתאן וגוליסתאן."
+        },
+        {
+          "name": "יוהאנס קפלר",
+          "bio": "יוהאנס קפלר היה אסטרונום, מתמטיקאי ואסטרולוג גרמני שחי בין השנים 1571 ל-1630. הוא היה דמות מפתח במהפכה המדעית, ונודע בעיקר בניסוח שלושת חוקי התנועה הפלנטרית ובתרומתו לאופטיקה המודרנית."
+        },
+        {
+          "name": "ברוס לי",
+          "bio": "ברוס לי, שחי בין השנים 1940 ל-1973, היה אמן לחימה, שחקן וקולנוען הונג קונגי-אמריקאי. הוא ייסד את פילוסופיית הלחימה המשולבת ג'יט קון דו וסייע להפוך את קולנוע אמנויות הלחימה לפופולרי בעולם בסרטים כמו הדרקון."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "מדוע הכתיב באנגלית שונה מההגייה",
+          "text": "הכתיב האנגלי שונה לעיתים קרובות מההגייה המדוברת משום שמכבשי הדפוס הגיעו לאנגליה בשלהי המאה החמש עשרה, בדיוק בעת שהתרחש מעתק התנועות הגדול. בעוד ההגייה המשיכה להשתנות במאות השנים שלאחר מכן, הכתיב המודפס האחיד נותר ברובו קבוע, וכך השתמרו תבניות כתיב ישנות עם אותיות שותקות במילים נפוצות רבות.",
+          "category": "language"
+        },
+        {
+          "title": "כבלים תת-ימיים מעבירים את רוב תעבורת האינטרנט העולמית",
+          "text": "יותר מתשעים וחמישה אחוזים מתעבורת האינטרנט הבינלאומית עוברים דרך כבלי סיבים אופטיים המונחים על קרקעית האוקיינוסים, ולא באמצעות לוויינים. כבלים תת-ימיים משוריינים אלה, שלעיתים אינם עבים יותר מצינור גינה, משדרים נתונים באמצעות הבזקי אור לאורך אלפי קילומטרים ומחברים בין יבשות בתוך שבריר שנייה.",
+          "category": "technology"
+        },
+        {
+          "title": "מדוע פסלי יוון העתיקה היו צבעוניים במקור",
+          "text": "אף שפסלי השיש של יוון ורומא העתיקות נראים כיום לבנים ונקיים, במקור הם היו צבועים בצבעים עזים. בעזרת תאורה על-סגולה ובדיקות כימיות זיהו חוקרים שרידים מיקרוסקופיים של פיגמנטים כמו אוכרה אדומה, צינובר וכחול מצרי, שנשחקו בהדרגה במשך מאות שנים של חשיפה וניקוי.",
+          "category": "art"
+        },
+        {
+          "title": "כמה אנרגיה צורך המוח האנושי",
+          "text": "אף שמשקלו של המוח האנושי הבוגר מהווה כשני אחוזים בלבד ממשקל הגוף הכולל, הוא צורך כעשרים אחוזים מהאנרגיה ומהחמצן של הגוף במנוחה. תאי העצב זקוקים לאספקה מתמדת של גלוקוז וחמצן כדי לשמור על פעילות האותות החשמליים, גם כאשר האדם ישן.",
+          "category": "human-body"
+        },
+        {
+          "title": "מדוע גרעיני תירס מתפוצצים בחימום לפופקורן",
+          "text": "פופקורן מופק מזן מסוים של תירס שלגרעיניו קליפה חיצונית קשיחה ופנים עמילני ולח. כאשר מחממים את הגרעינים מעל מאה ושמונים מעלות צלזיוס, המים הכלואים בתוכם הופכים לקיטור ויוצרים לחץ גובר, עד שהקליפה מתבקעת והעמילן החם מתפשט במהירות לקצף אוורירי.",
+          "category": "food"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "06c6ad51f9fe",
+          "author": "Saadi",
+          "source": "A Dictionary of Thoughts (1891); \"Obedience\", p. 381",
+          "url": "https://en.wikiquote.org/wiki/Saadi"
+        },
+        {
+          "id": "7ccd34e9a9e1",
+          "author": "Johannes Kepler",
+          "source": "As quoted by Shafique N. Virani, The Ismailis in the Middle Ages: A History of Survival, A search for Salvation (2007) p. 28.",
+          "url": "https://en.wikiquote.org/wiki/Johannes_Kepler"
+        },
+        {
+          "id": "2c8c7ed5aa70",
+          "author": "Bruce Lee",
+          "source": "Bruce Lee: The Lost Interview (1971)",
+          "url": "https://en.wikiquote.org/wiki/Bruce_Lee"
+        }
+      ]
+    }
+  }
+}

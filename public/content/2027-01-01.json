@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-01",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Optimism is the faith that leads to achievement; nothing can be done without hope. - Helen Keller",
+        "A sensible man should not demand of me, or hope that when we mention a subject, we shall make a complete exposition of it. - Maimonides",
+        "Genius, all over the world, stands hand in hand, and one shock of recognition runs the whole circle round. - Herman Melville"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Helen Keller",
+          "bio": "Helen Keller was an American author, educator, and disability rights advocate who lived from 1880 to 1968. After losing her sight and hearing in infancy, she learned to communicate with teacher Anne Sullivan and became a renowned speaker and writer."
+        },
+        {
+          "name": "Maimonides",
+          "bio": "Maimonides, born Moses ben Maimon, was a medieval Sephardic Jewish philosopher, legal scholar, and physician who lived from 1138 to 1204. Working primarily in Egypt, he authored major works including the Mishneh Torah and The Guide for the Perplexed."
+        },
+        {
+          "name": "Herman Melville",
+          "bio": "Herman Melville was an American novelist, short story writer, and poet who lived from 1819 to 1891. Drawing on his early years at sea, he wrote maritime classics including Typee, Billy Budd, and his best-known novel, Moby-Dick."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "A Pacific Point Farther From Land Than Orbit",
+          "text": "Point Nemo, located in the South Pacific Ocean, is the oceanic pole of inaccessibility, the spot on Earth's oceans farthest from any landmass. The nearest islands lie roughly 2,688 kilometers away. Astronauts aboard the International Space Station, orbiting around 400 kilometers up, pass closer to Point Nemo than people on land.",
+          "category": "geography"
+        },
+        {
+          "title": "Saturn's Wide Rings Are Remarkably Thin",
+          "text": "Saturn's main ring system spans roughly 282,000 kilometers across, nearly three-quarters the distance between Earth and the Moon. Despite this vast width, the main rings are typically 10 to 30 meters thick. They consist mostly of water ice particles ranging from tiny grains to house-sized boulders, mixed with small amounts of dust.",
+          "category": "space"
+        },
+        {
+          "title": "The Solid Metal That Melts in Your Hand",
+          "text": "Gallium is a silvery metal that stays solid at cool room temperature because its melting point is 29.76 degrees Celsius. Since normal human body temperature is around 37 degrees Celsius, holding a piece of gallium turns it into molten metal. Yet gallium does not boil until roughly 2,400 degrees Celsius, remaining liquid across a vast temperature range.",
+          "category": "science"
+        },
+        {
+          "title": "How CERN Made the Web Free for Everyone",
+          "text": "British computer scientist Tim Berners-Lee proposed the World Wide Web in 1989 while working at CERN, the European particle physics laboratory near Geneva. He developed the foundational web browser, server, and protocols in late 1990. On April 30, 1993, CERN placed the software in the public domain, letting people worldwide build and link pages freely.",
+          "category": "technology"
+        },
+        {
+          "title": "Wood Frogs Survive Being Frozen Solid",
+          "text": "North American wood frogs survive harsh winters by allowing much of their bodies to freeze. As temperatures drop below zero degrees Celsius, up to 65 percent of a frog's body water turns to ice, and its heart and breathing stop. Special sugars protect its cells from damage until warmer spring weather thaws the frog back to activity.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "eea91d0f87cc",
+          "author": "Helen Keller",
+          "source": "Optimism (1903)",
+          "url": "https://en.wikiquote.org/wiki/Helen_Keller"
+        },
+        {
+          "id": "57c4f063015c",
+          "author": "Maimonides",
+          "source": "Guide for the Perplexed (c. 1190), Introduction",
+          "url": "https://en.wikiquote.org/wiki/Maimonides"
+        },
+        {
+          "id": "50c8de166d06",
+          "author": "Herman Melville",
+          "source": "Hawthorne and His Mosses (1850)",
+          "url": "https://en.wikiquote.org/wiki/Herman_Melville"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אופטימיות היא האמונה המובילה להישגים; אי אפשר לעשות דבר ללא תקווה. - הלן קלר",
+        "אל לאדם נבון לדרוש ממני, או לקוות, שכאשר נזכיר נושא כלשהו נציג ביאור מלא שלו. - הרמב\"ם",
+        "הגאונות בכל רחבי העולם עומדת שלובת ידיים, וזרם אחד של הכרה עובר במעגל כולו. - הרמן מלוויל"
+      ],
+      "whoWereThey": [
+        {
+          "name": "הלן קלר",
+          "bio": "הלן קלר הייתה סופרת, מחנכת ופעילה אמריקאית למען זכויות אנשים עם מוגבלות, שחיה בשנים 1880 עד 1968. לאחר שאיבדה את ראייתה ושמיעתה בילדותה, למדה לתקשר בעזרת מורתה אן סאליבן והפכה למרצה ולמחברת מוכרת."
+        },
+        {
+          "name": "הרמב\"ם",
+          "bio": "הרמב\"ם, רבי משה בן מימון, היה פילוסוף יהודי ספרדי, פוסק הלכה ורופא מימי הביניים, שחי בשנים 1138 עד 1204. הוא פעל בעיקר במצרים וחיבר יצירות מרכזיות, בהן משנה תורה והחיבור הפילוסופי מורה נבוכים."
+        },
+        {
+          "name": "הרמן מלוויל",
+          "bio": "הרמן מלוויל היה סופר ומשורר אמריקאי שחי בשנים 1819 עד 1891. בהתבסס על שנותיו הצעירות כימאי, כתב יצירות ימיות קלאסיות ובהן טאיפי, בילי באד והרומן הידוע ביותר שלו, מובי דיק."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "נקודת נמו רחוקה מהיבשה יותר מהחלל",
+          "text": "נקודת נמו בדרום האוקיינוס השקט היא קוטב אי-הנגישות האוקייני, המקום בים הרחוק ביותר מכל יבשה. האיים הקרובים ביותר אליה נמצאים במרחק של כ-2,688 קילומטרים. אסטרונאוטים בתחנת החלל הבינלאומית, המקיפה את כדור הארץ בגובה של כ-400 קילומטרים, חולפים קרוב יותר לנקודה זו מאשר אנשים על היבשה.",
+          "category": "geography"
+        },
+        {
+          "title": "טבעות שבתאי רחבות אך דקות במיוחד",
+          "text": "מערכת הטבעות הראשית של שבתאי משתרעת לרוחב של כ-282,000 קילומטרים, כמעט שלושה רבעים מהמרחק שבין כדור הארץ לירח. למרות רוחבן העצום, עוביין של הטבעות הראשיות הוא לרוב 10 עד 30 מטרים בלבד. הן מורכבות בעיקר מחלקיקי קרח מים, מגרגירים זעירים ועד סלעים בגודל בית, ומעט אבק.",
+          "category": "space"
+        },
+        {
+          "title": "המתכת המוצקה שנמסה בכף היד",
+          "text": "גליום הוא מתכת כסופה הנותרת מוצקה בטמפרטורת חדר קרירה, שכן נקודת ההתכה שלה היא 29.76 מעלות צלזיוס. מאחר שחום גוף האדם הוא כ-37 מעלות צלזיוס, החזקת חתיכת גליום הופכת אותה לשלולית של מתכת מותכת. עם זאת, מתכת זו רותחת רק סביב 2,400 מעלות צלזיוס, ולכן נשארת נוזלית בטווח טמפרטורות רחב מאוד.",
+          "category": "science"
+        },
+        {
+          "title": "כיצד הפכה הרשת העולמית לחינמית לכולם",
+          "text": "מדען המחשב הבריטי טים ברנרס-לי הציע את הרשת העולמית בשנת 1989 בעת שעבד בסרן, המעבדה האירופית לפיזיקת חלקיקים שליד ז'נבה. בסוף 1990 פיתח את הדפדפן, השרת והפרוטוקולים הבסיסיים שלה. ב-30 באפריל 1993 שחרר סרן את התוכנה לרשות הציבור, וכך התאפשר לכל אדם בעולם לבנות ולקשר דפים בחופשיות.",
+          "category": "technology"
+        },
+        {
+          "title": "צפרדע העץ שורדת קיפאון בחורף",
+          "text": "צפרדעי עץ בצפון אמריקה שורדות חורפים קשים בכך שהן מאפשרות לחלק ניכר מגופן לקפוא. כשהטמפרטורות יורדות מתחת לאפס מעלות צלזיוס, עד 65 אחוזים מהמים בגוף הצפרדע הופכים לקרח, ולבה ונשימתה נעצרים. סוכרים מיוחדים מגנים על תאיה מפני נזק עד שמזג האוויר האביבי מפשיר אותה והיא חוזרת לפעילות.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "eea91d0f87cc",
+          "author": "Helen Keller",
+          "source": "Optimism (1903)",
+          "url": "https://en.wikiquote.org/wiki/Helen_Keller"
+        },
+        {
+          "id": "57c4f063015c",
+          "author": "Maimonides",
+          "source": "Guide for the Perplexed (c. 1190), Introduction",
+          "url": "https://en.wikiquote.org/wiki/Maimonides"
+        },
+        {
+          "id": "50c8de166d06",
+          "author": "Herman Melville",
+          "source": "Hawthorne and His Mosses (1850)",
+          "url": "https://en.wikiquote.org/wiki/Herman_Melville"
+        }
+      ]
+    }
+  }
+}

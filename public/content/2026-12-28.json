@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-28",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "You can't depend on your eyes when your imagination is out of focus. - Mark Twain",
+        "I'm not an animal lover if that means you think things are nice if you can pet them, but I am intoxicated by animals. - David Attenborough",
+        "Architecture is life, or at least it is life itself taking form and therefore it is the truest record of life as it was lived in the world yesterday, as it is lived today or ever will be lived. - Frank Lloyd Wright"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Mark Twain",
+          "bio": "Mark Twain was the pen name of Samuel Langhorne Clemens, an American writer and humorist who lived from 1835 to 1910. He is best known for his novels The Adventures of Tom Sawyer and Adventures of Huckleberry Finn."
+        },
+        {
+          "name": "David Attenborough",
+          "bio": "Sir David Attenborough is a British broadcaster, biologist, and natural historian born in 1926. Over a career spanning more than seven decades, he has written and presented landmark BBC nature documentary series, including Life on Earth and Planet Earth."
+        },
+        {
+          "name": "Frank Lloyd Wright",
+          "bio": "Frank Lloyd Wright was an influential American architect who lived from 1867 to 1959. He pioneered organic architecture, designing structures in harmony with their surroundings, and created iconic works such as Fallingwater and the Guggenheim Museum in New York."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Elephants Communicate Using Low-Frequency Infrasound",
+          "text": "Elephants produce powerful low-frequency rumbles below 20 hertz, the typical lower limit of human hearing. Known as infrasound, these calls travel across savannas and forests for several kilometers and also send subtle vibrations through the ground, helping separated family groups locate one another and coordinate their movements.",
+          "category": "nature"
+        },
+        {
+          "title": "Why Lake Baikal Holds So Much Freshwater",
+          "text": "Located in Siberia, Russia, Lake Baikal reaches a maximum depth of about 1,642 meters, making it the deepest lake on Earth. Formed inside an ancient continental rift valley, this single lake contains roughly one-fifth of all unfrozen surface freshwater on the planet, more than all five North American Great Lakes combined.",
+          "category": "geography"
+        },
+        {
+          "title": "The Library of Ashurbanipal Preserved Clay Tablets",
+          "text": "In the seventh century BCE, Assyrian king Ashurbanipal built a vast royal library in Nineveh, near modern-day Mosul, Iraq. It held over 30,000 cuneiform clay tablets covering literature, astronomy, and law, including the Epic of Gilgamesh. Fires during Nineveh's destruction in 612 BCE baked the clay, preserving the texts for millennia.",
+          "category": "history"
+        },
+        {
+          "title": "Saturn's Moon Titan Has Liquid Methane Lakes",
+          "text": "Saturn's largest moon, Titan, has a thick nitrogen-rich atmosphere and an active weather cycle resembling Earth's, except with hydrocarbons instead of water. Revealed in detail by the Cassini-Huygens mission after its 2004 arrival, Titan's frigid surface holds rivers, rain, and vast lakes made of liquid methane and ethane at minus 179 degrees Celsius.",
+          "category": "space"
+        },
+        {
+          "title": "How Diamond and Graphite Differ in Structure",
+          "text": "Diamond and graphite are both made entirely of pure carbon atoms, yet they look and behave completely differently. In diamond, each carbon atom bonds tightly in a rigid three-dimensional structure, creating extreme hardness. In graphite, atoms form flat hexagonal sheets that slide easily over one another, making it soft enough for pencil lead.",
+          "category": "science"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "733fdacea504",
+          "author": "Mark Twain",
+          "source": "A Connecticut Yankee in King Arthur's Court (1889); Ch. 43",
+          "url": "https://en.wikiquote.org/wiki/Mark_Twain"
+        },
+        {
+          "id": "f434fd741158",
+          "author": "David Attenborough",
+          "source": "Interview in Metro 29 Jan 2013",
+          "url": "https://en.wikiquote.org/wiki/David_Attenborough"
+        },
+        {
+          "id": "970c652c2bd8",
+          "author": "Frank Lloyd Wright",
+          "source": "As quoted in An Organic Architecture (1970)",
+          "url": "https://en.wikiquote.org/wiki/Frank_Lloyd_Wright"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אי אפשר לסמוך על העיניים כשהדמיון אינו ממוקד - מארק טוויין",
+        "אני לא אוהב חיות אם המשמעות היא לחשוב שיצורים הם נחמדים אם אפשר ללטף אותם, אבל בעלי חיים משכרים אותי - דייוויד אטנבורו",
+        "אדריכלות היא החיים, או לכל הפחות החיים עצמם הלובשים צורה, ולכן היא העדות הנאמנה ביותר לחיים כפי שחיו אותם בעולם אתמול, כפי שחיים אותם היום או כפי שיחיו אותם אי פעם - פרנק לויד רייט"
+      ],
+      "whoWereThey": [
+        {
+          "name": "מארק טוויין",
+          "bio": "מארק טוויין היה שם העט של סמואל לנגהורן קלמנס, סופר והומוריסטן אמריקאי שחי בשנים 1835 עד 1910. הוא נודע בעיקר בזכות הרומנים הרפתקאות תום סוייר והרפתקאותיו של האקלברי פין."
+        },
+        {
+          "name": "דייוויד אטנבורו",
+          "bio": "סר דייוויד אטנבורו הוא שדרן, ביולוג וחוקר טבע בריטי שנולד בשנת 1926. בקריירה הנמשכת יותר משבעה עשורים, הוא כתב והגיש סדרות תעודה פורצות דרך של ה-BBC על עולם הטבע, ובהן החיים על פני האדמה ועולם מופלא."
+        },
+        {
+          "name": "פרנק לויד רייט",
+          "bio": "פרנק לויד רייט היה אדריכל אמריקאי רב השפעה שחי בשנים 1867 עד 1959. הוא היה מחלוצי האדריכלות האורגנית, תכנן מבנים בהרמוניה עם סביבתם ויצר יצירות מופת כגון בית על המפל ומוזיאון גוגנהיים בניו יורק."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "פילים מתקשרים באמצעות אינפרה-קול נמוך תדר",
+          "text": "פילים מפיקים נהמות עוצמתיות בתדר נמוך מתחת ל-20 הרץ, גבול השמיעה התחתון האופייני של האדם. קולות אלה, המכונים אינפרה-קול, עוברים בסוואנות וביערות למרחק של כמה קילומטרים ואף שולחים רעידות עדינות דרך הקרקע, וכך עוזרים לקבוצות משפחתיות מופרדות לאתר זו את זו ולתאם את תנועתן.",
+          "category": "nature"
+        },
+        {
+          "title": "אוצר המים המתוקים של ימת באיקל",
+          "text": "ימת באיקל שבסיביר, רוסיה, מגיעה לעומק מרבי של כ-1,642 מטרים, והיא האגם העמוק ביותר על פני כדור הארץ. ימה יחידה זו, שנוצרה בתוך בקע יבשתי קדום, מכילה כחמישית מכלל המים המתוקים העיליים הלא-קפואים בעולם, יותר מכל חמש הימות הגדולות של אמריקה הצפונית יחד.",
+          "category": "geography"
+        },
+        {
+          "title": "ספריית אשורבניפל שימרה לוחות חרס עתיקים",
+          "text": "במאה השביעית לפני הספירה הקים המלך האשורי אשורבניפל ספרייה מלכותית גדולה בנינווה, סמוך למוסול שבעיראק המודרנית. היא הכילה יותר מ-30,000 לוחות חרס בכתב יתדות שעסקו בספרות, באסטרונומיה ובמשפט, ובהם עלילות גילגמש. השריפות שפרצו בעת חורבן נינווה בשנת 612 לפני הספירה צרבו את החרס ושימרו את הכתבים לאלפי שנים.",
+          "category": "history"
+        },
+        {
+          "title": "אגמי המתאן הנוזלי שעל הירח טיטאן",
+          "text": "טיטאן, הירח הגדול ביותר של שבתאי, עטוף באטמוספירה סמיכה העשירה בחנקן ומקיים מחזור אקלים פעיל הדומה לזה של כדור הארץ, אך מבוסס על פחמימנים במקום מים. ממצאי משימת קאסיני-הויגנס, שהגיעה לשבתאי בשנת 2004, חשפו כי על פניו הקפואים, בטמפרטורה של מינוס 179 מעלות צלזיוס, זורמים נהרות ומתקיימים גשם ואגמים של מתאן ואתאן נוזליים.",
+          "category": "space"
+        },
+        {
+          "title": "כיצד יהלום וגרפיט נבדלים במבנה האטומי",
+          "text": "יהלום וגרפיט עשויים שניהם מפחמן טהור בלבד, אך מראם ותכונותיהם שונים לחלוטין. ביהלום כל אטום פחמן נקשר בחוזקה במבנה תלת-ממדי קשיח, המעניק לו קשיות יוצאת דופן. בגרפיט האטומים מסתדרים בשכבות משושות שטוחות המחליקות בקלות זו על גבי זו, מה שהופך אותו לרך דיו ליצירת חודי עפרונות.",
+          "category": "science"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "733fdacea504",
+          "author": "Mark Twain",
+          "source": "A Connecticut Yankee in King Arthur's Court (1889); Ch. 43",
+          "url": "https://en.wikiquote.org/wiki/Mark_Twain"
+        },
+        {
+          "id": "f434fd741158",
+          "author": "David Attenborough",
+          "source": "Interview in Metro 29 Jan 2013",
+          "url": "https://en.wikiquote.org/wiki/David_Attenborough"
+        },
+        {
+          "id": "970c652c2bd8",
+          "author": "Frank Lloyd Wright",
+          "source": "As quoted in An Organic Architecture (1970)",
+          "url": "https://en.wikiquote.org/wiki/Frank_Lloyd_Wright"
+        }
+      ]
+    }
+  }
+}

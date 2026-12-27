@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-02",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Satire is a sort of glass, wherein beholders do generally discover everybody's face but their own. - Jonathan Swift",
+        "Search men's governing principles, and consider the wise, what they shun and what they cleave to. - Marcus Aurelius",
+        "It is interesting to observe how real the object remains, in spite of all abstractions. - Paul Klee"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Jonathan Swift",
+          "bio": "Jonathan Swift (1667-1745) was an Anglo-Irish satirist, essayist, political pamphleteer, and cleric who served as Dean of St Patrick's Cathedral in Dublin. He is best known for Gulliver's Travels, A Modest Proposal, and A Tale of a Tub."
+        },
+        {
+          "name": "Marcus Aurelius",
+          "bio": "Marcus Aurelius (121-180 CE) was a Roman emperor who ruled from 161 until his death and a prominent Stoic philosopher. His private philosophical writings, later published as Meditations, remain one of the most influential works of Stoic thought."
+        },
+        {
+          "name": "Paul Klee",
+          "bio": "Paul Klee (1879-1940) was a Swiss-born German painter whose work bridged expressionism, cubism, and surrealism. He taught at the Bauhaus art school in Weimar and Dessau and produced thousands of works celebrated for their color theory and playful abstraction."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Why Most Commercial Wasabi Is Actually Horseradish",
+          "text": "True wasabi comes from Eutrema japonicum, a semi-aquatic plant native to Japan that requires cool, flowing water and up to two years to mature. Because it is difficult and costly to farm, most green paste sold outside specialty restaurants is actually European horseradish blended with mustard and green food coloring.",
+          "category": "food"
+        },
+        {
+          "title": "How the Letter J Split From I",
+          "text": "In classical Latin, the letter I represented both a vowel sound and a consonant sound similar to Y. In 1524, Italian scholar Gian Giorgio Trissino proposed using J for the consonant sound. As pronunciation shifted in European languages, J became recognized as a separate letter by the seventeenth century.",
+          "category": "language"
+        },
+        {
+          "title": "Why Humans Are Taller in the Morning",
+          "text": "During the day, gravity compresses the soft, fluid-filled intervertebral discs between the bones of the human spine while a person stands and sits. While lying flat during sleep, pressure is relieved and the discs reabsorb fluid, expanding slightly so adults typically measure one to two centimeters taller upon waking.",
+          "category": "human-body"
+        },
+        {
+          "title": "The Hidden Paintings Beneath Picasso's Old Guitarist",
+          "text": "When Pablo Picasso painted The Old Guitarist during his Blue Period around 1903, he could not always afford new canvases. X-ray and infrared examinations at the Art Institute of Chicago revealed earlier compositions hidden beneath the oil paint, including a seated woman, a child, and farm animals.",
+          "category": "art"
+        },
+        {
+          "title": "Why Greenwich Became the World's Prime Meridian",
+          "text": "In October 1884, delegates from twenty-five countries met at the International Meridian Conference in Washington, D.C., to establish a single global standard for longitude and timekeeping. They selected the meridian passing through the Royal Observatory in Greenwich, London, partly because a majority of global maritime shipping already relied on British nautical charts.",
+          "category": "history"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "18324ce41d48",
+          "author": "Jonathan Swift",
+          "source": "The Battle of the Books, preface (1704)",
+          "url": "https://en.wikiquote.org/wiki/Jonathan_Swift"
+        },
+        {
+          "id": "50ef494537b2",
+          "author": "Marcus Aurelius",
+          "source": "Meditations (c. AD 121–180), Book IV; IV, 38",
+          "url": "https://en.wikiquote.org/wiki/Marcus_Aurelius"
+        },
+        {
+          "id": "b8ea4e09fa64",
+          "author": "Paul Klee",
+          "source": "Statement of mid-1920's; as quoted in Abstract Art (1990) by Anna Moszynska, p. 100",
+          "url": "https://en.wikiquote.org/wiki/Paul_Klee"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "הסאטירה היא מעין מראה, שבה המביטים מגלים בדרך כלל את פניהם של כולם מלבד פניהם שלהם. - ג'ונתן סוויפט",
+        "בחן את העקרונות המנחים של בני האדם, והתבונן בחכמים, ממה הם נמנעים ובמה הם דבקים. - מרקוס אורליוס",
+        "מעניין להתבונן עד כמה העצם נותר ממשי, למרות כל ההפשטות. - פאול קלה"
+      ],
+      "whoWereThey": [
+        {
+          "name": "ג'ונתן סוויפט",
+          "bio": "ג'ונתן סוויפט (1667-1745) היה סאטיריקן, מסאי, פובליציסט ואיש דת אנגלו-אירי, שכיהן כדיקן קתדרלת סנט פטריק בדבלין. הוא ידוע בעיקר בזכות יצירותיו מסעי גוליבר, הצעה צנועה ומעשה בגיגית."
+        },
+        {
+          "name": "מרקוס אורליוס",
+          "bio": "מרקוס אורליוס (121-180 לספירה) היה קיסר רומי ששלט משנת 161 ועד מותו ופילוסוף סטואי בולט. כתביו הפילוסופיים האישיים, שפורסמו לימים תחת השם מחשבות לעצמי, נותרו אחת היצירות המשפיעות ביותר בהגות הסטואית."
+        },
+        {
+          "name": "פאול קלה",
+          "bio": "פאול קלה (1879-1940) היה צייר גרמני יליד שווייץ שיצירתו שילבה בין אקספרסיוניזם, קוביזם וסוריאליזם. הוא לימד בבית הספר לאמנות באוהאוס בוויימאר ובדסאו ויצר אלפי עבודות הידועות בתורת הצבע שלהן ובהפשטה משחקית."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "מדוע רוב הווסאבי המסחרי הוא בעצם חזרת",
+          "text": "וסאבי אמיתי מופק מקנה השורש של צמח חצי-מימי הגדל ביפן ודורש מים זורמים וקרירים, תנאי צל ועד שנתיים של גידול עד להבשלה. מכיוון שגידולו החקלאי מורכב ויקר מאוד, רוב הממרח הירוק הנמכר בחנויות ומחוץ למסעדות מתמחות עשוי למעשה מחזרת אירופית המעורבבת עם אבקת חרדל וצבע מאכל ירוק.",
+          "category": "food"
+        },
+        {
+          "title": "כיצד התפצלה האות J מן האות I",
+          "text": "בלטינית הקלאסית ייצגה האות I הן צליל של תנועה והן צליל עיצורי הדומה ל-Y. בשנת 1524 הציע המלומד והמשורר האיטלקי ג'אן ג'ורג'ו טריסינו להשתמש באות J כדי לסמן את הצליל העיצורי. עם השתנות ההגייה בשפות אירופה ובאנגלית, הוכרה האות J כאות נפרדת עד המאה השבע-עשרה.",
+          "category": "language"
+        },
+        {
+          "title": "מדוע בני אדם גבוהים יותר בבוקר",
+          "text": "במהלך היום דוחס כוח הכבידה של כדור הארץ את הדיסקים הרכים ומלאי הנוזלים הנמצאים בין חוליות עמוד השדרה בעת עמידה וישיבה. בזמן שכיבה מלאה בשינה הלחץ פוחת והדיסקים סופגים מחדש נוזלים ומתרחבים מעט, כך שמבוגרים נמדדים בדרך כלל כגבוהים בסנטימטר אחד עד שניים מיד לאחר היקיצה.",
+          "category": "human-body"
+        },
+        {
+          "title": "הציורים הנסתרים מתחת לגיטריסט הזקן של פיקאסו",
+          "text": "כאשר צייר פבלו פיקאסו את היצירה הגיטריסט הזקן בתקופה הכחולה שלו בסביבות שנת 1903, לא תמיד יכול היה להרשות לעצמו לרכוש בדי ציור חדשים. בדיקות בקרני רנטגן ובתת-אדום במכון האמנות של שיקגו חשפו ציורים מוקדמים יותר המסתתרים מתחת לשכבת צבע השמן, ובהם אישה יושבת, ילד ובעלי חיים.",
+          "category": "art"
+        },
+        {
+          "title": "מדוע גריניץ' הפכה לקו האורך הראשי העולמי",
+          "text": "באוקטובר 1884 התכנסו נציגים מעשרים וחמש מדינות בוועידת המרידיאן הבינלאומית בעיר וושינגטון הבירה כדי לקבוע תקן עולמי אחיד לקווי אורך ולמדידת זמן. הם בחרו בקו האורך העובר דרך מצפה הכוכבים המלכותי בגריניץ' שבלונדון, בין היתר משום שרוב הספנות הימית העולמית כבר הסתמכה אז על מפות ימיות בריטיות.",
+          "category": "history"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "18324ce41d48",
+          "author": "Jonathan Swift",
+          "source": "The Battle of the Books, preface (1704)",
+          "url": "https://en.wikiquote.org/wiki/Jonathan_Swift"
+        },
+        {
+          "id": "50ef494537b2",
+          "author": "Marcus Aurelius",
+          "source": "Meditations (c. AD 121–180), Book IV; IV, 38",
+          "url": "https://en.wikiquote.org/wiki/Marcus_Aurelius"
+        },
+        {
+          "id": "b8ea4e09fa64",
+          "author": "Paul Klee",
+          "source": "Statement of mid-1920's; as quoted in Abstract Art (1990) by Anna Moszynska, p. 100",
+          "url": "https://en.wikiquote.org/wiki/Paul_Klee"
+        }
+      ]
+    }
+  }
+}
