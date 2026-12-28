@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-04",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "None has begun to think how divine he himself is and how certain the future is. - Walt Whitman",
+        "People call me the painter of dancing girls. It has never occurred to them that my chief interest in dancers lies in rendering movement and painting pretty clothes. - Edgar Degas",
+        "Dogs, also, bark at what they do not know. - Heraclitus"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Walt Whitman",
+          "bio": "Walt Whitman (1819-1892) was an American poet, essayist, and journalist born on Long Island, New York. He is best known for his poetry collection Leaves of Grass, first published in 1855, which used free verse to celebrate everyday life, democracy, and nature."
+        },
+        {
+          "name": "Edgar Degas",
+          "bio": "Edgar Degas (1834-1917) was a French painter, sculptor, and printmaker born in Paris. A central figure among the French Impressionists, he preferred to be called a realist and is widely remembered for his paintings, pastels, and sculptures capturing ballet dancers and urban life."
+        },
+        {
+          "name": "Heraclitus",
+          "bio": "Heraclitus (c. 535-475 BCE) was a pre-Socratic Greek philosopher from Ephesus in present-day Turkey. Known in antiquity as the Obscure for his cryptic style, he taught that reality is constantly changing and identified fire as a fundamental cosmic element."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "The Accidental Discovery of Prussian Blue",
+          "text": "Around 1704 in Berlin, pigment maker Johann Jacob Diesbach tried to make a red pigment using iron sulfate and potash. Because his potash contained animal oil from a nearby laboratory, the mixture unexpectedly turned deep blue. Prussian blue became one of the earliest modern synthetic pigments and later colored Hokusai's Great Wave.",
+          "category": "art"
+        },
+        {
+          "title": "How Fast Your Stomach Renews Its Lining",
+          "text": "Stomach acid is strongly acidic, typically measuring between pH 1.5 and 3.5 to break down food and kill many ingested microbes. To avoid digesting itself, the stomach coats its interior with a bicarbonate-rich mucus barrier. The surface cells of this protective lining also divide rapidly and replace themselves roughly every three to five days.",
+          "category": "human-body"
+        },
+        {
+          "title": "The 1816 Year Without a Summer",
+          "text": "In April 1815, Mount Tambora in Indonesia produced one of the largest volcanic eruptions in recorded history. Sulfur aerosols rose into the stratosphere, dimming sunlight and lowering average global temperatures by roughly 0.4 to 0.7 degrees Celsius. During 1816, the Year Without a Summer, June snow hit parts of eastern North America and harvests failed across Europe.",
+          "category": "history"
+        },
+        {
+          "title": "Why Vanilla Comes From a Climbing Orchid",
+          "text": "Natural vanilla comes from the cured seed pods of a tropical climbing orchid, mainly Vanilla planifolia, native to Mexico and Central America. Because those flowers rarely set fruit without native pollinators, commercial growing expanded worldwide after 1841, when Edmond Albius, an enslaved twelve-year-old on Réunion Island, developed a rapid hand-pollination method still widely used today.",
+          "category": "food"
+        },
+        {
+          "title": "The Country With Over 800 Living Languages",
+          "text": "Papua New Guinea is home to more than 800 living languages, roughly twelve percent of the world's total, despite having about ten million people. Steep mountains, dense rainforests, and scattered islands kept neighboring communities relatively isolated for thousands of years, allowing distinct languages to evolve across short distances.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "a6a2c0d6475a",
+          "author": "Walt Whitman",
+          "source": "Bartlett's Familiar Quotations, 10th ed. (1919); Starting from Paumanok. 7",
+          "url": "https://en.wikiquote.org/wiki/Walt_Whitman"
+        },
+        {
+          "id": "11b0ba08d63f",
+          "author": "Edgar Degas",
+          "source": "'Degas: An Intimate Portrait' (1927); \"As He Grows Old\" (p. 87)",
+          "url": "https://en.wikiquote.org/wiki/Edgar_Degas"
+        },
+        {
+          "id": "859c6b98e88d",
+          "author": "Heraclitus",
+          "source": "Numbered fragments; Fragment 97",
+          "url": "https://en.wikiquote.org/wiki/Heraclitus"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "איש לא החל לחשוב עד כמה הוא עצמו אלוהי ועד כמה העתיד ודאי. - וולט ויטמן",
+        "אנשים קוראים לי צייר הנערות הרוקדות. מעולם לא עלה על דעתם שענייני העיקרי ברקדניות טמון בתיאור התנועה ובציור בגדים יפים. - אדגר דגה",
+        "גם כלבים נובחים על מה שאינם מכירים. - הרקליטוס"
+      ],
+      "whoWereThey": [
+        {
+          "name": "וולט ויטמן",
+          "bio": "וולט ויטמן (1819-1892) היה משורר, מסאי ועיתונאי אמריקאי שנולד בלונג איילנד שבניו יורק. הוא ידוע בעיקר בזכות קובץ שיריו עלי עשב, שפורסם לראשונה ב-1855 והשתמש בשירה חופשית כדי לתאר את חיי היומיום, הדמוקרטיה והטבע."
+        },
+        {
+          "name": "אדגר דגה",
+          "bio": "אדגר דגה (1834-1917) היה צייר, פסל ויוצר הדפסים צרפתי שנולד בפריז. הוא היה דמות מרכזית בקרב האימפרסיוניסטים הצרפתים, אם כי העדיף להיקרא ריאליסט, ונודע בציוריו, בעבודות הפסטל ובפסליו המתארים רקדניות בלט וחיי עיר."
+        },
+        {
+          "name": "הרקליטוס",
+          "bio": "הרקליטוס (בערך 535-475 לפני הספירה) היה פילוסוף יווני קדם-סוקרטי מהעיר אפסוס שבטורקיה של ימינו. בעת העתיקה כונה האפל בשל סגנונו החידתי; הוא לימד שהמציאות נמצאת בשינוי מתמיד וראה באש יסוד קוסמי מרכזי."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "הגילוי המקרי של הכחול הפרוסי",
+          "text": "בסביבות שנת 1704 בברלין ניסה יצרן הפיגמנטים יוהאן יאקוב דיסבאך להפיק פיגמנט אדום באמצעות גופרת ברזל ואשלג. מאחר שהאשלג שלו היה מזוהם בשמן מן החי ממעבדה סמוכה, התערובת הפכה במפתיע לכחול עמוק. הצבע, שנודע ככחול פרוסי, הפך לאחד הפיגמנטים הסינתטיים המודרניים הראשונים ושימש לימים גם את הוקוסאי בהדפס הגל הגדול.",
+          "category": "art"
+        },
+        {
+          "title": "כמה מהר הקיבה מחדשת את הרירית שלה",
+          "text": "חומצת הקיבה חומצית מאוד, ורמת ה-pH שלה נעה לרוב בין 1.5 ל-3.5 כדי לפרק מזון ולהשמיד מיקרובים רבים שנבלעים איתו. כדי לא לעכל את עצמה, הקיבה מצפה את דפנותיה הפנימיות בשכבת ריר עשירה בביקרבונט. נוסף על כך, תאי השטח של הרירית המגוננת מתחלקים במהירות ומחליפים את עצמם בערך כל שלושה עד חמישה ימים.",
+          "category": "human-body"
+        },
+        {
+          "title": "שנת 1816, השנה ללא קיץ",
+          "text": "באפריל 1815 התפרץ הר טמבורה שבאינדונזיה באחת ההתפרצויות הגעשיות הגדולות ביותר בהיסטוריה המתועדת. אירוסולים של גופרית עלו לסטרטוספרה, עמעמו את אור השמש והורידו את הטמפרטורה הגלובלית הממוצעת בכ-0.4 עד 0.7 מעלות צלזיוס. במהלך שנת 1816, שכונתה השנה ללא קיץ, ירד שלג ביוני בחלקים ממזרח צפון אמריקה, והיבולים כשלו ברחבי אירופה.",
+          "category": "history"
+        },
+        {
+          "title": "מדוע הווניל מגיע מסחלב מטפס",
+          "text": "וניל טבעי מופק מתרמילי הזרעים שעברו תסיסה וייבוש של סחלב מטפס טרופי, בעיקר מהמין ונילה פלניפוליה, שמוצאו במקסיקו ובמרכז אמריקה. מאחר שפרחי הסחלב מתקשים להניב פירות ללא המאביקים הטבעיים שלהם, הגידול המסחרי התרחב בעולם לאחר 1841, כאשר אדמונד אלביוס, נער משועבד בן שתים עשרה מהאי ראוניון, פיתח שיטה מהירה להאבקה ידנית הנהוגה עד היום.",
+          "category": "food"
+        },
+        {
+          "title": "המדינה שבה מדברים יותר מ-800 שפות",
+          "text": "פפואה גינאה החדשה היא ביתן של יותר מ-800 שפות חיות, כ-12 אחוזים מכלל שפות העולם, אף שאוכלוסייתה מונה כעשרה מיליון תושבים בלבד. הרים תלולים, יערות גשם סבוכים ואיים פזורים שמרו על בידוד יחסי בין קהילות שכנות במשך אלפי שנים, וכך התפתחו שפות נפרדות במרחקים קצרים זו מזו.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "a6a2c0d6475a",
+          "author": "Walt Whitman",
+          "source": "Bartlett's Familiar Quotations, 10th ed. (1919); Starting from Paumanok. 7",
+          "url": "https://en.wikiquote.org/wiki/Walt_Whitman"
+        },
+        {
+          "id": "11b0ba08d63f",
+          "author": "Edgar Degas",
+          "source": "'Degas: An Intimate Portrait' (1927); \"As He Grows Old\" (p. 87)",
+          "url": "https://en.wikiquote.org/wiki/Edgar_Degas"
+        },
+        {
+          "id": "859c6b98e88d",
+          "author": "Heraclitus",
+          "source": "Numbered fragments; Fragment 97",
+          "url": "https://en.wikiquote.org/wiki/Heraclitus"
+        }
+      ]
+    }
+  }
+}
