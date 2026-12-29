@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-05",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Poetry comes fine-spun from a mind at ease. - Ovid",
+        "I do not speak the minds of others except to speak my own mind better. - Michel de Montaigne",
+        "It is in the character of growth that we should learn from both pleasant and unpleasant experiences. - Nelson Mandela"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Ovid",
+          "bio": "Publius Ovidius Naso, known as Ovid, was a Roman poet who lived from 43 BCE to 17 or 18 CE. Best known for the Metamorphoses and Ars Amatoria, he was exiled by Emperor Augustus to the Black Sea coast in 8 CE."
+        },
+        {
+          "name": "Michel de Montaigne",
+          "bio": "Michel de Montaigne was a French Renaissance writer and philosopher who lived from 1533 to 1592. A former magistrate and mayor of Bordeaux, he popularized the essay as a literary form with his influential collection Essais, first published in 1580."
+        },
+        {
+          "name": "Nelson Mandela",
+          "bio": "Nelson Mandela was a South African anti-apartheid leader and statesman who lived from 1918 to 2013. After 27 years in prison, he shared the 1993 Nobel Peace Prize and served from 1994 to 1999 as South Africa's first Black president."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Why Sound Travels Faster Underwater",
+          "text": "Sound travels by vibrating particles in a medium, and its speed depends on stiffness relative to density. Because water and steel resist compression far more strongly than air, vibrations pass through them much faster. At 20 degrees Celsius, sound moves around 343 meters per second in dry air, 1,480 in freshwater, and over 5,000 in steel.",
+          "category": "science"
+        },
+        {
+          "title": "Why France Spans Twelve Standard Time Zones",
+          "text": "Thanks to its overseas departments and territories scattered across the Atlantic, Indian, and Pacific oceans, France uses 12 different standard time zones, more than any other sovereign state. They stretch from UTC-10 in French Polynesia to UTC+12 in Wallis and Futuna, while mainland France observes Central European Time, UTC+1, in winter.",
+          "category": "geography"
+        },
+        {
+          "title": "A Coffee Pot Inspired an Early Webcam",
+          "text": "In 1991, researchers at the University of Cambridge Computer Laboratory set up a small grayscale camera to monitor the shared coffee pot in their Trojan Room. They wanted to see on their computers whether coffee remained before walking downstairs. In 1993, colleagues connected the feed to the World Wide Web, turning it into one of the earliest webcams.",
+          "category": "technology"
+        },
+        {
+          "title": "How Mathematics Predicted the Planet Neptune",
+          "text": "After astronomers noticed unexpected deviations in Uranus's orbit, mathematicians John Couch Adams and Urbain Le Verrier independently calculated where an unseen planet might be pulling on it. Using Le Verrier's predictions, German astronomer Johann Gottfried Galle spotted Neptune at the Berlin Observatory on September 23, 1846, within about one degree of the calculated position.",
+          "category": "space"
+        },
+        {
+          "title": "Why Polar Bears Look White Over Black Skin",
+          "text": "Beneath their thick coats, polar bears actually have black skin. Their outer guard hairs contain no white pigment; instead, they are transparent and have hollow cores. Light scatters and reflects off these hairs, making the fur appear white or yellowish to our eyes and helping polar bears blend in against snow and ice.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "972c9f82e26f",
+          "author": "Ovid",
+          "source": "Tristia (Sorrows); I, i, 39",
+          "url": "https://en.wikiquote.org/wiki/Ovid"
+        },
+        {
+          "id": "098491c0efd1",
+          "author": "Michel de Montaigne",
+          "source": "Essais (wr. 1571–92; pub. 1580–95), Book I; Ch. 26. On the Education of Children",
+          "url": "https://en.wikiquote.org/wiki/Michel_de_Montaigne"
+        },
+        {
+          "id": "cdfe52f68ff9",
+          "author": "Nelson Mandela",
+          "source": "Nelson Mandela on character, Foreign Correspondent's Association's Annual Dinner, Johannesburg, South Africa (21 November 1997). Source: From Nelson Mandela By Himself: The Authorised Book of Quotations © 2010 by Nelson R. Mandela and The Nelson Mandela Foundation",
+          "url": "https://en.wikiquote.org/wiki/Nelson_Mandela"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "שירה נובעת, טוויה בעדינות, מנפש שלווה. - אובידיוס",
+        "איני מביא את דעותיהם של אחרים אלא כדי להביע טוב יותר את דעתי שלי. - מישל דה מונטן",
+        "מטבעה של הצמיחה שעלינו ללמוד הן מחוויות נעימות והן מחוויות לא נעימות. - נלסון מנדלה"
+      ],
+      "whoWereThey": [
+        {
+          "name": "אובידיוס",
+          "bio": "פובליוס אובידיוס נאסו, המוכר בשם אובידיוס, היה משורר רומי שחי בין השנים 43 לפני הספירה ל-17 או 18 לספירה. הוא נודע בעיקר בזכות יצירותיו מטמורפוזות ואמנות האהבה, ובשנת 8 לספירה הוגלה בידי הקיסר אוגוסטוס לחוף הים השחור."
+        },
+        {
+          "name": "מישל דה מונטן",
+          "bio": "מישל דה מונטן היה סופר ופילוסוף צרפתי מתקופת הרנסנס שחי בין השנים 1533 ל-1592. מונטן, שכיהן בעברו כשופט וכראש עיריית בורדו, הפך את המסה לסוגה ספרותית מוכרת באמצעות ספרו המשפיע מסות, שראה אור לראשונה בשנת 1580."
+        },
+        {
+          "name": "נלסון מנדלה",
+          "bio": "נלסון מנדלה היה מנהיג דרום-אפריקאי במאבק נגד האפרטהייד ומדינאי שחי בין השנים 1918 ל-2013. לאחר 27 שנים בכלא חלק את פרס נובל לשלום לשנת 1993, וכיהן בין השנים 1994 ל-1999 כנשיא השחור הראשון של דרום אפריקה."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "מדוע הקול נע מהר יותר מתחת למים",
+          "text": "גלי קול מתפשטים באמצעות רטט של חלקיקים בתווך, ומהירותם תלויה בקשיחות החומר ביחס לצפיפותו. מכיוון שמים ופלדה מתנגדים לדחיסה הרבה יותר מאוויר, הרטט עובר בהם מהר יותר. בטמפרטורה של 20 מעלות צלזיוס הקול נע במהירות של כ-343 מטרים בשנייה באוויר יבש, כ-1,480 במים מתוקים ויותר מ-5,000 בפלדה.",
+          "category": "science"
+        },
+        {
+          "title": "מדוע צרפת משתרעת על שנים עשר אזורי זמן",
+          "text": "הודות למחוזות ולטריטוריות שלה שמעבר לים, הפזורים ברחבי האוקיינוסים האטלנטי, ההודי והשקט, צרפת משתמשת ב-12 אזורי זמן תקניים שונים, יותר מכל מדינה ריבונית אחרת. הם משתרעים מאזור UTC-10 בפולינזיה הצרפתית ועד UTC+12 בוואליס ופוטונה, בעוד צרפת המטרופוליטנית נוהגת בחורף לפי שעון מרכז אירופה, UTC+1.",
+          "category": "geography"
+        },
+        {
+          "title": "קנקן הקפה שעמד מאחורי מצלמת רשת מוקדמת",
+          "text": "בשנת 1991 הציבו חוקרים במעבדת המחשבים של אוניברסיטת קיימברידג' מצלמה קטנה בגווני אפור כדי לעקוב אחר קנקן הקפה המשותף בחדר טרויאן. הם רצו לבדוק ממסכי המחשב שלהם אם נותר קפה לפני שירדו במדרגות. בשנת 1993 חיברו עמיתיהם את השידור אל הרשת העולמית והפכו אותו לאחת ממצלמות הרשת המוקדמות.",
+          "category": "technology"
+        },
+        {
+          "title": "כיצד המתמטיקה ניבאה את כוכב הלכת נפטון",
+          "text": "לאחר שאסטרונומים הבחינו בסטיות בלתי צפויות במסלולו של אורנוס, חישבו המתמטיקאים ג'ון קוץ' אדמס ואורבן לה ורייה בנפרד היכן עשוי להימצא כוכב לכת בלתי נראה המושך אותו. בהסתמך על תחזיותיו של לה ורייה, זיהה האסטרונום הגרמני יוהאן גוטפריד גאלה את נפטון במצפה הכוכבים של ברלין ב-23 בספטמבר 1846, במרחק של כמעלה אחת מהמיקום המחושב.",
+          "category": "space"
+        },
+        {
+          "title": "מדוע דובי קוטב נראים לבנים מעל עור שחור",
+          "text": "מתחת לפרוותם העבה יש לדובי הקוטב עור שחור. שערות הכיסוי החיצוניות שלהם אינן מכילות פיגמנט לבן כלל; במקום זאת הן שקופות ובעלות ליבה חלולה. האור מתפזר ומוחזר מהשערות הללו, כך שהפרווה נראית לעינינו לבנה או צהבהבה ומסייעת לדובים להשתלב בסביבת השלג והקרח.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "972c9f82e26f",
+          "author": "Ovid",
+          "source": "Tristia (Sorrows); I, i, 39",
+          "url": "https://en.wikiquote.org/wiki/Ovid"
+        },
+        {
+          "id": "098491c0efd1",
+          "author": "Michel de Montaigne",
+          "source": "Essais (wr. 1571–92; pub. 1580–95), Book I; Ch. 26. On the Education of Children",
+          "url": "https://en.wikiquote.org/wiki/Michel_de_Montaigne"
+        },
+        {
+          "id": "cdfe52f68ff9",
+          "author": "Nelson Mandela",
+          "source": "Nelson Mandela on character, Foreign Correspondent's Association's Annual Dinner, Johannesburg, South Africa (21 November 1997). Source: From Nelson Mandela By Himself: The Authorised Book of Quotations © 2010 by Nelson R. Mandela and The Nelson Mandela Foundation",
+          "url": "https://en.wikiquote.org/wiki/Nelson_Mandela"
+        }
+      ]
+    }
+  }
+}
