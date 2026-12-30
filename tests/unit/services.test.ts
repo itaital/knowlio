@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { type ContentItem, parseQuote, quoteItems, safeSourceUrl } from '../../services/contentItems';
+import { type ContentItem, parseQuote, quoteItems, quoted, safeSourceUrl, splitBio } from '../../services/contentItems';
 import { favoritesStore, sortFavorites, toggleFavorite } from '../../services/favorites';
+import { formatDayHeading, formatHebrewCalendarDate, hebrewNumeral } from '../../i18n/translate';
 import { buildFormReportUrl, buildReportUrl, reportFields, truncateText } from '../../services/report';
 import { viewFromPath, viewHref } from '../../services/routes';
-import { CARD_HEIGHT, CARD_WIDTH, createShareCard, drawShareCard } from '../../services/shareCard';
+import { CARD_HEIGHT, CARD_WIDTH, createShareCard, drawShareCard, logoBox } from '../../services/shareCard';
 import { nextStreak, parseStreak } from '../../services/streak';
 import { applyTextSize } from '../../services/textSize';
+import { applyTheme } from '../../services/theme';
 import { makeDay } from './fixtures';
 
 const FORM =
@@ -71,7 +73,8 @@ describe('report links', () => {
     const long = truncateText('word '.repeat(400));
     expect(long.length).toBeLessThanOrEqual(700);
     expect(long.endsWith('…')).toBe(true);
-    expect(reportFields(item()).text).toBe('"Imagination is the discovering faculty." - Ada Lovelace');
+    expect(reportFields(item()).text).toBe('“Imagination is the discovering faculty.” - Ada Lovelace');
+    expect(reportFields(item({ language: 'he', text: 'ציטוט', author: 'מחבר' })).text).toBe('״ציטוט״ - מחבר');
   });
 });
 
@@ -88,6 +91,17 @@ describe('content items', () => {
     expect(safeSourceUrl(items[1].source)).toBeNull();
     // Days without quoteSources (older format) still work.
     expect(quoteItems(makeDay('2026-12-24').languages.en, '2026-12-24', 'en')[0].source).toBeUndefined();
+  });
+
+  test('quotes use typographic marks per language', () => {
+    expect(quoted('Hi', 'en')).toBe('“Hi”');
+    expect(quoted('שלום', 'he')).toBe('״שלום״');
+  });
+
+  test('a biography that starts with the name does not repeat it', () => {
+    expect(splitBio('Leo Tolstoy', 'Leo Tolstoy lived from 1828.')).toEqual({ lead: 'Leo Tolstoy', rest: ' lived from 1828.' });
+    expect(splitBio('Ada', 'Adam Smith was…')).toEqual({ lead: '', rest: 'Adam Smith was…' });
+    expect(splitBio('Marie Curie', 'A pioneer in radioactivity.')).toEqual({ lead: '', rest: 'A pioneer in radioactivity.' });
   });
 
   test('favorites keep the date and language and sort newest day first', () => {
@@ -117,13 +131,41 @@ describe('routes', () => {
 });
 
 describe('text size', () => {
-  test('scales the root font size', () => {
+  test('scales only the reading text', () => {
     const root = document.createElement('html');
     applyTextSize('xlarge', root);
-    expect(root.style.fontSize).toBe('130%');
+    expect(root.style.getPropertyValue('--reading-scale')).toBe('1.3');
+    expect(root.style.fontSize).toBe('');
     expect(root.dataset.textSize).toBe('xlarge');
     applyTextSize('normal', root);
-    expect(root.style.fontSize).toBe('');
+    expect(root.style.getPropertyValue('--reading-scale')).toBe('');
+  });
+});
+
+describe('theme', () => {
+  test('the browser bar color follows the theme', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+    const root = document.createElement('html');
+    try {
+      applyTheme('dark', root);
+      expect(meta.content).toBe('#0f172a');
+      expect(root.classList.contains('dark')).toBe(true);
+      applyTheme('light', root);
+      expect(meta.content).toBe('#4f46e5');
+    } finally {
+      meta.remove();
+    }
+  });
+});
+
+describe('dates', () => {
+  test('writes Hebrew-calendar dates with Hebrew numerals', () => {
+    expect([1, 15, 16, 19, 30].map(hebrewNumeral)).toEqual(['א׳', 'ט״ו', 'ט״ז', 'י״ט', 'ל׳']);
+    expect(hebrewNumeral(787)).toBe('תשפ״ז');
+    expect(formatHebrewCalendarDate('2026-12-29')).toBe('י״ט בטבת תשפ״ז');
+    expect(formatDayHeading('en', '2026-12-29')).toBe('Tuesday, December 29, 2026');
   });
 });
 
@@ -154,5 +196,21 @@ describe('share card', () => {
     const [light, dark] = [pixel('light'), pixel('dark')];
     expect(light.reduce((a, b) => a + b)).toBeGreaterThan(600);
     expect(dark.reduce((a, b) => a + b)).toBeLessThan(200);
+  });
+
+  test('draws the app icon tile at the start of the header in both themes and directions', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const dir of ['ltr', 'rtl'] as const) {
+        const canvas = document.createElement('canvas');
+        canvas.width = CARD_WIDTH;
+        canvas.height = CARD_HEIGHT;
+        const ctx = canvas.getContext('2d')!;
+        drawShareCard(ctx, { item: item(), theme, dir, labels });
+        const logo = logoBox(dir);
+        // Inside the tile but outside the lightbulb: the tile's indigo-600.
+        const tile = Array.from(ctx.getImageData(logo.x + logo.size / 3, logo.y + 4, 1, 1).data.slice(0, 3));
+        expect(tile, `${theme} ${dir}`).toEqual([79, 70, 229]);
+      }
+    }
   });
 });

@@ -98,8 +98,10 @@ export async function getBundle(date: string): Promise<DailyQuoteBundle | null> 
 }
 
 // Published dates up to and including `upTo`, newest first. Future pre-generated days stay hidden.
-export async function listAvailableDates(upTo: string): Promise<string[]> {
+// `failed` is true when the list could not be downloaded (the dates then come from this device).
+export async function listPublishedDates(upTo: string): Promise<{ dates: string[]; failed: boolean }> {
   let dates: string[];
+  let failed = false;
   try {
     const data = await fetchJson('index.json');
     if (Array.isArray(data)) {
@@ -113,9 +115,14 @@ export async function listAvailableDates(upTo: string): Promise<string[]> {
       dates = readCachedIndex();
     }
   } catch {
+    failed = true;
     dates = [...readCachedIndex(), ...listCachedBundleDates()];
   }
-  return [...new Set(dates)].filter((date) => date <= upTo).sort((a, b) => b.localeCompare(a));
+  return { dates: [...new Set(dates)].filter((date) => date <= upTo).sort((a, b) => b.localeCompare(a)), failed };
+}
+
+export async function listAvailableDates(upTo: string): Promise<string[]> {
+  return (await listPublishedDates(upTo)).dates;
 }
 
 // The page for `date`, or the latest earlier published page when `date` is not published yet.

@@ -29,7 +29,7 @@ test('turn daily notifications on, follow a language change, receive the daily s
   await page.goto('/');
 
   // The invitation banner (Hebrew device) turns notifications on.
-  await page.getByRole('button', { name: 'הפעל' }).click();
+  await page.getByRole('button', { name: 'הפעלה' }).click();
   await expect.poll(async () => (await subscriptions()).length).toBe(1);
   const [created] = await subscriptions();
   expect(created.fields.token.stringValue).toMatch(/^emulator-/);
@@ -37,7 +37,7 @@ test('turn daily notifications on, follow a language change, receive the daily s
   expect(created.fields.timeZone.stringValue).toBe('Asia/Jerusalem');
   expect(created.fields.createdAt.timestampValue).toBe(created.fields.updatedAt.timestampValue);
   expect(created.fields.nextSendAt.timestampValue).toBe(created.fields.createdAt.timestampValue);
-  await expect(page.getByRole('button', { name: 'הפעל' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'הפעלה' })).toHaveCount(0);
 
   // The subscription follows the app language.
   await page.getByLabel('בחירת שפה').selectOption('en');

@@ -60,13 +60,13 @@ const UpdatePrompt: React.FC = () => {
       <p className="flex-1 text-sm text-slate-700 dark:text-slate-200">{t('update.available')}</p>
       <button
         onClick={() => setNeedRefresh(false)}
-        className="px-3 py-1.5 text-sm rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+        className="min-h-11 px-3 text-sm rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
       >
         {t('update.dismiss')}
       </button>
       <button
         onClick={applyUpdate}
-        className="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
+        className="min-h-11 px-3 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
       >
         {t('update.reload')}
       </button>

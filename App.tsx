@@ -66,7 +66,7 @@ function App() {
         navigate(target);
       }}
       aria-current={view === target ? 'page' : undefined}
-      className="underline-offset-2 hover:underline"
+      className="inline-flex items-center justify-center min-h-11 min-w-11 underline-offset-2 hover:underline"
     >
       {text}
     </a>
@@ -85,8 +85,8 @@ function App() {
       />
       {!isLegal && <NotificationBanner />}
       <main className="p-4 sm:p-6 md:p-8">
-        {view === 'home' && <Home />}
-        {view === 'history' && <History />}
+        {view === 'home' && <Home onNavigate={navigate} />}
+        {view === 'history' && <History onNavigate={navigate} />}
         {view === 'saved' && <Saved />}
         {isLegal && <LegalPage kind={view} onNavigate={navigate} />}
       </main>

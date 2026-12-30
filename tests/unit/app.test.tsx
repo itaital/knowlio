@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { QUOTE_URL, makeDay, mockContent, renderApp } from './fixtures';
@@ -14,9 +14,11 @@ describe('Today', () => {
     mockContent(DAYS);
     renderApp('/');
 
-    expect(await screen.findByText('"Imagination is the discovering faculty (2026-12-24)."')).toBeTruthy();
+    expect(await screen.findByText('“Imagination is the discovering faculty (2026-12-24).”')).toBeTruthy();
+    expect(screen.getByTestId('day-heading').textContent).toBe('Thursday, December 24, 2026');
     expect(screen.getByText('Fact title 2026-12-24')).toBeTruthy();
     expect(screen.getByText('Person 2026-12-24:')).toBeTruthy();
+    expect(screen.getByTestId('day-closing').textContent).toContain("That's all for today. See you tomorrow!");
     expect(screen.queryByTestId('latest-available-note')).toBeNull();
     expect(document.title).toBe('Knowlio - Daily Knowledge');
   });
@@ -28,12 +30,39 @@ describe('Today', () => {
     const note = await screen.findByTestId('latest-available-note');
     expect(note.textContent).toContain('December 25, 2026');
     expect(screen.getByText('Fact title 2026-12-25')).toBeTruthy();
+    // An earlier day is not "today": its sign-off is neutral.
+    const closing = screen.getByTestId('day-closing').textContent;
+    expect(closing).toContain("That's all for this day.");
+    expect(closing).not.toContain('today');
   });
 
   test('shows an error with a retry button when nothing is published', async () => {
     mockContent([], []);
     renderApp('/?date=2026-12-25');
     expect(await screen.findByRole('button', { name: 'Refresh' })).toBeTruthy();
+  });
+
+  test('offline without a saved copy points to History and Saved', async () => {
+    const content = mockContent(DAYS);
+    content.mockRejectedValue(new TypeError('Failed to fetch'));
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      renderApp('/?date=2026-12-25');
+      const notice = await screen.findByTestId('offline-notice');
+      expect(notice.textContent).toContain("You're offline");
+      expect(within(notice).getByRole('link', { name: 'History' }).getAttribute('href')).toMatch(/^\/history/);
+      expect(within(notice).getByRole('link', { name: 'Saved' }).getAttribute('href')).toMatch(/^\/saved/);
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      delete (navigator as { onLine?: unknown }).onLine;
+    }
+  });
+
+  test('Hebrew shows the date with the Hebrew-calendar date', async () => {
+    mockContent(DAYS);
+    renderApp('/?date=2026-12-25&lang=he');
+    expect((await screen.findByTestId('day-heading')).textContent).toBe('יום שישי, 25 בדצמבר 2026');
+    expect(screen.getByText('ט״ו בטבת תשפ״ז')).toBeTruthy();
   });
 
   test('links each quote with a known https source to Wikiquote', async () => {
@@ -55,6 +84,7 @@ describe('History', () => {
     mockContent(DAYS);
     renderApp('/history?date=2026-12-25');
 
+    expect(screen.getByRole('heading', { level: 2, name: 'History' })).toBeTruthy();
     const select = await screen.findByLabelText('Select a date');
     await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
     expect(within(select).getAllByRole('option').map((option) => (option as HTMLOptionElement).value)).toEqual([
@@ -67,6 +97,64 @@ describe('History', () => {
     await userEvent.selectOptions(select, '2026-12-23');
     expect(await screen.findByText('Fact title 2026-12-23')).toBeTruthy();
     expect(window.location.pathname).toBe('/history');
+  });
+
+  test('previous and next day buttons step through the days', async () => {
+    mockContent(DAYS);
+    const user = userEvent.setup();
+    renderApp('/history?date=2026-12-25');
+
+    expect(await screen.findByText('Fact title 2026-12-25')).toBeTruthy();
+    const next = screen.getByRole('button', { name: 'Next day' });
+    expect(next).toHaveProperty('disabled', true);
+
+    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(await screen.findByText('Fact title 2026-12-24')).toBeTruthy();
+    expect(screen.getByLabelText('Select a date')).toHaveProperty('value', '2026-12-24');
+
+    await user.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(await screen.findByText('Fact title 2026-12-23')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Previous day' })).toHaveProperty('disabled', true);
+
+    await user.click(next);
+    expect(await screen.findByText('Fact title 2026-12-24')).toBeTruthy();
+  });
+
+  test('reports a day that fails to load and loads it again on retry', async () => {
+    const content = mockContent(DAYS);
+    const serve = content.getMockImplementation()!;
+    let offline = true;
+    content.mockImplementation(async (input, init) => {
+      if (offline && String(input).endsWith('2026-12-25.json')) throw new TypeError('Failed to fetch');
+      return serve(input, init);
+    });
+    renderApp('/history?date=2026-12-25');
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Failed to load data.');
+    expect(screen.queryByText(/No content available/)).toBeNull();
+
+    offline = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByText('Fact title 2026-12-25')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('a list of days that fails to load offers a retry instead of "No history yet"', async () => {
+    const content = mockContent(DAYS);
+    const serve = content.getMockImplementation()!;
+    let failing = true;
+    content.mockImplementation(async (input, init) => {
+      if (failing && String(input).endsWith('index.json')) throw new TypeError('Failed to fetch');
+      return serve(input, init);
+    });
+    renderApp('/history?date=2026-12-25');
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Failed to load data.');
+    expect(screen.queryByText('No history yet.')).toBeNull();
+
+    failing = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByText('Fact title 2026-12-25')).toBeTruthy();
   });
 });
 
@@ -117,7 +205,7 @@ describe('Favorites', () => {
     let items = await screen.findAllByTestId('saved-item');
     expect(items).toHaveLength(1);
     expect(items[0].textContent).toContain('עובדה 2026-12-25');
-    expect(screen.getByText(/יש לך עוד 1 פריטים שמורים/)).toBeTruthy();
+    expect(screen.getByText(/יש עוד פריט שמור אחד בשפה English/)).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: /English/ }));
     items = await screen.findAllByTestId('saved-item');
@@ -132,6 +220,58 @@ describe('Favorites', () => {
     const stored = JSON.parse(localStorage.getItem('knowlio-favorites') ?? '[]');
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({ date: '2026-12-25', language: 'he', type: 'fact' });
+  });
+
+  test('the first save says where to find it and removing offers Undo', async () => {
+    mockContent(DAYS);
+    const user = userEvent.setup();
+    renderApp('/?date=2026-12-25');
+
+    const [first, second] = await screen.findAllByTestId('quote');
+    const heart = within(first).getByRole('button', { name: 'Save' });
+    await user.click(heart);
+    expect((await screen.findByTestId('toast')).textContent).toContain('Saved. You can find it any time under Saved.');
+
+    await user.click(heart);
+    expect(heart.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('toast').textContent).toContain('Removed from Saved.');
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(heart.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByTestId('toast')).toBeNull();
+
+    // The hint is shown only once.
+    await user.click(within(second).getByRole('button', { name: 'Save' }));
+    expect(screen.queryByTestId('toast')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('knowlio-favorites') ?? '[]')).toHaveLength(2);
+  });
+
+  test('removing in Saved moves focus to Undo, which stays while focused and gives focus back', async () => {
+    mockContent(DAYS);
+    const user = userEvent.setup();
+    renderApp('/?date=2026-12-25');
+    await user.click(within(await firstQuote()).getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('link', { name: 'Saved' }));
+    const [item] = await screen.findAllByTestId('saved-item');
+
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    within(item).getByRole('button', { name: 'Save' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryAllByTestId('saved-item')).toHaveLength(0);
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    await waitFor(() => expect(document.activeElement).toBe(undo));
+
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByTestId('toast')).toBeTruthy();
+    act(() => undo.blur());
+    act(() => vi.advanceTimersByTime(7_000));
+    act(() => undo.focus());
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByTestId('toast')).toBeTruthy();
+
+    await user.keyboard('{Enter}');
+    expect(screen.queryByTestId('toast')).toBeNull();
+    const [restored] = await screen.findAllByTestId('saved-item');
+    await waitFor(() => expect(document.activeElement).toBe(within(restored).getByRole('button', { name: 'Save' })));
   });
 });
 
@@ -159,7 +299,7 @@ describe('Streak', () => {
 });
 
 describe('Settings', () => {
-  test('text size applies to the whole app and is remembered', async () => {
+  test('text size scales the reading text and is remembered', async () => {
     mockContent(DAYS);
     const user = userEvent.setup();
     renderApp('/?date=2026-12-25');
@@ -169,12 +309,14 @@ describe('Settings', () => {
     const large = within(dialog).getByRole('button', { name: 'Large' });
     await user.click(large);
 
+    const root = document.documentElement;
     expect(large.getAttribute('aria-pressed')).toBe('true');
-    expect(document.documentElement.style.fontSize).toBe('115%');
+    expect(root.style.getPropertyValue('--reading-scale')).toBe('1.15');
+    expect(root.style.fontSize).toBe('');
     expect(localStorage.getItem('knowlio-text-size')).toBe('"large"');
 
     await user.click(within(dialog).getByRole('button', { name: 'Extra large' }));
-    expect(document.documentElement.style.fontSize).toBe('130%');
+    expect(root.style.getPropertyValue('--reading-scale')).toBe('1.3');
   });
 
   test('without Firebase configuration there is no push banner and settings explain why', async () => {
@@ -223,14 +365,51 @@ describe('Report a mistake', () => {
     renderApp('/?date=2026-12-25');
 
     const quote = await firstQuote();
-    const link = within(quote).getByRole('link', { name: /Report a mistake/ });
+    await userEvent.click(within(quote).getByRole('button', { name: 'More actions' }));
+    const link = within(quote).getByRole('menuitem', { name: /Report a mistake/ });
     const url = new URL(link.getAttribute('href')!);
     expect(`${url.origin}${url.pathname}`).toBe('https://github.com/itaital/knowlio/issues/new');
     expect(url.searchParams.get('title')).toBe('Mistake report: Quote, 2026-12-25 (English)');
     const body = url.searchParams.get('body')!;
-    expect(body).toContain('"Imagination is the discovering faculty (2026-12-25)." - Ada Lovelace');
+    expect(body).toContain('“Imagination is the discovering faculty (2026-12-25).” - Ada Lovelace');
     expect(body).toContain('https://knowlio.test/?date=2026-12-25&lang=en');
     expect(link.getAttribute('target')).toBe('_blank');
+  });
+});
+
+describe('Item menu', () => {
+  test('opens from the keyboard, moves with the arrow keys and closes with Esc back on its button', async () => {
+    mockContent(DAYS);
+    const user = userEvent.setup();
+    renderApp('/?date=2026-12-25');
+
+    const quote = await firstQuote();
+    const button = within(quote).getByRole('button', { name: 'More actions' });
+    expect(button.getAttribute('aria-haspopup')).toBe('menu');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    button.focus();
+    await user.keyboard('{Enter}');
+    const menu = within(quote).getByRole('menu', { name: 'More actions' });
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-controls')).toBe(menu.id);
+    const [shareItem, reportItem] = within(menu).getAllByRole('menuitem');
+    expect(document.activeElement).toBe(shareItem);
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(reportItem);
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(shareItem);
+
+    await user.keyboard('{Escape}');
+    expect(within(quote).queryByRole('menu')).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+
+    // ArrowUp opens on the last item; a click outside closes the menu.
+    await user.keyboard('{ArrowUp}');
+    expect(document.activeElement).toBe(within(quote).getByRole('menuitem', { name: /Report a mistake/ }));
+    await user.click(document.body);
+    expect(within(quote).queryByRole('menu')).toBeNull();
   });
 });
 
@@ -243,7 +422,8 @@ describe('Share as image', () => {
     try {
       renderApp('/?date=2026-12-25');
       const quote = await firstQuote();
-      await userEvent.click(within(quote).getByRole('button', { name: 'Share as image' }));
+      await userEvent.click(within(quote).getByRole('button', { name: 'More actions' }));
+      await userEvent.click(within(quote).getByRole('menuitem', { name: 'Share as image' }));
 
       await waitFor(() => expect(share).toHaveBeenCalledOnce());
       const data = share.mock.calls[0][0];
@@ -251,7 +431,7 @@ describe('Share as image', () => {
       expect(file.name).toBe('knowlio-2026-12-25-quote-1.png');
       expect(file.type).toBe('image/png');
       expect(file.size).toBeGreaterThan(10_000);
-      expect(data.text).toBe('"Imagination is the discovering faculty (2026-12-25)." - Ada Lovelace\n\nhttps://knowlio.test/');
+      expect(data.text).toBe('“Imagination is the discovering faculty (2026-12-25).” - Ada Lovelace\n\nhttps://knowlio.test/');
     } finally {
       delete (navigator as { share?: unknown }).share;
       delete (navigator as { canShare?: unknown }).canShare;
@@ -269,7 +449,8 @@ describe('Share as image', () => {
     try {
       renderApp('/?date=2026-12-25');
       const fact = (await screen.findByText('Fact title 2026-12-25')).closest('section')!;
-      await userEvent.click(within(fact).getByRole('button', { name: 'Share as image' }));
+      await userEvent.click(within(fact).getAllByRole('button', { name: 'More actions' })[0]);
+      await userEvent.click(within(fact).getByRole('menuitem', { name: 'Share as image' }));
 
       expect(await screen.findByText('Image downloaded. The text and link were copied.')).toBeTruthy();
       expect(downloads).toEqual(['knowlio-2026-12-25-fact-1.png']);
@@ -286,11 +467,25 @@ describe('Share as image', () => {
     try {
       renderApp('/?date=2026-12-25');
       await firstQuote();
-      await userEvent.click(screen.getByRole('button', { name: 'Share quotes' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Share all quotes' }));
       await waitFor(() => expect(share).toHaveBeenCalledOnce());
       expect(share.mock.calls[0][0].text).toBe(
-        '"Imagination is the discovering faculty (2026-12-25)."\n– Ada Lovelace\n\n"Second quote of 2026-12-25."\n– Marie Curie',
+        '“Imagination is the discovering faculty (2026-12-25).”\n– Ada Lovelace\n\n“Second quote of 2026-12-25.”\n– Marie Curie',
       );
+    } finally {
+      delete (navigator as { share?: unknown }).share;
+    }
+  });
+
+  test('says so when the quotes can be neither shared nor copied', async () => {
+    mockContent(DAYS);
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
+    try {
+      renderApp('/?date=2026-12-25');
+      await firstQuote();
+      await userEvent.click(screen.getByRole('button', { name: 'Share all quotes' }));
+      expect(await screen.findByText('Could not share the quotes.')).toBeTruthy();
     } finally {
       delete (navigator as { share?: unknown }).share;
     }

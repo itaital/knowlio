@@ -1,4 +1,4 @@
-import { ICON_PATHS } from '../components/iconPaths';
+import { APP_ICON, ICON_PATHS } from '../components/iconPaths';
 import type { ContentItem, ItemType } from './contentItems';
 
 // A branded 4:5 image of one quote, fact or person, drawn on a canvas on the device.
@@ -79,6 +79,11 @@ const FOOTER_LINE = CARD_HEIGHT - MARGIN - PADDING - 70;
 const BOX_TOP = HEADER_TOP + LOGO_SIZE + 64;
 const BOX_BOTTOM = FOOTER_LINE - 56;
 
+// The app icon's square at the start of the header.
+export function logoBox(dir: ShareCardOptions['dir']): { x: number; y: number; size: number } {
+  return { x: dir === 'rtl' ? RIGHT - LOGO_SIZE : LEFT, y: HEADER_TOP, size: LOGO_SIZE };
+}
+
 function font(size: number, weight = 400, style: 'normal' | 'italic' = 'normal'): string {
   return `${style} ${weight} ${size}px ${FONT_FAMILY}`;
 }
@@ -89,7 +94,22 @@ function drawIcon(ctx: CanvasRenderingContext2D, name: string, x: number, y: num
   ctx.translate(x, y);
   ctx.scale(size / 24, size / 24);
   ctx.fillStyle = color;
-  ctx.fill(path, name === 'knowlio-logo' ? 'evenodd' : 'nonzero');
+  ctx.fill(path);
+  ctx.restore();
+}
+
+// The app icon tile, the same in both themes (it is the home-screen icon).
+function drawAppIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / APP_ICON.size, size / APP_ICON.size);
+  roundedRect(ctx, 0, 0, APP_ICON.size, APP_ICON.size, APP_ICON.radius);
+  ctx.fillStyle = APP_ICON.tile;
+  ctx.fill();
+  ctx.fillStyle = APP_ICON.bulb;
+  ctx.fill(new Path2D(APP_ICON.bulbPath));
+  ctx.fillStyle = APP_ICON.glint;
+  ctx.fill(new Path2D(APP_ICON.glintPath));
   ctx.restore();
 }
 
@@ -209,7 +229,8 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, { item, theme, dir,
   ctx.restore();
 
   // Header: logo and name at the start, the item type at the end.
-  drawIcon(ctx, 'knowlio-logo', rtl ? RIGHT - LOGO_SIZE : LEFT, HEADER_TOP, LOGO_SIZE, palette.accent);
+  const logo = logoBox(dir);
+  drawAppIcon(ctx, logo.x, logo.y, logo.size);
   ctx.font = font(48, 700);
   ctx.fillStyle = palette.text;
   ctx.textAlign = startAlign;

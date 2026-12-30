@@ -6,6 +6,8 @@ export {
   DEFAULT_LANGUAGE,
   LOCALES,
   formatDateKey,
+  formatDayHeading,
+  formatHebrewCalendarDate,
   getLocale,
   isLanguageCode,
   translate,

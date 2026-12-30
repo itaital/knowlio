@@ -40,3 +40,38 @@ export function formatDateKey(code: LanguageCode, dateKey: string): string {
     day: 'numeric',
   });
 }
+
+// "Tuesday, December 29, 2026" for the top of a day.
+export function formatDayHeading(code: LanguageCode, dateKey: string): string {
+  return new Date(`${dateKey}T00:00:00`).toLocaleDateString(getLocale(code).dateLocale, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+const HEBREW_ONES = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+const HEBREW_TENS = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+const HEBREW_HUNDREDS = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+
+// Hebrew numerals for 1-999: 19 = י״ט, 15 = ט״ו, 787 = תשפ״ז.
+export function hebrewNumeral(value: number): string {
+  const rest = value % 100;
+  const tensAndOnes =
+    rest === 15 ? 'טו' : rest === 16 ? 'טז' : HEBREW_TENS[Math.floor(rest / 10)] + HEBREW_ONES[rest % 10];
+  const letters = HEBREW_HUNDREDS[Math.floor(value / 100) % 10] + tensAndOnes;
+  return letters.length === 1 ? `${letters}׳` : `${letters.slice(0, -1)}״${letters.slice(-1)}`;
+}
+
+// The Hebrew-calendar date ("י״ט בטבת תשפ״ז"), or '' where the browser has no Hebrew calendar.
+export function formatHebrewCalendarDate(dateKey: string): string {
+  const format = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (format.resolvedOptions().calendar !== 'hebrew') return '';
+  const parts = format.formatToParts(new Date(`${dateKey}T00:00:00`));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+  const day = Number(part('day'));
+  const year = Number(part('year'));
+  if (!day || !year || !part('month')) return '';
+  return `${hebrewNumeral(day)} ב${part('month')} ${hebrewNumeral(year % 1000)}`;
+}

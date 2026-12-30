@@ -1,5 +1,5 @@
 import { GITHUB_REPO, REPORT_FORM_URL, SITE_URL } from '../config';
-import type { ContentItem, ItemType } from './contentItems';
+import { type ContentItem, type ItemType, quoted } from './contentItems';
 
 // Values put into the report. Type and language are stable codes (quote/fact/person, en/he)
 // so the form responses are easy to filter.
@@ -27,7 +27,8 @@ export function truncateText(text: string, max = MAX_REPORT_TEXT): string {
 }
 
 export function itemReportText(item: ContentItem): string {
-  if (item.type === 'quote') return item.author ? `"${item.text}" - ${item.author}` : `"${item.text}"`;
+  const text = quoted(item.text, item.language);
+  if (item.type === 'quote') return item.author ? `${text} - ${item.author}` : text;
   return item.heading ? `${item.heading}: ${item.text}` : item.text;
 }
 

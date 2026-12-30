@@ -43,8 +43,8 @@ const NotificationSetting: React.FC = () => {
             disabled={push.busy}
             onClick={on ? push.disable : push.enable}
             data-testid="push-toggle"
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
-              on ? 'bg-indigo-600' : 'bg-slate-400 dark:bg-slate-500'
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${
+              on ? 'bg-indigo-600' : 'bg-slate-500'
             }`}
           >
             <span
@@ -96,7 +96,7 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({ open, onClose, onNaviga
         onClose();
         onNavigate(view);
       }}
-      className="text-indigo-700 dark:text-indigo-300 underline underline-offset-2"
+      className="inline-flex items-center justify-center min-h-11 min-w-11 text-indigo-700 dark:text-indigo-300 underline underline-offset-2"
     >
       {text}
     </a>
@@ -124,7 +124,7 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({ open, onClose, onNaviga
               type="button"
               onClick={onClose}
               aria-label={t('settings.close')}
-              className="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="p-3 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               <Icon name="close" className="w-5 h-5" />
             </button>

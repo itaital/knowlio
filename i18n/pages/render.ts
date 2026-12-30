@@ -92,7 +92,7 @@ export function renderLegalArticle(document: LegalDocument, context: LegalRender
     )
     .join('');
   return (
-    `<article lang="${escapeHtml(context.lang)}" dir="${context.dir}" class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg p-6 md:p-8 space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">` +
+    `<article lang="${escapeHtml(context.lang)}" dir="${context.dir}" class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg p-6 md:p-8 space-y-6 text-read-base text-slate-700 dark:text-slate-300 leading-relaxed">` +
     `<header class="space-y-2"><${h} class="text-3xl font-bold text-slate-800 dark:text-slate-100">${escapeHtml(
       document.title,
     )}</${h}><p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(context.updatedLabel)}</p></header>` +

@@ -38,7 +38,7 @@ const LegalPage: React.FC<{ kind: LegalPageKind; onNavigate: (view: View) => voi
 
   return (
     <div
-      className="max-w-3xl mx-auto animate-fade-in"
+      className="max-w-3xl mx-auto animate-fade-in motion-reduce:animate-none"
       data-testid={`legal-${kind}`}
       onClick={onClick}
       dangerouslySetInnerHTML={{ __html: html }}

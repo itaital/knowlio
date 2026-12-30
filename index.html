@@ -18,9 +18,9 @@
         try {
           var root = document.documentElement;
           if (JSON.parse(localStorage.getItem('knowlio-theme')) === 'dark') root.classList.add('dark');
-          var sizes = { large: '115%', xlarge: '130%' };
+          var scales = { large: '1.15', xlarge: '1.3' };
           var size = JSON.parse(localStorage.getItem('knowlio-text-size'));
-          if (sizes[size]) root.style.fontSize = sizes[size];
+          if (scales[size]) root.style.setProperty('--reading-scale', scales[size]);
         } catch (e) {}
       })();
     </script>
@@ -28,6 +28,12 @@
     <title>Knowlio - Daily Knowledge</title>
     <meta name="description" content="%APP_DESCRIPTION%" />
     <meta name="theme-color" content="#4f46e5" />
+    <script>
+      // The browser bar follows the saved theme (services/theme.ts keeps it in sync afterwards).
+      if (document.documentElement.classList.contains('dark')) {
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f172a');
+      }
+    </script>
     <link rel="canonical" href="%SITE_URL%/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />

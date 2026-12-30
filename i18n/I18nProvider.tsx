@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react';
 import {
   type AppLocale,
   type LanguageCode,
@@ -39,7 +39,8 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const locale = getLocale(language);
 
-  useEffect(() => {
+  // Before the first paint, so a Hebrew page never flashes left-to-right.
+  useLayoutEffect(() => {
     document.documentElement.lang = locale.code;
     document.documentElement.dir = locale.dir;
   }, [locale]);

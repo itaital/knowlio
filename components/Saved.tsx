@@ -1,10 +1,11 @@
 import React from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { getLocale, isLanguageCode } from '../i18n/languages';
-import { ITEM_TYPE_LABEL_KEYS, type ItemType } from '../services/contentItems';
+import { ITEM_TYPE_LABEL_KEYS, type ItemType, quoted } from '../services/contentItems';
 import { type FavoriteItem, sortFavorites, useFavorites } from '../services/favorites';
 import { Icon } from './Icon';
 import ItemActions from './ItemActions';
+import PersonBio from './PersonBio';
 
 const TYPE_STYLE: Record<ItemType, { icon: string; color: string }> = {
   quote: { icon: 'quote', color: 'text-indigo-600 dark:text-indigo-400' },
@@ -23,15 +24,19 @@ const SavedItem: React.FC<{ item: FavoriteItem }> = ({ item }) => {
       </p>
       {item.type === 'quote' ? (
         <>
-          <p className="mt-3 text-lg text-slate-600 dark:text-slate-300 italic">"{item.text}"</p>
+          <p className="mt-3 text-read-lg text-slate-600 dark:text-slate-300 italic rtl:not-italic">{quoted(item.text, item.language)}</p>
           {item.author && (
-            <p className="text-end text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-2">– {item.author}</p>
+            <p className="text-end text-read-sm font-medium text-slate-600 dark:text-slate-400 mt-2">– {item.author}</p>
           )}
         </>
+      ) : item.type === 'person' ? (
+        <div className="mt-3">
+          <PersonBio name={item.heading ?? ''} bio={item.text} />
+        </div>
       ) : (
         <>
-          <h4 className="mt-3 text-lg font-semibold text-slate-700 dark:text-slate-200">{item.heading}</h4>
-          <p className="text-slate-600 dark:text-slate-300 mt-1">{item.text}</p>
+          <h4 className="mt-3 text-read-lg font-semibold text-slate-700 dark:text-slate-200">{item.heading}</h4>
+          <p className="text-read-base text-slate-600 dark:text-slate-300 mt-1">{item.text}</p>
         </>
       )}
       <ItemActions item={item} />
@@ -57,13 +62,13 @@ const Saved: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto animate-fade-in" dir={locale.dir}>
+    <div className="space-y-6 max-w-3xl mx-auto animate-fade-in motion-reduce:animate-none" dir={locale.dir}>
       <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">{t('saved.title')}</h2>
 
       {visible.length === 0 && (
         <div className="text-center text-slate-600 dark:text-slate-300 p-8 bg-white dark:bg-slate-800 rounded-lg shadow-md">
           <Icon name="heart-outline" className="w-8 h-8 mx-auto mb-3 text-rose-600 dark:text-rose-400" />
-          <p>{t('saved.empty')}</p>
+          <p className="text-read-base">{t('saved.empty')}</p>
         </div>
       )}
 
@@ -75,11 +80,13 @@ const Saved: React.FC = () => {
             key={code}
             className="flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-200 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-2"
           >
-            {t('saved.otherLanguage', { count, language: name })}
+            {count === 1
+              ? t('saved.otherLanguageOne', { language: name })
+              : t('saved.otherLanguage', { count, language: name })}
             <button
               type="button"
               onClick={() => setLanguage(code)}
-              className="font-medium text-indigo-700 dark:text-indigo-300 underline underline-offset-2"
+              className="inline-flex items-center min-h-11 -my-2 font-medium text-indigo-700 dark:text-indigo-300 underline underline-offset-2"
             >
               {t('saved.showOtherLanguage', { language: name })}
             </button>

@@ -30,6 +30,23 @@ export function itemId(date: string, language: string, type: ItemType, index: nu
   return `${date}:${language}:${type}:${index}`;
 }
 
+// Typographic quotation marks: “…” in English, gershayim ״…״ in Hebrew (a right-to-left
+// character, so it needs no mirroring).
+const QUOTE_MARKS: Record<LanguageCode, [string, string]> = { en: ['“', '”'], he: ['״', '״'] };
+
+export function quoted(text: string, language: LanguageCode): string {
+  const [open, close] = QUOTE_MARKS[language] ?? QUOTE_MARKS.en;
+  return `${open}${text}${close}`;
+}
+
+// A biography usually starts with the person's name ("Leo Tolstoy lived…"). The name is then
+// shown in bold inside the sentence instead of being repeated as a label before it.
+export function splitBio(name: string, bio: string): { lead: string; rest: string } {
+  const trimmed = bio.trimStart();
+  const rest = trimmed.slice(name.length);
+  return name && trimmed.startsWith(name) && !/^[\p{L}\p{N}]/u.test(rest) ? { lead: name, rest } : { lead: '', rest: bio };
+}
+
 // "Quote text - Author" (also with an en dash or em dash) into its parts.
 export function parseQuote(quote: string): { text: string; author: string } {
   const parts = quote.split(/\s[-–—]\s/);

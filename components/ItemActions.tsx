@@ -1,22 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { SITE_URL } from '../config';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDateKey, getLocale, translate } from '../i18n/languages';
-import { type ContentItem, ITEM_TYPE_LABEL_KEYS, safeSourceUrl } from '../services/contentItems';
-import { toggleFavorite, useIsFavorite } from '../services/favorites';
+import { type ContentItem, ITEM_TYPE_LABEL_KEYS, quoted, safeSourceUrl } from '../services/contentItems';
+import { favoritesStore, restoreFavorite, saveHintStore, toggleFavorite, useIsFavorite } from '../services/favorites';
 import { buildReportUrl, reportFields } from '../services/report';
 import { shareImageFile } from '../services/share';
 import { createShareCard } from '../services/shareCard';
 import { useStoredValue } from '../services/storage';
 import { themeStore } from '../services/theme';
 import { Icon } from './Icon';
+import MoreMenu from './MoreMenu';
 import { useToast } from './Toast';
 
 const BUTTON_CLASS =
-  'inline-flex items-center justify-center p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200 transition-colors disabled:opacity-50';
+  'inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200 transition-colors disabled:opacity-50';
 
 export function shareTextFor(item: ContentItem): string {
-  if (item.type === 'quote') return item.author ? `"${item.text}" - ${item.author}` : `"${item.text}"`;
+  if (item.type === 'quote') return item.author ? `${quoted(item.text, item.language)} - ${item.author}` : quoted(item.text, item.language);
   return item.heading ?? item.text;
 }
 
@@ -28,13 +29,22 @@ function siteHost(): string {
   }
 }
 
-// Save, share as image and report a mistake for one quote, fact or person.
+// After the list re-renders, put focus back on an item's save button (a restored item has a new one).
+function focusSaveButton(id: string) {
+  setTimeout(() => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-save-id]');
+    [...buttons].find((button) => button.dataset.saveId === id)?.focus();
+  }, 0);
+}
+
+// Save a quote, fact or person; share it as an image or report a mistake from the "⋯" menu.
 const ItemActions: React.FC<{ item: ContentItem }> = ({ item }) => {
   const { t } = useI18n();
   const saved = useIsFavorite(item.id);
   const theme = useStoredValue(themeStore);
-  const { showToast } = useToast();
+  const { showToast, focusAction } = useToast();
   const [sharing, setSharing] = useState(false);
+  const saveRef = useRef<HTMLButtonElement>(null);
   const sourceUrl = safeSourceUrl(item.source);
 
   // Reports are written in the item's language.
@@ -55,6 +65,29 @@ const ItemActions: React.FC<{ item: ContentItem }> = ({ item }) => {
       }),
     [item],
   );
+
+  // Unsaving offers Undo; the very first save says where saved items are kept.
+  const toggleSave = () => {
+    const removed = favoritesStore.get().find((favorite) => favorite.id === item.id);
+    if (toggleFavorite(item)) {
+      if (!saveHintStore.get()) {
+        saveHintStore.set(true);
+        showToast(t('saved.firstSaveHint'));
+      }
+    } else if (removed) {
+      showToast(t('saved.removed'), {
+        label: t('saved.undo'),
+        onClick: () => {
+          restoreFavorite(removed);
+          focusSaveButton(removed.id);
+        },
+      });
+      // On the Saved page the item and this button go away; keep focus on Undo instead of losing it.
+      setTimeout(() => {
+        if (!saveRef.current?.isConnected) focusAction();
+      }, 0);
+    }
+  };
 
   const share = async () => {
     setSharing(true);
@@ -84,51 +117,44 @@ const ItemActions: React.FC<{ item: ContentItem }> = ({ item }) => {
   };
 
   return (
-    <div className="flex items-center justify-end gap-1 mt-2" data-testid="item-actions">
+    <div className="flex flex-wrap items-center justify-end gap-x-2 mt-2" data-testid="item-actions">
       {sourceUrl && (
         <a
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
           title={t('quotes.sourceTitle', { source: item.source?.source || item.source?.author || 'Wikiquote' })}
-          className="me-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 underline-offset-2 hover:underline"
+          className="me-auto inline-flex items-center gap-1 min-h-11 rounded-md px-2 text-xs font-medium whitespace-nowrap text-slate-600 dark:text-slate-300 underline-offset-2 hover:underline"
         >
           {t('quotes.source')}
           <Icon name="open-in-new" className="w-3.5 h-3.5" />
           <span className="sr-only">{t('common.opensInNewTab')}</span>
         </a>
       )}
-      <button
-        type="button"
-        onClick={() => toggleFavorite(item)}
-        aria-pressed={saved}
-        aria-label={t('item.save')}
-        title={saved ? t('item.unsave') : t('item.save')}
-        className={BUTTON_CLASS}
-      >
-        <Icon name={saved ? 'heart' : 'heart-outline'} className={`w-5 h-5 ${saved ? 'text-rose-600 dark:text-rose-400' : ''}`} />
-      </button>
-      <button
-        type="button"
-        onClick={share}
-        disabled={sharing}
-        aria-busy={sharing}
-        aria-label={t('item.share')}
-        title={t('item.share')}
-        className={BUTTON_CLASS}
-      >
-        <Icon name="share" className="w-5 h-5" />
-      </button>
-      <a
-        href={reportUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${t('item.report')} ${t('common.opensInNewTab')}`}
-        title={t('item.report')}
-        className={BUTTON_CLASS}
-      >
-        <Icon name="flag" className="w-5 h-5" />
-      </a>
+      {/* Save stays visible; sharing and reporting are in the "⋯" menu. */}
+      <div className="flex items-center gap-2">
+        <button
+          ref={saveRef}
+          type="button"
+          onClick={toggleSave}
+          data-save-id={item.id}
+          aria-pressed={saved}
+          aria-label={t('item.save')}
+          title={saved ? t('item.unsave') : t('item.save')}
+          className={BUTTON_CLASS}
+        >
+          <Icon name={saved ? 'heart' : 'heart-outline'} className={`w-5 h-5 ${saved ? 'text-rose-600 dark:text-rose-400' : ''}`} />
+        </button>
+        <MoreMenu
+          label={t('item.more')}
+          busy={sharing}
+          buttonClassName={BUTTON_CLASS}
+          actions={[
+            { kind: 'button', label: t('item.share'), icon: 'share', onSelect: share, disabled: sharing },
+            { kind: 'link', label: t('item.report'), icon: 'flag', href: reportUrl, newTabLabel: t('common.opensInNewTab') },
+          ]}
+        />
+      </div>
     </div>
   );
 };

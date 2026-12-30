@@ -117,7 +117,8 @@ test('share one item as an image with the Web Share API', async ({ page }) => {
     });
   });
   await openOn(page, latest);
-  await page.getByTestId('quote').first().getByRole('button', { name: 'Share as image' }).click();
+  await page.getByTestId('quote').first().getByRole('button', { name: 'More actions' }).click();
+  await page.getByTestId('quote').first().getByRole('menuitem', { name: 'Share as image' }).click();
 
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(1);
   const [shared] = await page.evaluate(() => (window as unknown as { shared: { name: string; type: string; size: number; text: string }[] }).shared);
@@ -134,7 +135,8 @@ test('share falls back to downloading the image', async ({ page }) => {
   });
   await openOn(page, latest);
   const download = page.waitForEvent('download');
-  await page.getByTestId('quote').first().getByRole('button', { name: 'Share as image' }).click();
+  await page.getByTestId('quote').first().getByRole('button', { name: 'More actions' }).click();
+  await page.getByTestId('quote').first().getByRole('menuitem', { name: 'Share as image' }).click();
   expect((await download).suggestedFilename()).toBe(`knowlio-${latest}-quote-1.png`);
   await expect(page.getByText('Image downloaded.', { exact: false })).toBeVisible();
 });

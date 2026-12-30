@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { REPORT_FORM_URL } from '../../config';
 import { makeDay, mockContent, renderApp } from './fixtures';
@@ -12,7 +13,8 @@ describe('Report a mistake with the Google Form configured', () => {
     renderApp('/?date=2026-12-25&lang=he');
 
     const [fact] = await screen.findAllByTestId('fact');
-    const link = within(fact).getByRole('link', { name: /דיווח על טעות/ });
+    await userEvent.click(within(fact).getByRole('button', { name: 'פעולות נוספות' }));
+    const link = within(fact).getByRole('menuitem', { name: /דיווח על טעות/ });
     const url = new URL(link.getAttribute('href')!);
     expect(`${url.origin}${url.pathname}`).toBe('https://docs.google.com/forms/d/e/1FAIpQLSdTEST-ONLY-not-a-real-form/viewform');
     expect(Object.fromEntries(url.searchParams)).toEqual({

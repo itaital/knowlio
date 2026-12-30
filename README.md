@@ -6,13 +6,13 @@ The site is static. Daily content is not in a database: a scheduled GitHub Actio
 
 ## Features
 
-- **Today and History**: today's page in the user's local date, or the latest published day with a note; earlier days in History.
-- **Saved**: a heart on every quote, fact and person keeps it (with its date and language) on the device.
-- **Share as image**: a branded picture of one item (language, right-to-left and dark mode aware) through the phone's share sheet, or downloaded with the text copied. "Share quotes" still shares all of today's quotes as text.
-- **Report a mistake**: a flag on every item opens a pre-filled Google Form (or a GitHub issue until the form is set up).
+- **Today and History**: today's page in the user's local date (with the weekday, and the Hebrew-calendar date in Hebrew), or the latest published day with a note; earlier days in History, with previous/next day buttons. Offline, a day that was never opened points to History and Saved.
+- **Saved**: a heart on every quote, fact and person keeps it (with its date and language) on the device. Removing one offers Undo.
+- **Share as image**: from the "⋯" menu on every item, a branded picture of one item (app icon, language, right-to-left and dark mode aware) through the phone's share sheet, or downloaded with the text copied. The "Share" button in the quotes card shares all of today's quotes as text.
+- **Report a mistake**: in the "⋯" menu on every item; opens a pre-filled Google Form (or a GitHub issue until the form is set up).
 - **Quote sources**: a "Source" link to Wikiquote when the day records one.
-- **Daily streak**: days in a row the app was opened on this device, shown in the header.
-- **Settings**: three text sizes, light or dark mode, and daily push notifications at about 8 AM local time (Firebase Cloud Messaging, opt-in). See [`docs/push-notifications.md`](docs/push-notifications.md).
+- **Daily streak**: days in a row the app was opened on this device, shown at the end of Today.
+- **Settings**: three text sizes for the reading text, light or dark mode, and daily push notifications at about 8 AM local time (Firebase Cloud Messaging, opt-in). See [`docs/push-notifications.md`](docs/push-notifications.md).
 - **About** and **Privacy policy** pages in both languages, also as static pages at `/about/` and `/privacy/` for the Google Play listing.
 - Cookieless analytics (Cloudflare Web Analytics), only when its token is set.
 

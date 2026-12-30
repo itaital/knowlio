@@ -28,7 +28,7 @@ Until it is set, the pages point to the repository's GitHub issues instead.
 
 ## 4. "Report a mistake" Google Form
 
-The flag on every quote, fact and person opens a form already filled in with the day, language, item type and text. Until the form exists, the flag opens a pre-filled GitHub issue in `itaital/knowlio` instead (the reporter needs a GitHub account).
+"Report a mistake" in the "⋯" menu of every quote, fact and person opens a form already filled in with the day, language, item type and text. Until the form exists, it opens a pre-filled GitHub issue in `itaital/knowlio` instead (the reporter needs a GitHub account).
 
 1. Open [Google Forms](https://forms.google.com/) and create a **Blank form**. Title: `Knowlio - report a mistake`.
 2. Add these questions, in this order, with exactly these types:

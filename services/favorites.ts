@@ -49,6 +49,15 @@ export function removeFavorite(id: string): void {
   favoritesStore.set((favorites) => favorites.filter((favorite) => favorite.id !== id));
 }
 
+// Undo of a removal: puts the saved copy back unchanged (same text and savedAt).
+export function restoreFavorite(favorite: FavoriteItem): void {
+  favoritesStore.set((favorites) => (favorites.some(({ id }) => id === favorite.id) ? favorites : [...favorites, favorite]));
+}
+
+// Whether the one-time "find it in Saved" hint was shown after a first save.
+export const SAVE_HINT_STORAGE_KEY = 'knowlio-save-hint-shown';
+export const saveHintStore = createStoredValue<boolean>(SAVE_HINT_STORAGE_KEY, (raw) => raw === true);
+
 // Newest day first; within a day quotes, then facts, then people, in page order.
 export function sortFavorites(favorites: FavoriteItem[]): FavoriteItem[] {
   return [...favorites].sort(
