@@ -8,7 +8,8 @@
 //   reviseDay({ date, draft, problems, quotes, categories }) => Promise<{ languages: { en, he } }>   (optional)
 // `recent` is { quotes: string[], factTitles: string[] } to avoid repeating, `previousErrors` lists why the
 // previous attempt for this date was rejected (may be empty), `quotes` are today's 3 sourced quotes
-// ({ text, author, source }) and `categories` the topics of the 5 facts, in order.
+// ({ text, author }; the citation stays out of the prompts, it is Wikiquote text the model does not
+// need and could carry instructions) and `categories` the topics of the 5 facts, in order.
 //
 // Errors thrown by a provider may carry `transient: true` (temporary network failure, worth trying the
 // same step again), `overloaded: true` (the model kept answering 503; the run should stop or switch model
@@ -140,7 +141,7 @@ export function buildUserPrompt({ date, recent, previousErrors = [], quotes = []
 
   if (quotes.length) {
     lines.push('', "Today's quotes (fixed, in this order):");
-    lines.push(...quotes.map((quote, index) => `${index + 1}. "${quote.text}" - ${quote.author} (source: ${quote.source})`));
+    lines.push(...quotes.map((quote, index) => `${index + 1}. "${quote.text}" - ${quote.author}`));
   }
   if (categories.length) {
     lines.push('', `Fact categories, one fact each, in this order: ${categories.join(', ')}.`);
@@ -174,7 +175,7 @@ export function buildReviseUserPrompt({ date, draft, problems = [], quotes = [],
   lines.push(...problems.slice(0, 25).map((problem) => `- ${problem}`));
   if (quotes.length) {
     lines.push('', "Today's quotes (fixed, in this order):");
-    lines.push(...quotes.map((quote, index) => `${index + 1}. "${quote.text}" - ${quote.author} (source: ${quote.source})`));
+    lines.push(...quotes.map((quote, index) => `${index + 1}. "${quote.text}" - ${quote.author}`));
   }
   if (categories.length) lines.push('', `Fact categories, in order: ${categories.join(', ')}.`);
   lines.push('', 'Current draft:', JSON.stringify(pageView(draft), null, 2));

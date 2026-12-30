@@ -190,7 +190,8 @@ async function produceDay(ctx, date) {
   const dayExcluded = new Set();
   const exclude = () => new Set([...rejectedIds(state.rejected), ...dayExcluded]);
   let quotes = selectQuotes({ bank: quoteBank, date, bundles: saved, exclude: exclude() });
-  const request = () => quotes.map((quote) => ({ text: quote.text, author: quote.author, source: quote.source }));
+  // Only text and author: the citation (Wikiquote text) never reaches the model; assembleBundle adds it.
+  const request = () => quotes.map((quote) => ({ text: quote.text, author: quote.author }));
 
   let step = { type: 'generate' };
   let draft = null;
