@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T13:30:00+02:00",
+  "title": "Design System: Knowlio",
+  "extensions": {
+    "colorMeta": {
+      "indigo-primary": { "role": "primary", "displayName": "Knowlio Indigo", "canonical": "#4f46e5", "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#818cf8", "#c7d2fe", "#eef2ff"] },
+      "amber-fact": { "role": "secondary", "displayName": "Fact Amber", "canonical": "#f59e0b", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"] },
+      "teal-person": { "role": "tertiary", "displayName": "Person Teal", "canonical": "#14b8a6", "tonalRamp": ["#042f2e", "#134e4a", "#115e59", "#0f766e", "#0d9488", "#2dd4bf", "#99f6e4", "#f0fdfa"] },
+      "rose-saved": { "role": "tertiary", "displayName": "Saved Rose", "canonical": "#e11d48", "tonalRamp": ["#4c0519", "#881337", "#9f1239", "#be123c", "#e11d48", "#fb7185", "#fecdd3", "#fff1f2"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f8fafc", "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#64748b", "#cbd5e1", "#e2e8f0", "#f8fafc"] },
+      "night": { "role": "neutral", "displayName": "Night Slate", "canonical": "#0f172a", "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#64748b", "#cbd5e1", "#e2e8f0", "#f8fafc"] }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Page title", "purpose": "About and Privacy headings." },
+      "app-title": { "displayName": "App title", "purpose": "Header wordmark (640px and up) and the Saved heading." },
+      "card-title": { "displayName": "Card title", "purpose": "Section card and dialog titles." },
+      "quote": { "displayName": "Quote", "purpose": "Quote text between typographic marks, italic in English and upright in Hebrew, 20px from 768px." },
+      "item-heading": { "displayName": "Item heading", "purpose": "Fact headings and person names." },
+      "body": { "displayName": "Body", "purpose": "Fact, bio and legal text." },
+      "label": { "displayName": "Label", "purpose": "Nav, buttons, notes, footer, toasts." },
+      "eyebrow": { "displayName": "Eyebrow", "purpose": "Uppercase type label on Saved items." }
+    },
+    "shadows": [
+      { "name": "header", "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)", "purpose": "Sticky translucent header." },
+      { "name": "secondary-surface", "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)", "purpose": "Saved items, empty and error states, notification banner." },
+      { "name": "section-card", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Today cards and legal pages at rest." },
+      { "name": "section-card-hover", "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)", "purpose": "The update prompt." },
+      { "name": "overlay", "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)", "purpose": "Settings dialog." }
+    ],
+    "motion": [
+      { "name": "fade-in", "value": "300ms ease-out, opacity 0 to 1 and translateY(0.25rem) to 0", "purpose": "Page content and toasts appearing." },
+      { "name": "color-transition", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover fills on buttons and pills; 300ms for the theme change on the page." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action in a state: Refresh, Update.",
+      "html": "<button class=\"ds-btn-primary\">Refresh</button>",
+      "css": ".ds-btn-primary { background: #4f46e5; color: #fff; padding: 8px 16px; border: none; border-radius: 6px; font: 400 16px/1.5 ui-sans-serif, system-ui, sans-serif; transition: background-color 150ms; cursor: pointer; } .ds-btn-primary:hover { background: #4338ca; } .ds-btn-primary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Round ghost button for theme, settings, save and the item ⋯ menu (share as image, report a mistake).",
+      "html": "<button class=\"ds-btn-icon\" aria-label=\"More actions\" aria-haspopup=\"menu\" aria-expanded=\"false\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/></svg></button>",
+      "css": ".ds-btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 9999px; background: transparent; color: #64748b; transition: background-color 150ms, color 150ms; cursor: pointer; } .ds-btn-icon:hover { background: #e2e8f0; color: #334155; } .ds-btn-icon:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Navigation",
+      "kind": "nav",
+      "refersTo": "nav-track",
+      "description": "Today, History, Saved in a tray; the current page is the indigo pill.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-pill ds-nav-pill--active\" aria-current=\"page\" href=\"#\">Today</a><a class=\"ds-nav-pill\" href=\"#\">History</a><a class=\"ds-nav-pill\" href=\"#\">Saved</a></nav>",
+      "css": ".ds-nav { display: inline-flex; gap: 8px; padding: 4px; background: #f1f5f9; border-radius: 8px; } .ds-nav-pill { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; font: 500 14px/1.43 ui-sans-serif, system-ui, sans-serif; color: #475569; text-decoration: none; transition: background-color 150ms; } .ds-nav-pill:hover { background: #e2e8f0; } .ds-nav-pill--active, .ds-nav-pill--active:hover { background: #4f46e5; color: #fff; } .ds-nav-pill:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Card",
+      "kind": "card",
+      "refersTo": "section-card",
+      "description": "One Today section: tinted icon disc, title, items.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-card-head\"><span class=\"ds-card-disc\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/></svg></span><h2>Who Were They</h2></div><p><strong>Marie Curie:</strong> A pioneer in radioactivity research and the first woman to win a Nobel Prize.</p></section>",
+      "css": ".ds-card { background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); color: #475569; font: 400 16px/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } .ds-card-disc { width: 48px; height: 48px; border-radius: 9999px; background: #ccfbf1; color: #14b8a6; display: flex; align-items: center; justify-content: center; } .ds-card h2 { margin: 0; font-size: 20px; font-weight: 700; color: #1e293b; } .ds-card strong { font-size: 18px; color: #334155; }"
+    },
+    {
+      "name": "Quote Block",
+      "kind": "custom",
+      "refersTo": "section-card",
+      "description": "Quote between typographic marks behind a 4px indigo start rule (upright in Hebrew), author at the end edge in slate.",
+      "html": "<blockquote class=\"ds-quote\"><p class=\"ds-quote-text\">\"The important thing is not to stop questioning.\"</p><p class=\"ds-quote-author\">– Albert Einstein</p></blockquote>",
+      "css": ".ds-quote { margin: 0; border-inline-start: 4px solid #c7d2fe; padding-inline-start: 16px; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-quote-text { margin: 0; font-size: 18px; line-height: 1.56; font-style: italic; color: #475569; } .ds-quote-author { margin: 8px 0 0; text-align: end; font-size: 14px; font-weight: 500; color: #475569; }"
+    },
+    {
+      "name": "Note",
+      "kind": "custom",
+      "refersTo": "note",
+      "description": "Inline status note: latest available day, saved items in another language.",
+      "html": "<p class=\"ds-note\" role=\"status\">Today's content isn't published yet. Showing the latest available day.</p>",
+      "css": ".ds-note { margin: 0; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 12px; padding: 8px 16px; font: 400 14px/1.43 ui-sans-serif, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Short confirmation after copy, share or download.",
+      "html": "<p class=\"ds-toast\" role=\"status\">Copied to clipboard.</p>",
+      "css": ".ds-toast { display: inline-block; margin: 0; max-width: 448px; background: #1e293b; color: #fff; border-radius: 12px; padding: 12px 16px; font: 400 14px/1.43 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Morning Index Cards",
+    "overview": "Knowlio is a short stack of soft white cards on a cool paper background: one card for quotes, one for facts, one for people. Each card announces itself with a small tinted disc and a colored icon (indigo for quotes, amber for facts, teal for people), then gets out of the way so the text can be read in a few minutes. The rest of the interface is quiet slate chrome around those cards.\n\nDensity is relaxed and phone-first: generous padding inside cards (24px, 32px from the md breakpoint), 24px between cards, plain system type with no custom fonts so Hebrew and Latin render in each platform's native face. Color is used to label content type and to mark the one active control, not to decorate. Dark mode is a direct tonal inversion onto deep slate, with the accents lifted to their lighter steps.\n\nThe system is built from stock Tailwind utilities (slate, indigo, amber, teal, rose) with no custom tokens beyond one extra radius and a fade-in animation. Direction-neutral logical properties (`ps`, `pe`, `ms`, `me`, `border-s`, `text-end`) keep the same markup correct in English and Hebrew.",
+    "keyCharacteristics": [
+      "Three content cards, each keyed to one hue (indigo, amber, teal).",
+      "Indigo is the single interactive accent: active nav pill, primary button, links, focus ring.",
+      "System font stack, no web fonts; works offline and in both scripts.",
+      "Large rounded cards (24px) with soft shadows on a near-white page; deep slate in dark mode.",
+      "RTL-first markup through logical properties."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Indigo marks what you can act on or where you are. Amber, teal and rose never mark interactive state; they only say what kind of content this is.", "section": "colors" },
+      { "name": "The Hue-Per-Type Rule", "body": "Quote = indigo, fact = amber, person = teal, everywhere: card icons, Saved labels and the share image.", "section": "colors" },
+      { "name": "The Native Face Rule", "body": "Never add a web font. Both scripts must render in the platform's own UI face, offline.", "section": "typography" },
+      { "name": "The Lift-The-Content Rule", "body": "Only content surfaces and overlays cast shadows. Controls (buttons, pills, selects) stay flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep indigo (`indigo-primary`) as the only interactive accent and the only filled-pill color.",
+      "**Do** key content types to their hue: quote indigo, fact amber, person teal.",
+      "**Do** use logical properties (`ps`/`pe`, `ms`/`me`, `border-s`, `text-end`, `start`/`end`) so every screen mirrors correctly in Hebrew.",
+      "**Do** pair every light color with its dark-mode step (for example `ink-muted` with `night-ink-muted`).",
+      "**Do** size type in rem so the three text sizes scale everything.",
+      "**Do** keep the sun icon for the light theme and the Material `dark_mode` crescent moon for the dark theme (owner decision). The header toggle shows the icon of the theme it switches to: the moon in light mode, the sun in dark mode."
+    ],
+    "donts": [
+      "**Don't** add a web font or a display face.",
+      "**Don't** give controls a shadow; shadows belong to content surfaces and overlays.",
+      "**Don't** use amber, teal or rose for buttons, links or the active state.",
+      "**Don't** use physical left/right utilities (`ml`, `pr`, `border-l`, `left-0`) for layout that must mirror.",
+      "**Don't** remove or shrink the footer Wikiquote CC BY-SA 4.0 credit."
+    ]
+  }
+}
