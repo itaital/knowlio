@@ -80,10 +80,50 @@ export function createFakeMessaging(sent = []) {
   };
 }
 
+// gRPC NOT_FOUND: the document was deleted (the user turned notifications off) after it was read.
+function isNotFound(error) {
+  return error?.code === 5 || error?.code === 'not-found' || /\bNOT_FOUND\b/.test(String(error?.message ?? ''));
+}
+
+// Updates the document unless it no longer exists. Never set() with merge: that would bring back
+// a subscription the user just deleted. Returns false when the document is gone.
+async function updateIfExists(ref, patch) {
+  try {
+    await ref.update(patch);
+    return true;
+  } catch (error) {
+    if (isNotFound(error)) return false;
+    throw error;
+  }
+}
+
+// Writes one page's changes in one batch. A batch is atomic, so a single subscription deleted since
+// the page was read fails all of it with NOT_FOUND; then each change is written on its own and the
+// deleted subscriptions are skipped. Returns the ids of the documents that are gone.
+async function commitPage(db, writes) {
+  const batch = db.batch();
+  for (const write of writes) {
+    if (write.patch) batch.update(write.ref, write.patch);
+    else batch.delete(write.ref);
+  }
+  try {
+    await batch.commit();
+    return new Set();
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+  }
+  const gone = new Set();
+  for (const write of writes) {
+    if (!write.patch) await write.ref.delete();
+    else if (!(await updateIfExists(write.ref, write.patch))) gone.add(write.ref.id);
+  }
+  return gone;
+}
+
 // Processes every due subscription. `db` is an Admin SDK Firestore, `messaging` anything with
 // sendEach(messages, dryRun). Returns counts (never tokens) for the log.
 export async function runDailyPush({ db, messaging, FieldValue, now = new Date(), contentDir, dryRun = false, log = console.log }) {
-  const stats = { due: 0, sent: 0, rescheduled: 0, deleted: 0, invalidTokens: 0, failed: 0, byLanguage: {} };
+  const stats = { due: 0, sent: 0, rescheduled: 0, deleted: 0, invalidTokens: 0, failed: 0, unsubscribed: 0, byLanguage: {} };
   const topicFor = createTopicReader(contentDir);
   const collection = db.collection(SUBSCRIPTIONS_COLLECTION);
   let cursor = null;
@@ -96,25 +136,32 @@ export async function runDailyPush({ db, messaging, FieldValue, now = new Date()
     cursor = page.docs.at(-1);
     stats.due += page.size;
 
-    const deliveries = [];
-    const batch = db.batch();
+    let deliveries = [];
+    const writes = [];
     for (const doc of page.docs) {
       const data = doc.data();
       const plan = planDelivery(data, now);
       if (plan.action === 'delete') {
         stats.deleted++;
-        batch.delete(doc.ref);
+        writes.push({ ref: doc.ref });
       } else if (plan.action === 'reschedule') {
         stats.rescheduled++;
-        batch.update(doc.ref, { nextSendAt: plan.nextSendAt });
+        writes.push({ ref: doc.ref, patch: { nextSendAt: plan.nextSendAt } });
       } else {
         // Marked before sending: at most one notification per local day, even if a run is retried.
-        batch.update(doc.ref, { lastSentDate: plan.localDate, nextSendAt: plan.nextSendAt });
+        writes.push({ ref: doc.ref, patch: { lastSentDate: plan.localDate, nextSendAt: plan.nextSendAt } });
         const topic = await topicFor(plan.localDate, plan.language);
         deliveries.push({ doc, data, plan, message: buildMessage({ token: data.token, ...plan, topic }) });
       }
     }
-    if (!dryRun) await batch.commit();
+    if (!dryRun) {
+      const gone = await commitPage(db, writes);
+      if (gone.size) {
+        // Turned off during the run: no notification.
+        stats.unsubscribed += gone.size;
+        deliveries = deliveries.filter((delivery) => !gone.has(delivery.doc.id));
+      }
+    }
 
     for (const group of chunk(deliveries, FCM_BATCH)) {
       const result = await messaging.sendEach(
@@ -143,7 +190,7 @@ export async function runDailyPush({ db, messaging, FieldValue, now = new Date()
         stats.failed++;
         log(`Send failed (${response.error?.code ?? 'unknown error'}); will retry next run.`);
         if (!dryRun) {
-          await doc.ref.update({
+          await updateIfExists(doc.ref, {
             lastSentDate: data.lastSentDate ?? FieldValue.delete(),
             // Just after this run's cut-off, so the next run picks it up again.
             nextSendAt: new Date(now.getTime() + 1000),

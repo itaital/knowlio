@@ -69,14 +69,22 @@ test('only token errors count as invalid tokens', () => {
   assert.equal(isInvalidTokenError({ code: 'messaging/internal-error' }), false);
 });
 
+// What the Admin SDK throws when update() finds no document (gRPC status 5).
+const notFound = (id) => Object.assign(new Error(`5 NOT_FOUND: no entity to update: ${id}`), { code: 5 });
+
 // Minimal in-memory stand-in for the parts of the Admin SDK Firestore that runDailyPush uses.
+// Like Firestore, update() needs the document to exist and a batch is all or nothing.
 function fakeFirestore(docs) {
   const store = new Map(Object.entries(docs).map(([id, data]) => [id, { ...data }]));
   const DELETE = Symbol('delete');
   const ref = (id) => ({
     id,
+    async delete() {
+      store.delete(id);
+    },
     async update(patch) {
       const current = store.get(id);
+      if (!current) throw notFound(id);
       for (const [key, value] of Object.entries(patch)) {
         if (value === DELETE) delete current[key];
         else current[key] = value;
@@ -106,9 +114,13 @@ function fakeFirestore(docs) {
       batch() {
         const ops = [];
         return {
-          update: (r, patch) => ops.push(() => r.update(patch)),
-          delete: (r) => ops.push(() => store.delete(r.id)),
-          commit: async () => ops.forEach((op) => op()),
+          update: (r, patch) => ops.push({ id: r.id, run: () => r.update(patch), mustExist: true }),
+          delete: (r) => ops.push({ id: r.id, run: () => store.delete(r.id) }),
+          commit: async () => {
+            const missing = ops.find((op) => op.mustExist && !store.has(op.id));
+            if (missing) throw notFound(missing.id);
+            for (const op of ops) await op.run();
+          },
         };
       },
       async runTransaction(fn) {
@@ -153,4 +165,47 @@ test('runDailyPush sends due subscriptions, reschedules the rest and removes inv
   // A second run in the same hour sends nothing.
   const second = await runDailyPush({ db, messaging, FieldValue, now, contentDir: dir, log: () => {} });
   assert.equal(second.sent, 0);
+});
+
+test('a subscription deleted during a run is skipped instead of stopping the run', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'knowlio-push-'));
+  const now = new Date('2026-12-25T06:30:00Z');
+  const past = new Date('2026-12-24T00:00:00Z');
+  const subscription = (token) => ({ token, language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: past });
+  const { db, store, FieldValue } = fakeFirestore({ a: subscription('ok-a'), leaves: subscription('ok-leaves'), flaky: subscription('ok-flaky'), z: subscription('ok-z') });
+  // "leaves" is deleted between the page read and the commit, "flaky" while FCM answers.
+  const batch = db.batch;
+  db.batch = () => {
+    const real = batch();
+    return { ...real, commit: async () => (store.delete('leaves'), real.commit()) };
+  };
+  const messaging = createFakeMessaging();
+  const sendEach = messaging.sendEach.bind(messaging);
+  messaging.sendEach = async (messages) => {
+    const result = await sendEach(messages);
+    store.delete('flaky');
+    result.responses = result.responses.map((response, index) =>
+      messages[index].token === 'ok-flaky' ? { success: false, error: Object.assign(new Error('busy'), { code: 'messaging/server-unavailable' }) } : response,
+    );
+    return result;
+  };
+
+  const stats = await runDailyPush({ db, messaging, FieldValue, now, contentDir: dir, log: () => {} });
+
+  assert.deepEqual([stats.due, stats.sent, stats.unsubscribed, stats.failed], [4, 2, 1, 1]);
+  assert.deepEqual(messaging.sent.map((m) => m.token).sort(), ['ok-a', 'ok-flaky', 'ok-z']);
+  assert.equal(store.get('a').lastSentDate, '2026-12-25');
+  assert.equal(store.get('z').lastSentDate, '2026-12-25');
+  assert.equal(store.has('leaves'), false);
+  assert.equal(store.has('flaky'), false);
+});
+
+test('errors other than a deleted subscription still stop the run', async () => {
+  const past = new Date('2026-12-24T00:00:00Z');
+  const { db, FieldValue } = fakeFirestore({ a: { token: 'ok-a', language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: past } });
+  db.batch = () => ({ update() {}, delete() {}, commit: async () => { throw Object.assign(new Error('7 PERMISSION_DENIED'), { code: 7 }); } });
+  await assert.rejects(
+    runDailyPush({ db, messaging: createFakeMessaging(), FieldValue, now: new Date('2026-12-25T06:30:00Z'), contentDir: os.tmpdir(), log: () => {} }),
+    /PERMISSION_DENIED/,
+  );
 });

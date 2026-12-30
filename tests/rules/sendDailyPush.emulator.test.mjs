@@ -68,3 +68,52 @@ test('daily push run against the emulator', async () => {
   const third = await runDailyPush({ db, messaging, FieldValue, now: later, contentDir, log: () => {} });
   assert.equal(third.sent, 0);
 });
+
+test('a subscription deleted during a run does not stop the run for the others', async () => {
+  const collection = db.collection('pushSubscriptions');
+  for (const doc of (await collection.get()).docs) await doc.ref.delete();
+  const contentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'knowlio-push-'));
+  const now = new Date('2026-12-25T06:30:00Z');
+  const due = new Date('2026-12-25T06:00:00Z');
+  await collection.doc('stays').set({ token: 'ok-1', language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: due });
+  await collection.doc('leaves').set({ token: 'ok-2', language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: due });
+  await collection.doc('flaky').set({ token: 'ok-3', language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: due });
+
+  // The user of "leaves" turns notifications off between the read and the batch commit; the
+  // user of "flaky" while FCM answers with a temporary error.
+  const realBatch = db.batch.bind(db);
+  const racingDb = Object.create(db, {
+    batch: {
+      value: () => {
+        const batch = realBatch();
+        const commit = batch.commit.bind(batch);
+        batch.commit = async () => {
+          await collection.doc('leaves').delete();
+          return commit();
+        };
+        return batch;
+      },
+    },
+  });
+  const sent = [];
+  const messaging = {
+    async sendEach(messages) {
+      sent.push(...messages.map((message) => message.token));
+      await collection.doc('flaky').delete();
+      return {
+        responses: messages.map((message) =>
+          message.token === 'ok-3'
+            ? { success: false, error: Object.assign(new Error('busy'), { code: 'messaging/server-unavailable' }) }
+            : { success: true },
+        ),
+      };
+    },
+  };
+  const stats = await runDailyPush({ db: racingDb, messaging, FieldValue, now, contentDir, log: () => {} });
+  assert.deepEqual([stats.due, stats.sent, stats.unsubscribed, stats.failed], [3, 1, 1, 1]);
+  assert.deepEqual(sent.sort(), ['ok-1', 'ok-3']);
+  assert.equal((await collection.doc('stays').get()).get('lastSentDate'), '2026-12-25');
+  // Never brought back.
+  assert.equal((await collection.doc('leaves').get()).exists, false);
+  assert.equal((await collection.doc('flaky').get()).exists, false);
+});
