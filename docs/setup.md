@@ -11,7 +11,7 @@ All GitHub settings below are in **itaital/knowlio > Settings > Secrets and vari
 | 3 | Contact email | variable `VITE_CONTACT_EMAIL` |
 | 4 | "Report a mistake" Google Form | variable `VITE_REPORT_FORM_URL` |
 | 5 | Cloudflare Web Analytics | variable `VITE_CF_ANALYTICS_TOKEN` |
-| 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` |
+| 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`; optional `VITE_FIREBASE_APP_CHECK_SITE_KEY` (6.7) |
 | 7 | Deploy and test | - |
 | 8 | Later: Google Play listing | - |
 
@@ -136,6 +136,20 @@ The `github-deploy` service account (created in [hosting.md](hosting.md#set-up-t
 Add the four variables from 6.3 and 6.4: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`.
 
 Optional hardening: the web API key is public by design (Firestore is protected by the security rules), but you can limit where it is used. In [Google Cloud > APIs & Services > Credentials](https://console.cloud.google.com/apis/credentials?project=knowlio-app-97a42), open the **Browser key** that Firebase created, choose **Website restrictions** and add `https://knowlio-app-97a42.web.app/*`, `https://knowlio-app-97a42.firebaseapp.com/*`, `https://itaital.github.io/*`, `http://localhost/*` and your custom domain if you add one. Leave **API restrictions** as they are.
+
+### 6.7 App Check and a usage alert (recommended)
+
+Anyone can sign in anonymously with the public web config, and every subscription change is a Firestore write. [`firestore.rules`](../firestore.rules) allows one change a minute per subscription, but a script with many anonymous IDs could still use up the free daily write quota (20,000 writes on Spark), which would stop new subscriptions and the daily sender until the quota resets. Firebase App Check makes Auth and Firestore accept only requests from the real web app.
+
+1. Create a reCAPTCHA v3 key at [google.com/recaptcha/admin/create](https://www.google.com/recaptcha/admin/create): label `Knowlio`, type **Score based (v3)**, domains `knowlio-app-97a42.web.app`, `knowlio-app-97a42.firebaseapp.com`, `itaital.github.io` and your custom domain if you add one (add `localhost` only while testing locally). Copy the **site key** and the **secret key**.
+2. Firebase console: **Build > App Check > Apps**, open **Knowlio web**, choose **reCAPTCHA**, paste the **secret key**, keep the token time to live at 1 day, **Save**.
+3. Add the GitHub variable `VITE_FIREBASE_APP_CHECK_SITE_KEY` with the **site key** and deploy (**Actions > Deploy Site > Run workflow**). The app loads the reCAPTCHA script only when the notification is turned on or kept in sync.
+4. Turn the notification on in the deployed app, then wait a day or two and open **App Check > APIs**. When **Cloud Firestore** and **Authentication** show almost only **Verified requests**, click **Enforce** for each of them (Authentication may be listed as **Identity Platform** or **Authentication** depending on the console version). Before enforcing, requests without a token still work; after, they are refused.
+5. Watch the quota: on Spark there is no bill, so check **Firestore Database > Usage** after the first weeks. If you later move to the Blaze plan, add a budget alert in [Google Cloud > Billing > Budgets & alerts](https://console.cloud.google.com/billing/budgets) (for example 1 USD, alerts at 50%, 90% and 100%) so unexpected writes cost an email, not money.
+
+reCAPTCHA is a Google service: once the variable is set, mention it in the privacy policy (Google's [privacy policy](https://policies.google.com/privacy) and [terms](https://policies.google.com/terms) apply to the reCAPTCHA check).
+
+To turn App Check off again, first click **Unenforce** in the console, then delete the variable and deploy.
 
 ## 7. Deploy and test
 

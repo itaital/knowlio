@@ -47,6 +47,10 @@ export const FIREBASE_CONFIG: FirebaseWebConfig | null =
 
 export const FIREBASE_VAPID_KEY = clean(env.VITE_FIREBASE_VAPID_KEY);
 
+// Optional Firebase App Check (reCAPTCHA v3 site key): Auth and Firestore requests then carry an
+// App Check token, so the project can refuse scripted clients. Empty: App Check is not used.
+export const FIREBASE_APP_CHECK_SITE_KEY = clean(env.VITE_FIREBASE_APP_CHECK_SITE_KEY);
+
 // Local testing only: talk to the Auth and Firestore emulators and use a fake push token.
 export const USE_FIREBASE_EMULATORS = clean(env.VITE_FIREBASE_EMULATORS) === 'true';
 

@@ -1,4 +1,5 @@
 import { type FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
+import { ReCaptchaV3Provider, initializeAppCheck } from 'firebase/app-check';
 import {
   type Auth,
   type User,
@@ -20,7 +21,7 @@ import {
   updateDoc,
 } from 'firebase/firestore/lite';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
-import { FIREBASE_CONFIG, FIREBASE_VAPID_KEY, USE_FIREBASE_EMULATORS } from '../config';
+import { FIREBASE_APP_CHECK_SITE_KEY, FIREBASE_CONFIG, FIREBASE_VAPID_KEY, USE_FIREBASE_EMULATORS } from '../config';
 
 // Loaded on demand by services/push.ts. One document per anonymous Firebase user:
 // pushSubscriptions/{uid} = { token, language, timeZone, createdAt, updatedAt, nextSendAt }.
@@ -43,6 +44,10 @@ function getServices(): Services {
   if (services) return services;
   if (!FIREBASE_CONFIG) throw new Error('Firebase is not configured');
   const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+  // Before Auth and Firestore, so their first requests already carry a token (docs/setup.md 6.6).
+  if (FIREBASE_APP_CHECK_SITE_KEY && !USE_FIREBASE_EMULATORS) {
+    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(FIREBASE_APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+  }
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   const db = getFirestore(app);
   if (USE_FIREBASE_EMULATORS) {

@@ -40,9 +40,12 @@ service cloud.firestore {
         && request.resource.data.nextSendAt == request.time;
 
       // Only the token, language and time zone can change; the schedule belongs to the sender.
+      // At most one change a minute, so one user cannot spend the project's daily write quota
+      // (services/push.ts retries a refused language or time-zone change after PUSH_RETRY_MS).
       allow update: if isOwner()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['token', 'language', 'timeZone', 'updatedAt'])
-        && validSettings(request.resource.data);
+        && validSettings(request.resource.data)
+        && request.time > resource.data.updatedAt + duration.value(1, 'm');
 
       allow delete: if isOwner();
     }

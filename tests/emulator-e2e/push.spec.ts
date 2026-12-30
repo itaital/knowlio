@@ -20,6 +20,17 @@ async function subscriptions(): Promise<Subscription[]> {
   return ((await response.json()).documents ?? []) as Subscription[];
 }
 
+// Moves updatedAt two minutes back, past the minimum gap between two changes.
+async function backdate(name: string): Promise<void> {
+  const updatedAt = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  const response = await fetch(`${FIRESTORE}/v1/${name}?updateMask.fieldPaths=updatedAt`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { updatedAt: { timestampValue: updatedAt } } }),
+  });
+  expect(response.ok).toBe(true);
+}
+
 test.beforeEach(async () => {
   await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`, { method: 'DELETE' });
 });
@@ -39,7 +50,9 @@ test('turn daily notifications on, follow a language change, receive the daily s
   expect(created.fields.nextSendAt.timestampValue).toBe(created.fields.createdAt.timestampValue);
   await expect(page.getByRole('button', { name: 'הפעלה' })).toHaveCount(0);
 
-  // The subscription follows the app language.
+  // The subscription follows the app language. firestore.rules allows one change a minute; the
+  // app retries a refused change after that, so the test makes the subscription a minute older.
+  await backdate(created.name);
   await page.getByLabel('בחירת שפה').selectOption('en');
   await expect.poll(async () => (await subscriptions())[0]?.fields.language.stringValue).toBe('en');
   const synced = (await subscriptions())[0].fields.updatedAt.timestampValue;

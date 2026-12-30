@@ -28,6 +28,9 @@ before(async () => {
 after(() => env?.cleanup());
 beforeEach(() => env.clearFirestore());
 
+// Older than the one-minute gap firestore.rules requires between two updates.
+const aWhileAgo = () => new Date(Date.now() - 2 * 60 * 1000);
+
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
 const ref = (uid, id = uid) => doc(db(uid), 'pushSubscriptions', id);
 
@@ -37,17 +40,24 @@ async function seed(id, data) {
       token: 'fcm-token-1',
       language: 'en',
       timeZone: 'Asia/Jerusalem',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      nextSendAt: new Date(),
+      createdAt: aWhileAgo(),
+      updatedAt: aWhileAgo(),
+      nextSendAt: aWhileAgo(),
       ...data,
     }),
+  );
+}
+
+async function backdate(id) {
+  await env.withSecurityRulesDisabled((context) =>
+    updateDoc(doc(context.firestore(), 'pushSubscriptions', id), { updatedAt: aWhileAgo() }),
   );
 }
 
 test('a signed-in user creates, reads, updates and deletes their own subscription', async () => {
   await assertSucceeds(setDoc(ref('alice'), subscription()));
   await assertSucceeds(getDoc(ref('alice')));
+  await backdate('alice');
   await assertSucceeds(updateDoc(ref('alice'), { token: 'fcm-token-2', language: 'en', timeZone: 'America/New_York', updatedAt: serverTimestamp() }));
   await assertSucceeds(deleteDoc(ref('alice')));
 });
@@ -108,6 +118,23 @@ test('the schedule belongs to the sender: users cannot change it', async () => {
   });
   assert.equal(stored.lastSentDate, '2026-12-24');
   assert.equal(stored.language, 'he');
+});
+
+test('a subscription can change at most once a minute', async () => {
+  await assertSucceeds(setDoc(ref('alice'), subscription()));
+  // Right after creating it.
+  await assertFails(updateDoc(ref('alice'), { language: 'en', updatedAt: serverTimestamp() }));
+  await backdate('alice');
+  await assertSucceeds(updateDoc(ref('alice'), { language: 'en', updatedAt: serverTimestamp() }));
+  // Right after the previous change, whatever the field.
+  await assertFails(updateDoc(ref('alice'), { language: 'he', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(ref('alice'), { token: 'fcm-token-2', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(ref('alice'), { timeZone: 'UTC', updatedAt: serverTimestamp() }));
+  // 30 seconds is still too soon.
+  await env.withSecurityRulesDisabled((context) =>
+    updateDoc(doc(context.firestore(), 'pushSubscriptions', 'alice'), { updatedAt: new Date(Date.now() - 30 * 1000) }),
+  );
+  await assertFails(updateDoc(ref('alice'), { language: 'he', updatedAt: serverTimestamp() }));
 });
 
 test('other collections are closed', async () => {

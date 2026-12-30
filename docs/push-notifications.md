@@ -54,6 +54,7 @@ Nothing else is stored: no name, email, IP address or device details.
 - A signed-in (anonymous) user can get, create, update and delete only `pushSubscriptions/<their uid>`. Nobody can list the collection or read another document.
 - Create must contain exactly the six fields above with valid values, and the three timestamps must be the server time of the request.
 - Update may only change `token`, `language`, `timeZone` and `updatedAt`. The schedule (`nextSendAt`, `lastSentDate`) belongs to the sender, which uses the Admin SDK (the rules do not apply to it).
+- At most one update a minute (`updatedAt` must be more than a minute old), so one user cannot spend the free daily write quota. Together with App Check ([setup.md 6.7](setup.md#67-app-check-and-a-usage-alert-recommended)) this keeps scripted clients out.
 - Every other path is closed.
 
 `firestore.indexes.json` turns off indexing of `token` (it is never queried). `nextSendAt` uses the automatic single-field index.
@@ -66,12 +67,13 @@ Nothing else is stored: no name, email, IP address or device details.
 - **Invalid tokens** (`registration-token-not-registered`, `invalid-registration-token`) delete the subscription, but only if the app has not saved a new token meanwhile. A subscription with an unknown time zone or no token is deleted too.
 - **Message**: an FCM data message `{ type: 'daily', lang, date, topic }`, where `topic` is the title of the day's first fact in that language. The service worker writes the text from the app's dictionaries ("✨ Your daily knowledge is ready: <topic>" / Hebrew), so it is always in the subscriber's language and right-to-left for Hebrew. Web Push `Topic` and a 6-hour TTL make an undelivered older notification replaced or dropped instead of arriving late.
 - **Concurrency**: the workflow's `concurrency` group never runs two senders at once.
+- **Turned off during a run**: a subscription deleted after the sender read it is skipped (no notification, never recreated); the rest of the page is written one document at a time, so the run continues for everyone else.
 
 The log shows only counts (due, sent per language, rescheduled, removed, failed), never tokens. A run where every send failed fails the workflow, so the problem shows in the Actions tab.
 
 ## Keeping the subscription current
 
-`syncPush()` runs on app start and on every language change. It updates the document when the language or time zone changed, at least every 7 days (FCM tokens can rotate), and deletes the subscription when the browser permission was revoked. Turning the switch off deletes the document, then deletes the FCM token.
+`syncPush()` runs on app start and on every language change. It updates the document when the language or time zone changed, at least every 7 days (FCM tokens can rotate), and deletes the subscription when the browser permission was revoked. An update refused because the last one was less than a minute ago (for example two language changes in a row) is tried once more after 65 seconds; if that fails too, the next app start or language change tries again. Turning the switch off deletes the document, then deletes the FCM token.
 
 ## iOS
 
@@ -83,7 +85,7 @@ Safari on iPhone and iPad (iOS 16.4+) offers Web Push only to web apps added to 
 | --- | --- |
 | `npm run test:scripts` | `scripts/tests/push.test.mjs`: window, DST, half-hour zones, message format, invalid-token detection, a full run on an in-memory database |
 | `npm test` (e2e) | the built service worker receives an FCM-shaped push (DevTools protocol) and shows the Hebrew RTL notification |
-| `npm run test:emulators` | needs **Java 25+** (firebase-tools 16). Starts the Auth and Firestore emulators of the demo project `demo-knowlio`, then: rules tests (`tests/rules/`), the sender against the real emulator, and the whole browser flow (`tests/emulator-e2e/`: turn on from the banner, language change, sender run with a stand-in for FCM, turn off) using a build made with [`.env.emulator`](../.env.emulator) |
+| `npm run test:emulators` | needs **Java 25+** (firebase-tools 16, installed from its own lock file with `npm run tools:firebase`). Starts the Auth and Firestore emulators of the demo project `demo-knowlio`, then: rules tests (`tests/rules/`), the sender against the real emulator, and the whole browser flow (`tests/emulator-e2e/`: turn on from the banner, language change, sender run with a stand-in for FCM, turn off) using a build made with [`.env.emulator`](../.env.emulator) |
 
 Manual checks against the real project:
 
@@ -95,7 +97,7 @@ Manual checks against the real project:
 | Symptom | Cause and fix |
 | --- | --- |
 | Settings says "Daily notifications are not available yet" | The build has no Firebase config: set the four `VITE_FIREBASE_*` variables and deploy |
-| Switching on shows "Could not update notifications" | Open the browser console. `auth/operation-not-allowed`: enable Anonymous sign-in. `permission-denied`: the Firestore rules were not deployed (check the **Deploy Firestore rules and indexes** step). `messaging/token-subscribe-failed`: wrong VAPID key or the FCM API is disabled |
+| Switching on shows "Could not update notifications" | Open the browser console. `auth/operation-not-allowed`: enable Anonymous sign-in. `appCheck/...` or `permission-denied` right after enforcing App Check: check the reCAPTCHA domains and `VITE_FIREBASE_APP_CHECK_SITE_KEY`. `permission-denied`: the Firestore rules were not deployed (check the **Deploy Firestore rules and indexes** step). `messaging/token-subscribe-failed`: wrong VAPID key or the FCM API is disabled |
 | The deploy step fails with 403 | The service account is missing **Firebase Rules Admin** or **Cloud Datastore Index Admin** |
 | Daily push fails with `PERMISSION_DENIED` or `messaging/...-unauthorized` | Missing **Cloud Datastore User** or **Firebase Cloud Messaging API Admin** role |
 | The banner never appears | It only appears when push is configured, the browser supports it, the permission was not denied and it was not dismissed ("Not now"). Settings always has the switch |

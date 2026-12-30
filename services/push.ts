@@ -100,7 +100,14 @@ export async function disablePush(): Promise<boolean> {
 
 // Keeps the server copy current: language and time zone changes, token refresh, and
 // cleanup when the permission was revoked in the browser settings.
-export async function syncPush(language: LanguageCode, now = Date.now()): Promise<void> {
+// firestore.rules refuses a second change within a minute (for example two language changes in
+// a row); a failed update is tried once more after PUSH_RETRY_MS unless another sync starts first.
+export const PUSH_RETRY_MS = 65_000;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+export async function syncPush(language: LanguageCode, now = Date.now(), retry = true): Promise<void> {
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
   const state = pushStore.get();
   if (!state.enabled || !PUSH_CONFIGURED) return;
   if (notificationPermission() !== 'granted') {
@@ -121,5 +128,6 @@ export async function syncPush(language: LanguageCode, now = Date.now()): Promis
     pushStore.set({ enabled: true, language, timeZone, syncedAt: new Date(now).toISOString() });
   } catch (error) {
     console.warn('Could not update the push subscription', error);
+    if (retry) retryTimer = setTimeout(() => void syncPush(language, Date.now(), false), PUSH_RETRY_MS);
   }
 }
