@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-06",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "One is not born, but rather becomes, a woman. - Simone de Beauvoir",
+        "The young do not know enough to be prudent, and so they attempt the impossible, and achieve it, generation after generation. - Pearl S. Buck",
+        "If history and science have taught us anything, it is that passion and desire are not the same as truth. - E. O. Wilson"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Simone de Beauvoir",
+          "bio": "French existentialist philosopher, writer, and feminist theorist who lived from 1908 to 1986. Born in Paris, she wrote The Second Sex, published in 1949, which became a foundational text of modern feminism. She also published influential novels, essays, and autobiographies."
+        },
+        {
+          "name": "Pearl S. Buck",
+          "bio": "American writer and novelist who lived from 1892 to 1973. Having spent much of her childhood in China, she depicted rural Chinese life in her 1931 novel The Good Earth. She won the Pulitzer Prize in 1932 and the Nobel Prize in Literature in 1938."
+        },
+        {
+          "name": "E. O. Wilson",
+          "bio": "American biologist, naturalist, and writer Edward Osborne Wilson lived from 1929 to 2021. A longtime professor at Harvard University, he became a leading expert on ants, helped establish the field of sociobiology, advocated for biodiversity conservation, and won two Pulitzer Prizes."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "The Czech Origin of the Word Robot",
+          "text": "The word robot comes from the Czech word robota, meaning forced labor or drudgery. It entered popular use through Karel Čapek's 1920 science-fiction play R.U.R., which had its professional premiere in Prague in January 1921. Karel Čapek later credited his brother, the painter and writer Josef Čapek, with suggesting the term.",
+          "category": "language"
+        },
+        {
+          "title": "Leonardo da Vinci's Practical Mirror Writing",
+          "text": "Leonardo da Vinci filled thousands of notebook pages with mirror writing, moving from right to left with reversed letters. As a left-handed writer, dragging his hand across fresh ink would smudge it, so many historians view mirror script as a practical habit rather than a secret code. For letters meant for others, he normally wrote left to right.",
+          "category": "art"
+        },
+        {
+          "title": "How Paper Money Began in Medieval China",
+          "text": "Long before paper bills reached Europe, merchants in China's Sichuan province began issuing private paper receipts to avoid carrying heavy iron coins. In 1024, during the Song dynasty, the imperial government took control of this system in Chengdu and issued notes called jiaozi. Historians regard jiaozi as the earliest known government-issued paper currency.",
+          "category": "history"
+        },
+        {
+          "title": "How the Human Liver Regenerates Itself",
+          "text": "Unlike most internal organs, the human liver can regenerate lost tissue from its remaining healthy cells. In living-donor procedures, surgeons can remove roughly 60 percent of a healthy liver. Over the following weeks and months, the remaining cells divide and grow until the organ recovers nearly its original mass and function, though not its exact original shape.",
+          "category": "human-body"
+        },
+        {
+          "title": "Nutmeg and Mace Share the Same Tree",
+          "text": "The spices nutmeg and mace both come from the same evergreen tree, Myristica fragrans, which is native to the Banda Islands of Indonesia. Its yellow, apricot-like fruit holds a single dark seed wrapped in a bright red, lacy membrane called an aril. Nutmeg comes from the dried inner seed, while mace comes from the dried aril.",
+          "category": "food"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "01278b42a59e",
+          "author": "Simone de Beauvoir",
+          "source": "The Second Sex (1949); Bk. 2, Pt.. 4, Ch. 1: Childhood, p. 267",
+          "url": "https://en.wikiquote.org/wiki/Simone_de_Beauvoir"
+        },
+        {
+          "id": "d3961ed4e970",
+          "author": "Pearl S. Buck",
+          "source": "As quoted in An Apple for the Teacher: Fundamentals for Instructional Computing (1983) by George H. Culp and Herbert N. Nickles, p. 190; also in Youth Quake: A Manifesto (2002) by Cousin Sam, p. 31",
+          "url": "https://en.wikiquote.org/wiki/Pearl_S._Buck"
+        },
+        {
+          "id": "721703a6e462",
+          "author": "E. O. Wilson",
+          "source": "Consilience: The Unity of Knowledge (1998); p. 262.",
+          "url": "https://en.wikiquote.org/wiki/E._O._Wilson"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "אישה אינה נולדת אישה, אלא נעשית אישה. - סימון דה בובואר",
+        "הצעירים אינם יודעים די כדי להיות שקולים, ולכן הם מנסים את הבלתי אפשרי ומשיגים אותו, דור אחר דור. - פרל ס. באק",
+        "אם ההיסטוריה והמדע לימדו אותנו דבר מה, הרי זה שתשוקה ורצון אינם זהים לאמת. - א. או. וילסון"
+      ],
+      "whoWereThey": [
+        {
+          "name": "סימון דה בובואר",
+          "bio": "פילוסופית אקזיסטנציאליסטית, סופרת והוגה פמיניסטית צרפתייה שחיה בין השנים 1908 ל-1986. היא נולדה בפריז וכתבה את הספר המין השני, שיצא לאור בשנת 1949 והפך לטקסט יסוד של הפמיניזם המודרני. נוסף על כך פרסמה רומנים, מסות ואוטוביוגרפיות משפיעות."
+        },
+        {
+          "name": "פרל ס. באק",
+          "bio": "סופרת אמריקאית שחיה בין השנים 1892 ל-1973. לאחר שבילתה חלק גדול מילדותה בסין, תיארה את חיי הכפר הסיניים ברומן האדמה הטובה משנת 1931. היא זכתה בפרס פוליצר בשנת 1932 ובפרס נובל לספרות בשנת 1938."
+        },
+        {
+          "name": "א. או. וילסון",
+          "bio": "אדוארד אוסבורן וילסון היה ביולוג, חוקר טבע וסופר אמריקאי שחי בין השנים 1929 ל-2021. כפרופסור ותיק באוניברסיטת הרווארד הוא הפך למומחה מוביל לחקר נמלים, סייע בייסוד תחום הסוציוביולוגיה, פעל לשימור המגוון הביולוגי וזכה פעמיים בפרס פוליצר."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "המקור הצ'כי של המילה רובוט",
+          "text": "המילה רובוט מקורה במילה הצ'כית רובוטה, שמשמעותה עבודת כפייה או עבודה מפרכת. היא נכנסה לשימוש נרחב בזכות מחזה המדע הבדיוני הרובוטים האוניברסליים של רוסום מאת קארל צ'אפק, שנכתב בשנת 1920 ועלה בהצגת בכורה מקצועית בפראג בינואר 1921. צ'אפק ציין מאוחר יותר כי אחיו, הצייר והסופר יוזף צ'אפק, הוא שהציע לו את המונח.",
+          "category": "language"
+        },
+        {
+          "title": "כתב המראה הפרקטי של לאונרדו דה וינצ'י",
+          "text": "לאונרדו דה וינצ'י מילא אלפי עמודים במחברותיו בכתב מראה, הנכתב מימין לשמאל באותיות הפוכות. מכיוון שהיה שמאלי, תנועת ידו על גבי דיו טרי הייתה עלולה למרוח את הכיתוב, ולכן היסטוריונים רבים רואים בכתב המראה הרגל מעשי ולא צופן סודי. במכתבים שיועדו לאחרים נהג לכתוב בדרך כלל משמאל לימין.",
+          "category": "art"
+        },
+        {
+          "title": "כיצד החל השימוש בשטרות כסף בסין",
+          "text": "זמן רב לפני ששטרות נייר הגיעו לאירופה, החלו סוחרים במחוז סצ'ואן שבסין להנפיק קבלות נייר פרטיות כדי להימנע מנשיאת מטבעות ברזל כבדים. בשנת 1024, בתקופת שושלת סונג, נטלה הממשלה הקיסרית שליטה על השיטה בצ'נגדו והנפיקה שטרות שנקראו ג'יאוזי. היסטוריונים רואים בג'יאוזי את מטבע הנייר הקדום ביותר הידוע שהונפק על ידי מדינה.",
+          "category": "history"
+        },
+        {
+          "title": "כיצד הכבד האנושי מחדש את עצמו",
+          "text": "בניגוד לרוב האיברים הפנימיים, הכבד האנושי מסוגל לחדש רקמה שאבדה מתוך תאיו הבריאים שנותרו. בהליכים של תרומת כבד מן החי, מנתחים מסוגלים להסיר כ-60 אחוז מכבד בריא. במהלך השבועות והחודשים שלאחר מכן, התאים הנותרים מתחלקים וגדלים עד שהאיבר משחזר כמעט את מלוא מסתו ותפקודו המקוריים, אך לא את צורתו המדויקת.",
+          "category": "human-body"
+        },
+        {
+          "title": "אגוז מוסקט ומשייה גדלים על אותו עץ",
+          "text": "התבלינים אגוז מוסקט ומשייה מגיעים שניהם מאותו עץ ירוק עד, המכונה מוסקט ריחני ומוצאו באיי בנדה שבאינדונזיה. בפריו הצהוב, הדומה במראהו למשמש, מצוי זרע כהה יחיד העטוף בקרום תחרה אדום ובוהק המכונה עטי. אגוז המוסקט מופק מהזרע הפנימי המיובש, ואילו המשייה מופקת מהעטי המיובש.",
+          "category": "food"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "01278b42a59e",
+          "author": "Simone de Beauvoir",
+          "source": "The Second Sex (1949); Bk. 2, Pt.. 4, Ch. 1: Childhood, p. 267",
+          "url": "https://en.wikiquote.org/wiki/Simone_de_Beauvoir"
+        },
+        {
+          "id": "d3961ed4e970",
+          "author": "Pearl S. Buck",
+          "source": "As quoted in An Apple for the Teacher: Fundamentals for Instructional Computing (1983) by George H. Culp and Herbert N. Nickles, p. 190; also in Youth Quake: A Manifesto (2002) by Cousin Sam, p. 31",
+          "url": "https://en.wikiquote.org/wiki/Pearl_S._Buck"
+        },
+        {
+          "id": "721703a6e462",
+          "author": "E. O. Wilson",
+          "source": "Consilience: The Unity of Knowledge (1998); p. 262.",
+          "url": "https://en.wikiquote.org/wiki/E._O._Wilson"
+        }
+      ]
+    }
+  }
+}

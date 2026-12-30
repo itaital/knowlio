@@ -1,7 +1,7 @@
 {
-  "quotaDay": "2026-12-28",
+  "quotaDay": "2026-12-30",
   "requests": {
-    "gemini-helium": 6
+    "gemini-helium": 2
   },
   "exhausted": []
 }
