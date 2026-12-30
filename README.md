@@ -65,7 +65,7 @@ Optional settings for local runs go in `.env.local` (copy [`.env.example`](.env.
 | `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
 | `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links (GitHub fallback and a configured Google Form), sharing. Ignores any `VITE_*` settings from the environment or `.env` files |
 | `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy |
-| `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+) |
+| `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+; run `npm run tools:firebase` once to install the locked Firebase CLI) |
 | `npm run test:lighthouse` | Lighthouse CI on the build (accessibility must be 100) |
 
 `npm test` runs the first five plus the build. CI (`validate.yml`) also runs the emulator and Lighthouse checks. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's own browser instead of Chrome (`npx playwright install chromium`).

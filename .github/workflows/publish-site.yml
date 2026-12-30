@@ -8,10 +8,12 @@ name: Publish site
 #                                     the Firebase job is skipped.
 #   vars.SITE_URL                     Public URL (default https://knowlio-app-97a42.web.app).
 #   vars.PAGES_MODE                   "redirect" turns GitHub Pages into a redirect to SITE_URL.
-#   vars.VITE_*                       Build-time app settings: Firebase web config and VAPID key
-#                                     (push notifications), Cloudflare analytics token, report form
-#                                     link and contact email. A feature whose variables are missing
-#                                     is turned off.
+#   vars.VITE_*                       Build-time app settings: Firebase web config, VAPID key and
+#                                     App Check site key (push notifications), Cloudflare analytics
+#                                     token, report form link and contact email. A feature whose
+#                                     variables are missing is turned off.
+#
+# The Firebase CLI comes from tools/firebase/package-lock.json (npm run tools:firebase).
 
 on:
   workflow_call:
@@ -33,6 +35,7 @@ jobs:
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
       VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
+      VITE_FIREBASE_APP_CHECK_SITE_KEY: ${{ vars.VITE_FIREBASE_APP_CHECK_SITE_KEY }}
       VITE_CF_ANALYTICS_TOKEN: ${{ vars.VITE_CF_ANALYTICS_TOKEN }}
       VITE_REPORT_FORM_URL: ${{ vars.VITE_REPORT_FORM_URL }}
       VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
@@ -150,6 +153,12 @@ jobs:
         with:
           node-version: 22
 
+      # Firebase CLI from its own lock file, without install scripts, before the key is written:
+      # nothing is resolved from the registry while the production credentials are on disk.
+      - name: Install Firebase CLI
+        if: steps.credentials.outputs.configured == 'true'
+        run: npm ci --prefix tools/firebase --ignore-scripts --no-audit --no-fund
+
       - name: Download build
         if: steps.credentials.outputs.configured == 'true'
         uses: actions/download-artifact@v4
@@ -166,16 +175,21 @@ jobs:
           key="$RUNNER_TEMP/firebase-service-account.json"
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
           trap 'rm -f "$key"' EXIT
-          GOOGLE_APPLICATION_CREDENTIALS="$key" npx --yes firebase-tools@16.0.1 deploy \
+          GOOGLE_APPLICATION_CREDENTIALS="$key" tools/firebase/node_modules/.bin/firebase deploy \
             --only firestore --project "$FIREBASE_PROJECT_ID" --non-interactive
 
+      # The same locked CLI. (FirebaseExtended/action-hosting-deploy, used before, runs
+      # `npx firebase-tools@latest` at deploy time.)
       - name: Deploy to Firebase Hosting
         if: steps.credentials.outputs.configured == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ env.FIREBASE_PROJECT_ID }}
-          channelId: live
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          trap 'rm -f "$key"' EXIT
+          GOOGLE_APPLICATION_CREDENTIALS="$key" tools/firebase/node_modules/.bin/firebase deploy \
+            --only hosting --project "$FIREBASE_PROJECT_ID" --non-interactive
 
       # Fails the run if the live site does not serve the app, the privacy policy, today's day
       # and the newest day of this build.

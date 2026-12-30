@@ -26,6 +26,8 @@ daily-content.yml (new content) ────────────────
                      (skipped while FIREBASE_SERVICE_ACCOUNT is not set)
 ```
 
+The Firebase job deploys with the Firebase CLI locked in [`tools/firebase/package-lock.json`](../tools/firebase/package-lock.json) (`npm ci --ignore-scripts`), installed before the service-account key is written, so no package is resolved from the registry while the key is loaded. To update the CLI, change the version in `tools/firebase/package.json` and run `npm install --package-lock-only --ignore-scripts` in that folder.
+
 The build uses a relative base (`./`), so it works at `/` (Firebase) and at `/knowlio/` (Pages) without rebuilding.
 
 The Validate workflow exercises the production build in a secure loopback context at both paths, including a mobile-width Hebrew view, service-worker updates, and offline navigation. It also checks optional settings both unset and with synthetic configuration, without contacting analytics or Firebase.
@@ -44,7 +46,7 @@ All in **Settings > Secrets and variables > Actions**.
 | `FIREBASE_SERVICE_ACCOUNT` | Secret | Full JSON key of the deploy service account (below) |
 | `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. Used for Open Graph tags, the canonical link and the Pages redirect |
 | `PAGES_MODE` | Variable (optional) | `redirect` turns GitHub Pages into a redirect to `SITE_URL`. Anything else (or unset) keeps the full app on Pages |
-| `VITE_CONTACT_EMAIL`, `VITE_REPORT_FORM_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` | Variables (optional) | Build-time app settings: contact email, report form, analytics, push notifications. See [setup.md](setup.md) |
+| `VITE_CONTACT_EMAIL`, `VITE_REPORT_FORM_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`, `VITE_FIREBASE_APP_CHECK_SITE_KEY` | Variables (optional) | Build-time app settings: contact email, report form, analytics, push notifications. See [setup.md](setup.md) |
 
 ## Set up the Firebase deploy (once)
 
@@ -61,7 +63,7 @@ All in **Settings > Secrets and variables > Actions**.
 
 These three roles are enough for Hosting. Daily push notifications need four more roles on the same account (Cloud Datastore User, Firebase Cloud Messaging API Admin, Firebase Rules Admin, Cloud Datastore Index Admin): see [setup.md, step 6.5](setup.md#65-give-the-deploy-service-account-the-extra-roles).
 
-If step 5 says key creation is disabled by an organisation policy, the project belongs to an organisation that blocks keys. Use the keyless Workload Identity Federation option described in the [action's documentation](https://github.com/FirebaseExtended/action-hosting-deploy#authenticate-with-workload-identity-federation-recommended).
+If step 5 says key creation is disabled by an organisation policy, the project belongs to an organisation that blocks keys. Use keyless Workload Identity Federation instead ([google-github-actions/auth](https://github.com/google-github-actions/auth#preferred-direct-workload-identity-federation)); the Firebase job then needs that step in place of the key file. Short-lived federated credentials are also the better long-term choice when keys are allowed.
 
 ## Custom domain (later)
 
