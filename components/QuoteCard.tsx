@@ -20,8 +20,8 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ items }) => {
       .map((item) => `${quoted(item.text, item.language)}\n– ${item.author || t('quotes.unknownAuthor')}`)
       .join('\n\n');
     const outcome = await shareText(t('quotes.shareTitle'), text);
-    if (outcome === 'copied') showToast(t('quotes.copied'));
-    else if (outcome === 'failed') showToast(t('quotes.shareFailed'));
+    if (outcome === 'copied') showToast('quotes.copied');
+    else if (outcome === 'failed') showToast('quotes.shareFailed');
   };
 
   if (items.length === 0) {

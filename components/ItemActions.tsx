@@ -72,11 +72,11 @@ const ItemActions: React.FC<{ item: ContentItem }> = ({ item }) => {
     if (toggleFavorite(item)) {
       if (!saveHintStore.get()) {
         saveHintStore.set(true);
-        showToast(t('saved.firstSaveHint'));
+        showToast('saved.firstSaveHint');
       }
     } else if (removed) {
-      showToast(t('saved.removed'), {
-        label: t('saved.undo'),
+      showToast('saved.removed', {
+        label: 'saved.undo',
         onClick: () => {
           restoreFavorite(removed);
           focusSaveButton(removed.id);
@@ -105,12 +105,12 @@ const ItemActions: React.FC<{ item: ContentItem }> = ({ item }) => {
       });
       const fileName = `knowlio-${item.date}-${item.type}-${item.index + 1}.png`;
       const outcome = await shareImageFile(blob, fileName, t('app.name'), `${shareTextFor(item)}\n\n${SITE_URL}/`);
-      if (outcome === 'downloaded') showToast(t('share.downloaded'));
-      else if (outcome === 'copied') showToast(t('share.copied'));
-      else if (outcome === 'failed') showToast(t('share.failed'));
+      if (outcome === 'downloaded') showToast('share.downloaded');
+      else if (outcome === 'copied') showToast('share.copied');
+      else if (outcome === 'failed') showToast('share.failed');
     } catch (error) {
       console.error('Sharing failed', error);
-      showToast(t('share.failed'));
+      showToast('share.failed');
     } finally {
       setSharing(false);
     }

@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
+import { translate } from '../../i18n/translate';
 import { QUOTE_URL, makeDay, mockContent, renderApp } from './fixtures';
 
 const DAYS = [makeDay('2026-12-23'), makeDay('2026-12-24'), makeDay('2026-12-25', { sources: true }), makeDay('2026-12-26')];
@@ -281,6 +282,20 @@ describe('Favorites', () => {
     await user.click(within(second).getByRole('button', { name: 'Save' }));
     expect(screen.queryByTestId('toast')).toBeNull();
     expect(JSON.parse(localStorage.getItem('knowlio-favorites') ?? '[]')).toHaveLength(2);
+  });
+
+  test('an open toast switches language with the app', async () => {
+    mockContent(DAYS);
+    const user = userEvent.setup();
+    renderApp('/?date=2026-12-25');
+    const heart = within(await firstQuote()).getByRole('button', { name: 'Save' });
+    await user.click(heart);
+    await user.click(heart);
+    expect(screen.getByTestId('toast').textContent).toContain('Removed from Saved.');
+
+    await user.selectOptions(screen.getByLabelText('Select language'), 'he');
+    expect(screen.getByTestId('toast').textContent).toContain(translate('he', 'saved.removed'));
+    expect(within(screen.getByTestId('toast')).getByRole('button', { name: translate('he', 'saved.undo') })).toBeTruthy();
   });
 
   test('removing in Saved moves focus to Undo, which stays while focused and gives focus back', async () => {

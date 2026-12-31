@@ -1,18 +1,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../i18n/I18nProvider';
+import type { MessageKey } from '../i18n/types';
 
+// Toasts keep message keys, not text, so an open toast follows a language switch.
 export interface ToastAction {
-  label: string;
+  label: MessageKey;
   onClick: () => void;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, action?: ToastAction) => void;
+  showToast: (message: MessageKey, action?: ToastAction) => void;
   // Moves keyboard focus to the toast's button, e.g. when the control that showed it disappeared.
   focusAction: () => void;
 }
 
 interface ToastState {
-  message: string;
+  message: MessageKey;
   action?: ToastAction;
 }
 
@@ -25,6 +28,7 @@ const ACTION_TOAST_MS = 8000;
 // One short message at a time, announced to screen readers. It stays while the pointer is over it or
 // focus is in it (WCAG 2.2.1), and closes the usual time after they leave.
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useI18n();
   const [toast, setToast] = useState<ToastState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toastRef = useRef<HTMLDivElement>(null);
@@ -38,7 +42,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const showToast = useCallback(
-    (message: string, action?: ToastAction) => {
+    (message: MessageKey, action?: ToastAction) => {
       setToast({ message, action });
       schedule(Boolean(action));
     },
@@ -82,7 +86,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             }}
             className={`pointer-events-auto max-w-md flex items-center gap-3 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-sm ${toast.action ? 'ps-4 pe-2' : 'px-4'} py-1 min-h-11 shadow-lg animate-fade-in motion-reduce:animate-none`}
           >
-            <p className="py-2">{toast.message}</p>
+            <p className="py-2">{t(toast.message)}</p>
             {toast.action && (
               <button
                 ref={actionRef}
@@ -94,7 +98,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 }}
                 className="shrink-0 min-h-11 px-3 rounded-lg font-semibold text-indigo-300 dark:text-indigo-700 hover:bg-slate-700 dark:hover:bg-slate-200 transition-colors"
               >
-                {toast.action.label}
+                {t(toast.action.label)}
               </button>
             )}
           </div>
