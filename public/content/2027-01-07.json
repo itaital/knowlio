@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-07",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Understand this, I mean to arrive at the truth. The truth, however ugly in itself, is always curious and beautiful to seekers after it. - Agatha Christie",
+        "Truth is generally the best vindication against slander. - Abraham Lincoln",
+        "It's only when a man tames his own demons that he becomes the king of himself if not of the world. - Joseph Campbell"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Agatha Christie",
+          "bio": "Agatha Christie was an English writer who lived from 1890 to 1976. She became one of the best-selling novelists in history, known for detective novels featuring Hercule Poirot and Miss Marple, as well as the long-running stage play The Mousetrap."
+        },
+        {
+          "name": "Abraham Lincoln",
+          "bio": "Abraham Lincoln was an American lawyer and statesman who lived from 1809 to 1865. Serving as the 16th president of the United States from 1861 until his assassination, he led the nation through the Civil War and issued the Emancipation Proclamation."
+        },
+        {
+          "name": "Joseph Campbell",
+          "bio": "Joseph Campbell was an American professor of literature who lived from 1904 to 1987. He is best known for his work in comparative mythology and comparative religion, particularly his 1949 book The Hero with a Thousand Faces, which popularized the monomyth."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Why Water Droplets Hover on Hot Pans",
+          "text": "When a water droplet hits a pan heated to roughly 193 degrees Celsius, well above boiling, its bottom layer rapidly vaporizes into steam. That thin vapor cushion lifts the droplet and slows heat transfer, letting it glide instead of boiling away immediately. German physician Johann Gottlob Leidenfrost documented this effect in 1756.",
+          "category": "science"
+        },
+        {
+          "title": "Why Email Addresses Use the @ Symbol",
+          "text": "In 1971, American programmer Ray Tomlinson built a way to send messages between separate computers on ARPANET, a predecessor of the internet. Looking at his Model 33 Teletype keyboard, he chose the @ symbol to link a username to a destination host because it rarely appeared in names. That addressing format remains a global standard.",
+          "category": "technology"
+        },
+        {
+          "title": "The Sun Holds Most Solar System Mass",
+          "text": "The Sun contains about 99.86 percent of the total mass of our solar system. Everything else combined, including all eight planets, their moons, dwarf planets, asteroids, and comets, makes up roughly 0.14 percent. Jupiter alone holds more than twice the mass of the other seven planets put together, giving it a strong gravitational influence.",
+          "category": "space"
+        },
+        {
+          "title": "Why Sloths Excel at Swimming Underwater",
+          "text": "On land, three-toed sloths move slowly, yet in water they swim roughly three times faster than they crawl. By slowing their heart rate to about one-third of its normal pace, they can hold their breath underwater for up to 40 minutes, which is longer than the roughly 10-minute dive limit of a bottlenose dolphin.",
+          "category": "nature"
+        },
+        {
+          "title": "Why Reno Sits West of Los Angeles",
+          "text": "Although Nevada lies east of California on a map, the city of Reno actually sits farther west than Los Angeles. Los Angeles stands near longitude 118.2 degrees west, while Reno lies near 119.8 degrees west. California's dramatic southeastward curve places Los Angeles farther east, leaving Reno roughly 1.6 degrees west of it.",
+          "category": "geography"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "b9b2e83da945",
+          "author": "Agatha Christie",
+          "source": "The Murder of Roger Ackroyd (1926)",
+          "url": "https://en.wikiquote.org/wiki/Agatha_Christie"
+        },
+        {
+          "id": "3a3d1e0e2cd7",
+          "author": "Abraham Lincoln",
+          "source": "Letter to Edwin Stanton (14 July 1864); published in Abraham Lincoln: A History (1890) by John Hay",
+          "url": "https://en.wikiquote.org/wiki/Abraham_Lincoln"
+        },
+        {
+          "id": "523385aa08c6",
+          "author": "Joseph Campbell",
+          "source": "Comments on a passage in Where the Wild Things Are (1963) by Maurice Sendak, as quoted by Bill Moyers in \"NOW with Bill Moyers\", PBS (12 March 2004).",
+          "url": "https://en.wikiquote.org/wiki/Joseph_Campbell"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "הבן זאת, בכוונתי להגיע אל האמת. האמת, מכוערת ככל שתהיה כשלעצמה, תמיד מסקרנת ויפה בעיני המחפשים אותה. - אגתה כריסטי",
+        "האמת היא לרוב ההצדקה הטובה ביותר כנגד השמצה. - אברהם לינקולן",
+        "רק כשאדם מאלף את השדים שלו, הוא הופך למלך של עצמו, אם לא של העולם. - ג'וזף קמפבל"
+      ],
+      "whoWereThey": [
+        {
+          "name": "אגתה כריסטי",
+          "bio": "אגתה כריסטי הייתה סופרת אנגלייה שחיה בין השנים 1890 ו-1976. היא הפכה לאחת הסופרות הנמכרות ביותר בהיסטוריה, ונודעה בזכות ספרי הבילוש שלה בכיכובם של הרקול פוארו ומיס מרפל, וכן בזכות המחזה ארוך השנים מלכודת העכברים."
+        },
+        {
+          "name": "אברהם לינקולן",
+          "bio": "אברהם לינקולן היה עורך דין ומדינאי אמריקאי שחי בין השנים 1809 ו-1865. הוא כיהן כנשיאה ה-16 של ארצות הברית מ-1861 ועד הירצחו, הוביל את המדינה במהלך מלחמת האזרחים האמריקאית ופרסם את הצהרת השחרור."
+        },
+        {
+          "name": "ג'וזף קמפבל",
+          "bio": "ג'וזף קמפבל היה פרופסור אמריקאי לספרות שחי בין השנים 1904 ו-1987. הוא מוכר בעיקר בזכות מחקריו בתחום המיתולוגיה ההשוואתית והדת ההשוואתית, ובמיוחד בזכות ספרו מ-1949, הגיבור בעל אלף הפנים, שהפך את מושג המונומית לנפוץ."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "למה טיפות מים מרחפות על מחבת לוהטת",
+          "text": "כשטיפת מים פוגעת במחבת שחוממה לכ-193 מעלות צלזיוס, הרבה מעל נקודת הרתיחה, השכבה התחתונה שלה מתאדה במהירות והופכת לקיטור. שכבת האדים הדקה מרימה את הטיפה ומאטה את מעבר החום, כך שהיא מחליקה על המשטח במקום להתאדות מיד. הרופא הגרמני יוהאן גוטלוב ליידנפרוסט תיעד את התופעה כבר ב-1756.",
+          "category": "science"
+        },
+        {
+          "title": "מדוע כתובות אימייל כוללות את הסימן @",
+          "text": "ב-1971 פיתח המתכנת האמריקאי ריי טומלינסון דרך לשלוח הודעות בין מחשבים נפרדים ברשת ARPANET, אחת מקודמותיה של רשת האינטרנט. כשבחן את מקלדת הטלפרינטר שלו מדגם 33, הוא בחר בסימן @ כדי לקשר בין שם המשתמש למחשב היעד, משום שהוא הופיע לעיתים נדירות בשמות. פורמט הכתובת הזה נותר תקן עולמי.",
+          "category": "technology"
+        },
+        {
+          "title": "השמש מכילה את רוב מסת מערכת השמש",
+          "text": "השמש מכילה כ-99.86 אחוזים מכלל המסה של מערכת השמש שלנו. כל השאר יחד, כולל שמונת כוכבי הלכת, הירחים שלהם, כוכבי הלכת הננסיים, האסטרואידים והשביטים, מהווה כ-0.14 אחוזים בלבד. מסתו של צדק לבדו גדולה פי שניים ויותר ממסת שבעת כוכבי הלכת האחרים יחד, מה שמעניק לו השפעה כבידתית חזקה.",
+          "category": "space"
+        },
+        {
+          "title": "מדוע עצלנים מצטיינים דווקא בשחייה מתחת למים",
+          "text": "ביבשה עצלנים תלת-אצבעיים נעים באיטיות רבה, אך במים הם שוחים במהירות הגדולה בערך פי שלושה ממהירות הזחילה שלהם. על ידי האטת קצב הלב שלהם לכדי שליש מהקצב הרגיל, הם מסוגלים לעצור את נשימתם מתחת למים עד 40 דקות, זמן ארוך יותר ממגבלת הצלילה של כ-10 דקות אצל דולפינן.",
+          "category": "nature"
+        },
+        {
+          "title": "מדוע העיר רינו שוכנת מערבית ללוס אנג'לס",
+          "text": "אף שמדינת נבדה נמצאת מזרחית לקליפורניה במפה, העיר רינו שוכנת בפועל מערבית ללוס אנג'לס. לוס אנג'לס נמצאת סביב קו אורך 118.2 מעלות מערב, ואילו רינו נמצאת סביב 119.8 מעלות מערב. העיקול החד של קליפורניה לכיוון דרום-מזרח מציב את לוס אנג'לס עמוק יותר במזרח, כך שרינו שוכנת כ-1.6 מעלות מערבית לה.",
+          "category": "geography"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "b9b2e83da945",
+          "author": "Agatha Christie",
+          "source": "The Murder of Roger Ackroyd (1926)",
+          "url": "https://en.wikiquote.org/wiki/Agatha_Christie"
+        },
+        {
+          "id": "3a3d1e0e2cd7",
+          "author": "Abraham Lincoln",
+          "source": "Letter to Edwin Stanton (14 July 1864); published in Abraham Lincoln: A History (1890) by John Hay",
+          "url": "https://en.wikiquote.org/wiki/Abraham_Lincoln"
+        },
+        {
+          "id": "523385aa08c6",
+          "author": "Joseph Campbell",
+          "source": "Comments on a passage in Where the Wild Things Are (1963) by Maurice Sendak, as quoted by Bill Moyers in \"NOW with Bill Moyers\", PBS (12 March 2004).",
+          "url": "https://en.wikiquote.org/wiki/Joseph_Campbell"
+        }
+      ]
+    }
+  }
+}
