@@ -1,0 +1,68 @@
+# Dependabot version updates (docs/setup.md, "Dependency updates"). Every pull request runs the
+# Validate workflow. Security alerts and security updates are repository settings the owner turns on
+# in Settings > Code security; when on, security fixes come in one grouped pull request per folder.
+version: 2
+updates:
+  # The app and its build and test tools.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jerusalem
+    # A version must be a week old before it is proposed (a hijacked release is usually caught by then).
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      # One pull request for all minor and patch updates; each major update comes on its own.
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # The locked Firebase CLI used by the deploy and the emulator tests.
+  - package-ecosystem: npm
+    directory: /tools/firebase
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # Actions in .github/workflows. Most of their updates are major versions, so all go in one pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: 'chore(ci)'
+    groups:
+      actions:
+        patterns: ['*']
