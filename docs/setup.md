@@ -14,6 +14,7 @@ All GitHub settings below are in **itaital/knowlio > Settings > Secrets and vari
 | 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`; optional `VITE_FIREBASE_APP_CHECK_SITE_KEY` (6.7) |
 | 7 | Deploy and test | - |
 | 8 | Later: Google Play listing | - |
+| 9 | Daily share image and Telegram channel | secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 
 Why variables and not committed values: none of these values is secret (they all end up in the public JavaScript or HTML), but keeping them in repository variables means no code change is needed to set or change them, and a fork can use its own Firebase project. For local runs, copy [`.env.example`](../.env.example) to `.env.local` and fill in what you need.
 
@@ -183,3 +184,34 @@ Suggested **Data safety** answers, matching [the privacy policy](../i18n/pages/e
 The time zone stored with a notification subscription (for example `Asia/Jerusalem`) is used only to pick the send time. It is coarser than Play's "approximate location"; if you prefer to be conservative, also declare **Location > Approximate location** for **App functionality**, optional.
 
 Other store answers: no ads; target audience general (not designed for children); content rating questionnaire: reference/education, no user-generated content shared with others.
+
+## 9. Daily share image and Telegram channel
+
+Every deploy draws an image (1080x1350) of the day's first quote and first fact, in English and Hebrew, into the site. Nothing is committed.
+
+- Today: `https://knowlio-app-97a42.web.app/share/today-en.png` and `.../share/today-he.png`
+- One day: `.../share/YYYY-MM-DD-en.png` (and `-he`), for yesterday to two days ahead
+
+"Today" is the date in Israel (variable `SHARE_TIME_ZONE` to change it). A nightly deploy just after midnight moves it on; GitHub sometimes runs that late, so check the date printed on the image. Without the Firebase deploy, use `https://itaital.github.io/knowlio/share/today-en.png`.
+
+**WhatsApp Channel (by hand):** WhatsApp has no posting API for channels. On your phone, open `/share/today-he.png` (or `-en`), save it, and post it to the channel with the app link.
+
+### Telegram (automatic)
+
+The **Telegram post** workflow posts both images in one post, with a short caption and links, at about 08:00 Israel time. Until the two secrets exist it only prints a notice.
+
+1. **Create the bot:** in Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, and choose a name (for example `Knowlio Daily`) and a username ending in `bot`. Copy the token it replies with. Keep it private.
+2. **Create the channel:** **New Channel**, name it, and make it **Public** with a link such as `t.me/knowlio_daily`.
+3. **Add the bot as admin:** open the channel > **Administrators > Add Admin**, search for the bot's username, and leave **Post messages** on.
+4. **Add the secrets** (Settings > Secrets and variables > Actions > **Secrets**):
+   - `TELEGRAM_BOT_TOKEN`: the token from step 1
+   - `TELEGRAM_CHAT_ID`: `@knowlio_daily` (your channel's link name). For a private channel, post any message in it, open `https://api.telegram.org/bot<token>/getUpdates` in a browser, and use the `"chat":{"id":-100...}` number.
+5. **Test:** **Actions > Telegram post > Run workflow** with **dry run** ticked shows the caption in the log. Run it again without the tick to post now. That counts as today's post.
+
+Optional variable `TELEGRAM_LANGUAGE`: `en` or `he` to post one language only (default `both`).
+
+Each day is posted at most once, however many times the workflow runs: before sending, it creates the git ref `refs/telegram-posted/<date>`. If Telegram refuses a post (for example the bot is not an admin yet), the ref is removed and a later run retries. If a run fails with "may have been posted", look at the channel; only if the post is missing, delete the ref and run the workflow again:
+
+```sh
+gh api -X DELETE repos/itaital/knowlio/git/refs/telegram-posted/2027-01-02
+```

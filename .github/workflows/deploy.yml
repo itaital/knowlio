@@ -4,6 +4,9 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  # Just after midnight in Israel, so the share images at /share/today-*.png show the new day.
+  schedule:
+    - cron: '20 22 * * *'
 
 permissions:
   contents: read

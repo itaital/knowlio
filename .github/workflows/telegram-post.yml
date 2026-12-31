@@ -1,0 +1,91 @@
+name: Telegram post
+
+# Posts today's share image (quote and fact, English and Hebrew) to the Telegram channel, at most
+# once a day (scripts/postTelegram.mjs, docs/setup.md section 9). GitHub can run scheduled
+# workflows late or skip them, so it is scheduled several times; only the first run after 08:00
+# Israel time posts. Until the two secrets exist it only prints a notice.
+#
+# Repository settings used:
+#   secrets.TELEGRAM_BOT_TOKEN  the bot's token from @BotFather
+#   secrets.TELEGRAM_CHAT_ID    the channel, e.g. @my_channel (the bot must be an admin)
+#   vars.TELEGRAM_LANGUAGE      "en", "he" or "both" (default: both images in one post)
+#   vars.SITE_URL               the app's address used in the caption and on the image
+#   vars.SHARE_TIME_ZONE        whose "today" it is (default Asia/Jerusalem)
+
+on:
+  schedule:
+    - cron: '23 5,6,7,9,12,16 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Render and show the caption only (nothing is posted)
+        type: boolean
+        default: false
+
+# contents: write to record the posted day as a git ref (refs/telegram-posted/<date>).
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SHARE_TIME_ZONE: ${{ vars.SHARE_TIME_ZONE }}
+      TELEGRAM_LANGUAGE: ${{ vars.TELEGRAM_LANGUAGE }}
+
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Telegram is not set up (secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID); nothing to post."
+          fi
+
+      - name: Checkout
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Cheap check first: the later runs of the day stop here.
+      - name: Check whether today's post is pending
+        id: pending
+        if: steps.config.outputs.configured == 'true'
+        run: node scripts/postTelegram.mjs --check ${{ inputs.dry_run && '--dry-run' || '' }} ${{ github.event_name == 'workflow_dispatch' && '--any-hour' || '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Install dependencies and Chromium
+        if: steps.pending.outputs.pending == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-core
+
+      - name: Post to Telegram
+        if: steps.pending.outputs.pending == 'true'
+        run: node scripts/postTelegram.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ github.event_name == 'workflow_dispatch' && '--any-hour' || '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_CHANNEL: chromium
