@@ -13,7 +13,7 @@ All GitHub settings below are in **itaital/knowlio > Settings > Secrets and vari
 | 5 | Cloudflare Web Analytics | variable `VITE_CF_ANALYTICS_TOKEN` |
 | 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`; optional `VITE_FIREBASE_APP_CHECK_SITE_KEY` (6.7) |
 | 7 | Deploy and test | - |
-| 8 | Later: Google Play listing | - |
+| 8 | Later: Google Play ([play/release-guide.md](play/release-guide.md)) | variables `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` |
 | 9 | Alerts: Dependabot and the site monitor | repository settings under **Code security**; nothing to add for the monitor |
 | 10 | Daily share image and Telegram channel | secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 
@@ -169,22 +169,9 @@ To stop all notifications, delete the variable `VITE_FIREBASE_APP_ID` (the hourl
 
 ## 8. Later: Google Play (TWA)
 
-The privacy policy has a stable address for the store listing: `https://knowlio-app-97a42.web.app/privacy/` (English and Hebrew on one page; `?lang=he` opens the app version in Hebrew). The About page is `/about/`. Use your custom domain instead once it is live.
+The privacy policy has a stable address for the store listing: `https://knowlio-app-97a42.web.app/privacy/` (English and Hebrew on one page; `?lang=he` opens the app version in Hebrew). The About page is `/about/`. The Android app uses `https://knowlio-app-97a42.web.app` permanently, also if a custom domain is added later.
 
-Suggested **Data safety** answers, matching [the privacy policy](../i18n/pages/en.ts) (review them before submitting):
-
-| Question | Answer |
-| --- | --- |
-| Does your app collect or share any of the required user data types? | Yes |
-| Is all of the user data collected by your app encrypted in transit? | Yes |
-| Do you provide a way for users to request that their data is deleted? | Yes (turning notifications off deletes the record; or by email) |
-| **Device or other IDs** (push token and anonymous Firebase ID) | Collected, not shared. Optional (only when notifications are on). Purpose: **App functionality** |
-| **App activity > App interactions** (page views counted by Cloudflare Web Analytics) | Collected, not shared. Not optional. Purpose: **Analytics**. Not linked to an identity |
-| Location, personal info, messages, photos, contacts, financial, health | Not collected |
-
-The time zone stored with a notification subscription (for example `Asia/Jerusalem`) is used only to pick the send time. It is coarser than Play's "approximate location"; if you prefer to be conservative, also declare **Location > Approximate location** for **App functionality**, optional.
-
-Other store answers: no ads; target audience general (not designed for children); content rating questionnaire: reference/education, no user-generated content shared with others.
+Follow [play/release-guide.md](play/release-guide.md): developer account, PWABuilder, the `ANDROID_PACKAGE_NAME` and `ANDROID_CERT_SHA256` variables for `assetlinks.json`, testing and release. The store texts are in [play/store-listing.md](play/store-listing.md), and the Data safety, content rating and target audience answers (taken from the code and this privacy policy) in [play/data-safety.md](play/data-safety.md).
 
 ## 9. Alerts: Dependabot and the site monitor
 

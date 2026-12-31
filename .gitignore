@@ -34,3 +34,8 @@ dist-emulator
 test-results/
 playwright-report/
 .lighthouseci/
+
+# Android signing keys from PWABuilder (keep them in a password manager, never in git)
+*.keystore
+*.jks
+signing-key-info.txt

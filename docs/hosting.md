@@ -69,6 +69,7 @@ All in **Settings > Secrets and variables > Actions**.
 | `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. Used for Open Graph tags, the canonical link and the Pages redirect |
 | `PAGES_MODE` | Variable (optional) | `redirect` turns GitHub Pages into a redirect to `SITE_URL`. Anything else (or unset) keeps the full app on Pages |
 | `VITE_CONTACT_EMAIL`, `VITE_REPORT_FORM_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`, `VITE_FIREBASE_APP_CHECK_SITE_KEY` | Variables (optional) | Build-time app settings: contact email, report form, analytics, push notifications. See [setup.md](setup.md) |
+| `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | Variables (optional) | The Android app's package name and SHA-256 signing fingerprint(s), comma-separated, for `/.well-known/assetlinks.json`. See [play/release-guide.md](play/release-guide.md) |
 
 ## Set up the Firebase deploy (once)
 
@@ -92,6 +93,8 @@ If step 5 says key creation is disabled by an organisation policy, the project b
 1. Firebase console > **Hosting > Add custom domain** and follow the DNS steps at your registrar.
 2. When the domain shows **Connected**, set the repository variable `SITE_URL` to `https://your-domain` and run **Deploy Site** again.
 
+The Android app stays on `knowlio-app-97a42.web.app` for good ([play/release-guide.md](play/release-guide.md#decided)): don't make `web.app` redirect to the custom domain.
+
 ## Cutover: retire the GitHub Pages copy
 
 When Firebase (or the custom domain) is live:
@@ -113,7 +116,7 @@ To undo, delete the `PAGES_MODE` variable and deploy again.
 | `/.well-known/**` | `no-cache` |
 | Icons and images | Firebase default (1 hour) |
 
-Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. Deeper paths such as `/some/old/link` (for example old Pages links forwarded after the cutover) open the app at that same URL: a small script at the top of `index.html` adds a `<base>` element pointing at the app root, so assets, content and the service worker still load from the root. The browser's preload scanner can request `…/<deep path>/assets/<file>` before that script runs, so `firebase.json` redirects such requests (301) to `/assets/<file>`. `public/.well-known/` is deployed (Google Play's `assetlinks.json` will go there for the Android app).
+Only extension-less paths fall back to `index.html`; a missing `content/<day>.json` returns a real 404. Deeper paths such as `/some/old/link` (for example old Pages links forwarded after the cutover) open the app at that same URL: a small script at the top of `index.html` adds a `<base>` element pointing at the app root, so assets, content and the service worker still load from the root. The browser's preload scanner can request `…/<deep path>/assets/<file>` before that script runs, so `firebase.json` redirects such requests (301) to `/assets/<file>`. `public/.well-known/` is deployed; the Android app's `assetlinks.json` is not committed there but written into the build at deploy time by `scripts/assetLinks.mjs` from `ANDROID_PACKAGE_NAME` and `ANDROID_CERT_SHA256` (served as JSON: the SPA rewrite only matches extension-less paths).
 
 ## App pages and static files
 
@@ -140,6 +143,7 @@ The app has five views with their own URLs: `/` (Today), `/history`, `/saved`, `
 | --- | --- |
 | `public/icons/*.png`, `public/favicon.ico`, `public/og-image.png` | `npm run assets:icons` (from `public/icon.svg`) |
 | `public/screenshots/narrow-en.png`, `narrow-he.png` | `npm run build && npm run assets:screenshots -- --date=YYYY-MM-DD` (needs Google Chrome) |
+| `docs/play/graphics/` (Google Play icon, feature graphics, screenshots; not deployed) | `npm run build && npm run assets:screenshots -- --store` |
 | `manifest.json` | Generated at build time from `vite.config.ts` |
 
 Run the scripts again after changing the logo or the design, and commit the results.
