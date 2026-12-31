@@ -69,6 +69,39 @@ test('a listed day whose file is not deployed is reported', async () => {
   }
 });
 
+test('fewer published days after today than required is reported', async () => {
+  const files = {
+    '/': APP,
+    '/privacy/': PRIVACY,
+    '/content/2026-12-25.json': day('2026-12-25'),
+    '/content/2026-12-31.json': day('2026-12-31'),
+  };
+  const site = await serve(files);
+  try {
+    // Past days and today do not count; the year boundary does not break the count.
+    files['/content/index.json'] = JSON.stringify(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31']);
+    assert.deepEqual(await checkSite({ url: site.url, today: '2026-12-25', minAhead: 2 }), []);
+    // Only the days right after today count: a later day does not make up for a gap.
+    assert.deepEqual(await checkSite({ url: site.url, today: '2026-12-25', minAhead: 3 }), [
+      'content buffer: 2 days after 2026-12-25 are published (2026-12-28 is missing), expected at least 3',
+    ]);
+    files['/content/index.json'] = JSON.stringify(['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
+    files['/content/2026-12-29.json'] = day('2026-12-29');
+    files['/content/2027-01-01.json'] = day('2027-01-01');
+    assert.deepEqual(await checkSite({ url: site.url, today: '2026-12-29', minAhead: 3 }), []);
+  } finally {
+    await site.close();
+  }
+});
+
+test('a host that cannot be reached is reported with the cause', async () => {
+  const fetch = async () => {
+    throw new TypeError('fetch failed', { cause: Object.assign(new Error('getaddrinfo ENOTFOUND down.test'), { code: 'ENOTFOUND' }) });
+  };
+  const problems = await checkSite({ url: 'https://down.test', today: '2026-12-25', fetch });
+  assert.deepEqual(problems.slice(0, 1), ['app shell: https://down.test/: getaddrinfo ENOTFOUND down.test']);
+});
+
 test('a malformed or empty content index is reported without aborting smoke retries', async () => {
   const files = { '/': APP, '/privacy/': PRIVACY, '/content/index.json': '' };
   const site = await serve(files);
