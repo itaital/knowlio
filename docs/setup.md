@@ -183,10 +183,13 @@ Both report through GitHub, which emails you. Check that **[github.com/settings/
 2. Under **Dependabot**, enable **Dependabot alerts**, **Dependabot security updates** and **Grouped security updates**.
 3. Known vulnerabilities then appear under **Security > Dependabot** and are emailed to you; a security fix arrives as a pull request without waiting for the weekly run.
 
-Two known advisories are handled by hand:
+Known advisories handled by hand (remove each workaround once the parent package ships the fix; Dependabot's weekly pull request shows when):
 
-- `package.json` **overrides** `glob` to `^15.0.14` for `workbox-build` (the service-worker precache list; its latest version still asks for the vulnerable `glob` 11). It only calls `globSync` on the build output, and the precache list is identical with either version. Remove the override once `workbox-build` depends on a fixed `glob`.
-- `tools/firebase`: `firebase-tools` 16.0.1, the latest, depends on a vulnerable `glob` 14 (moderate: ignore-pattern and pattern-parsing issues). The CLI only runs in CI on this repository's own files, so they cannot be exploited here; an override was not applied because the Hosting upload lists files with `glob` and the deploy cannot be tested outside production. Dependabot proposes the fixed `firebase-tools` when it is released.
+- `package.json` **overrides** `glob` to `^15.0.14` for `workbox-build` (the service-worker precache list; its latest version still asks for the vulnerable `glob` 11). It only calls `globSync` on the build output, and the precache list is identical with either version.
+- `tools/firebase/package.json` **overrides** `glob` to `^15.0.14` for the whole Firebase CLI: `firebase-tools` 16.0.1, the latest, asks for `glob` 14, and two of its dependencies (`archiver-utils`, `exegesis`) for `glob` 10 with `minimatch` 9. The CLI uses `glob` to list the Hosting upload; that list was checked to be identical with `glob` 14 and 15 on the real build (including `.well-known/` and the `firebase.json` ignore patterns), and the Auth emulator (which uses `exegesis`) was run with it.
+- `publish-site.yml` uses `actions/download-artifact@v4.3.0` rather than `@v4`: Dependabot reads `@v4` as 4.0.0, which [GHSA-cxww-7g56-2vh6](https://github.com/advisories/GHSA-cxww-7g56-2vh6) affects.
+
+When you merge Dependabot's GitHub Actions update and it moves `actions/upload-pages-artifact` to v4 or later, add `include-hidden-files: true` under its `with:` in `publish-site.yml` (v5 has this input): from v4 the action leaves out files whose names start with a dot, such as `.well-known/` (Android app links).
 
 **Site monitor.** [`monitor.yml`](../.github/workflows/monitor.yml) needs no setup: every four hours it checks both hosts and the content buffer, and opens an issue that mentions you when something is wrong. See [hosting.md](hosting.md#monitoring) for what it checks and how to read the issue. To try it, run **Actions > Monitor > Run workflow**.
 

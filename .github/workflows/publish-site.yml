@@ -187,9 +187,10 @@ jobs:
         if: steps.credentials.outputs.configured == 'true'
         run: npm ci --prefix tools/firebase --ignore-scripts --no-audit --no-fund
 
+      # A full version, not @v4: GHSA-cxww-7g56-2vh6 affects 4.0.0 to 4.1.2, and Dependabot reads @v4 as 4.0.0.
       - name: Download build
         if: steps.credentials.outputs.configured == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: firebase-site
           path: dist

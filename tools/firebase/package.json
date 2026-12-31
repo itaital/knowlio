@@ -4,5 +4,8 @@
   "description": "Locked Firebase CLI for the deploy job and the emulator tests (docs/hosting.md). Install with: npm run tools:firebase",
   "dependencies": {
     "firebase-tools": "16.0.1"
+  },
+  "overrides": {
+    "glob": "^15.0.14"
   }
 }
