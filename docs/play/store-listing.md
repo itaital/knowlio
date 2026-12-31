@@ -10,7 +10,7 @@ Play's rules for these fields: no emojis, no ranking or price words ("best", "#1
 |---|---|---|
 | App name (max 30) | `Knowlio: Daily Facts & Quotes` (29) | `Knowlio: ציטוט יומי וידע כללי` (29) |
 | Short description (max 80) | see below (71) | see below (70) |
-| Full description (max 4000) | see below (1,441) | see below (1,250) |
+| Full description (max 4000) | see below (1,510) | see below (1,317) |
 
 The name on the phone's home screen is the web manifest's short name, `Knowlio`, set when the app is packaged.
 
@@ -47,6 +47,7 @@ ALSO IN THE APP
 • History: go back to any earlier day.
 • Saved: tap the heart to keep a quote, fact or person, grouped by date.
 • Share as image: turn any item into a picture to send to friends.
+• Listen: hear the day's page read aloud in your phone's own voice.
 • Report a mistake: every item has a quick way to tell us something is wrong.
 • Daily streak: how many days in a row you have opened Knowlio.
 • Light or dark theme, and three text sizes.
@@ -77,6 +78,7 @@ Quotes come from Wikiquote and are used under the CC BY-SA 4.0 license.
 • היסטוריה: חוזרים לכל יום קודם.
 • שמורים: הקשה על הלב שומרת ציטוט, עובדה או דמות ברשימה אחת, לפי תאריך.
 • שיתוף כתמונה: כל פריט הופך לתמונה שאפשר לשלוח לחברים.
+• האזנה: אפשר לשמוע את העמוד של היום בהקראה, בקול של הטלפון עצמו.
 • דיווח על טעות: ליד כל פריט יש דרך מהירה לספר לנו שמשהו לא מדויק.
 • רצף יומי: כמה ימים ברציפות האפליקציה נפתחה במכשיר.
 • מצב בהיר או כהה, ושלושה גדלי טקסט.
