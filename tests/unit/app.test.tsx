@@ -158,6 +158,44 @@ describe('History', () => {
   });
 });
 
+describe('Offline', () => {
+  const openHistory = () =>
+    userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'History' }));
+  const listedDays = async () => {
+    const select = await screen.findByLabelText('Select a date');
+    return within(select)
+      .getAllByRole('option')
+      .map((option) => (option as HTMLOptionElement).value);
+  };
+
+  test('Today saves the next days and the list of days, so the next morning works offline', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 24, 21, 0));
+    const content = mockContent(DAYS);
+    const { unmount } = renderApp('/');
+    expect((await screen.findByTestId('day-heading')).textContent).toBe('Thursday, December 24, 2026');
+    await waitFor(() => expect(localStorage.getItem('knowlio-content:2026-12-26')).not.toBeNull());
+    expect(localStorage.getItem('knowlio-content:2026-12-25')).not.toBeNull();
+    unmount();
+
+    content.mockRejectedValue(new TypeError('Failed to fetch'));
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 25, 7, 30));
+      renderApp('/');
+      expect((await screen.findByTestId('day-heading')).textContent).toBe('Friday, December 25, 2026');
+      expect(screen.getByText('Fact title 2026-12-25')).toBeTruthy();
+      expect(screen.queryByTestId('latest-available-note')).toBeNull();
+
+      // Every published day so far, including one never opened here; the saved 26th stays hidden.
+      await openHistory();
+      await waitFor(async () => expect(await listedDays()).toEqual(['2026-12-25', '2026-12-24', '2026-12-23']));
+    } finally {
+      delete (navigator as { onLine?: unknown }).onLine;
+    }
+  });
+});
+
 describe('Language', () => {
   test('switching to Hebrew translates the app, shows Hebrew content and turns the page RTL', async () => {
     mockContent(DAYS);
