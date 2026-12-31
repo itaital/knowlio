@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/\/\.well-known\//, /\/content\//],
+    denylist: [/\/\.well-known\//, /\/content\//, /\/share\//],
   }),
 );
 

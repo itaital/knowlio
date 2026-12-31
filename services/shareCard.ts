@@ -35,7 +35,7 @@ interface Palette {
 }
 
 // The app's Tailwind colours (slate, indigo, amber, teal).
-const PALETTES: Record<ShareCardOptions['theme'], Palette> = {
+export const PALETTES: Record<ShareCardOptions['theme'], Palette> = {
   light: {
     bgFrom: '#e0e7ff',
     bgTo: '#f8fafc',
@@ -84,11 +84,11 @@ export function logoBox(dir: ShareCardOptions['dir']): { x: number; y: number; s
   return { x: dir === 'rtl' ? RIGHT - LOGO_SIZE : LEFT, y: HEADER_TOP, size: LOGO_SIZE };
 }
 
-function font(size: number, weight = 400, style: 'normal' | 'italic' = 'normal'): string {
+export function font(size: number, weight = 400, style: 'normal' | 'italic' = 'normal'): string {
   return `${style} ${weight} ${size}px ${FONT_FAMILY}`;
 }
 
-function drawIcon(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, size: number, color: string) {
+export function drawIcon(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, size: number, color: string) {
   const path = new Path2D(ICON_PATHS[name]);
   ctx.save();
   ctx.translate(x, y);
@@ -99,7 +99,7 @@ function drawIcon(ctx: CanvasRenderingContext2D, name: string, x: number, y: num
 }
 
 // The app icon tile, the same in both themes (it is the home-screen icon).
-function drawAppIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+export function drawAppIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / APP_ICON.size, size / APP_ICON.size);
@@ -113,7 +113,7 @@ function drawAppIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: 
   ctx.restore();
 }
 
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -184,7 +184,7 @@ export function fitText(
   return { lines, size: min, lineHeight, weight, style, height: lines.length * min * lineHeight };
 }
 
-function drawBlock(
+export function drawBlock(
   ctx: CanvasRenderingContext2D,
   block: TextBlock,
   x: number,
@@ -202,6 +202,32 @@ function drawBlock(
     y += block.size * block.lineHeight;
   }
   return y;
+}
+
+// The tinted type label with its icon ("Quote"), 56px high; `xFor` places it once its width is known.
+export function drawTypePill(
+  ctx: CanvasRenderingContext2D,
+  type: ItemType,
+  label: string,
+  { fg, bg }: { fg: string; bg: string },
+  rtl: boolean,
+  y: number,
+  xFor: (width: number) => number,
+): void {
+  ctx.font = font(28, 700);
+  const iconSize = 28;
+  const width = 24 + iconSize + 12 + ctx.measureText(label).width + 24;
+  const height = 56;
+  const x = xFor(width);
+  roundedRect(ctx, x, y, width, height, height / 2);
+  ctx.fillStyle = bg;
+  ctx.fill();
+  const iconX = rtl ? x + width - 24 - iconSize : x + 24;
+  drawIcon(ctx, TYPE_ICONS[type], iconX, y + (height - iconSize) / 2, iconSize, fg);
+  ctx.fillStyle = fg;
+  ctx.textAlign = rtl ? 'right' : 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, rtl ? iconX - 12 : iconX + iconSize + 12, y + height / 2 + 1);
 }
 
 export function drawShareCard(ctx: CanvasRenderingContext2D, { item, theme, dir, labels }: ShareCardOptions): void {
@@ -237,23 +263,9 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, { item, theme, dir,
   ctx.textBaseline = 'middle';
   ctx.fillText(labels.appName, rtl ? RIGHT - LOGO_SIZE - 20 : LEFT + LOGO_SIZE + 20, HEADER_TOP + LOGO_SIZE / 2 + 2);
 
-  const typeColors = palette.types[item.type];
-  ctx.font = font(28, 700);
-  const pillIcon = 28;
-  const pillText = ctx.measureText(labels.typeLabel).width;
-  const pillWidth = 24 + pillIcon + 12 + pillText + 24;
-  const pillHeight = 56;
-  const pillX = rtl ? LEFT : RIGHT - pillWidth;
-  const pillY = HEADER_TOP + (LOGO_SIZE - pillHeight) / 2;
-  roundedRect(ctx, pillX, pillY, pillWidth, pillHeight, pillHeight / 2);
-  ctx.fillStyle = typeColors.bg;
-  ctx.fill();
-  const pillIconX = rtl ? pillX + pillWidth - 24 - pillIcon : pillX + 24;
-  drawIcon(ctx, TYPE_ICONS[item.type], pillIconX, pillY + (pillHeight - pillIcon) / 2, pillIcon, typeColors.fg);
-  ctx.fillStyle = typeColors.fg;
-  ctx.textAlign = startAlign;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(labels.typeLabel, rtl ? pillIconX - 12 : pillIconX + pillIcon + 12, pillY + pillHeight / 2 + 1);
+  drawTypePill(ctx, item.type, labels.typeLabel, palette.types[item.type], rtl, HEADER_TOP + (LOGO_SIZE - 56) / 2, (width) =>
+    rtl ? LEFT : RIGHT - width,
+  );
 
   // Content, centred vertically in the box.
   const boxHeight = BOX_BOTTOM - BOX_TOP;

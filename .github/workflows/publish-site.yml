@@ -71,6 +71,24 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Share images for the channels (dist/share/today-en.png and so on, docs/setup.md section 9).
+      # A failure here must not stop the day's content from being published.
+      - name: Render share images
+        id: share
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-core
+          npm run share:render
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+          SHARE_TIME_ZONE: ${{ vars.SHARE_TIME_ZONE }}
+
+      - name: Report missing share images
+        if: steps.share.outcome == 'failure'
+        run: echo "::warning::The share images were not rendered; /share/ is missing from this deploy."
+
       - name: Prepare GitHub Pages site
         run: npm run pages:prepare
         env:

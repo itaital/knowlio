@@ -23,6 +23,7 @@
     "lint": "eslint .",
     "assets:icons": "node scripts/generateIcons.mjs",
     "assets:screenshots": "node scripts/captureScreenshots.mjs",
+    "share:render": "node scripts/renderShareImages.mjs",
     "pages:prepare": "node scripts/preparePages.mjs",
     "test": "npm run validate:content && npm run test:scripts && npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e"
   },
