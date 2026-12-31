@@ -66,7 +66,7 @@ export function validateBankData(data) {
 }
 
 // Picks `count` bank quotes for `date`:
-// - never a quote already used on any saved day,
+// - never a quote already used on any saved day, or on the blocklist (`blockedTexts`),
 // - never an author used within AUTHOR_COOLDOWN_DAYS before or after `date`,
 // - three different authors, from different fields when possible,
 // - each author's best-scored remaining quote (Wikiquote's best-known quotes first).
@@ -78,6 +78,7 @@ export function selectQuotes({
   bundles = [],
   keep = [],
   exclude = new Set(),
+  blockedTexts = new Set(),
   count = QUOTES_PER_DAY,
   cooldownDays = AUTHOR_COOLDOWN_DAYS,
   weightPower = AUTHOR_WEIGHT_POWER,
@@ -85,15 +86,16 @@ export function selectQuotes({
   const usedTexts = new Set(
     bundles.flatMap((bundle) => (bundle?.languages?.en?.quoteOfTheDay ?? []).map((quote) => normalizeKey(parseQuote(quote).text))),
   );
-  const blocked = authorsInCooldown(date, bundles, cooldownDays);
+  const cooling = authorsInCooldown(date, bundles, cooldownDays);
   const chosen = Array.from({ length: count }, (_, index) => keep[index] ?? null);
   const chosenAuthors = new Set(chosen.filter(Boolean).map((entry) => normalizeKey(entry.author)));
 
   const byAuthor = new Map();
   for (const quote of bank.quotes) {
     const author = normalizeKey(quote.author);
-    if (exclude.has(quote.id) || usedTexts.has(normalizeKey(quote.text))) continue;
-    if (blocked.has(author) || chosenAuthors.has(author)) continue;
+    const text = normalizeKey(quote.text);
+    if (exclude.has(quote.id) || usedTexts.has(text) || blockedTexts.has(text)) continue;
+    if (cooling.has(author) || chosenAuthors.has(author)) continue;
     if (!byAuthor.has(author)) byAuthor.set(author, []);
     byAuthor.get(author).push(quote);
   }
@@ -141,6 +143,15 @@ export function bankMismatch(quote, entry) {
   if (!entry) return 'is not in the quote bank';
   if (quote !== quoteString(entry)) return `must be exactly the bank quote "${quoteString(entry)}"`;
   return null;
+}
+
+// Bank quotes screened out by hand before they are ever picked. Matched by normalized text, so an entry
+// still applies after the bank is rebuilt with different punctuation, casing or author spelling.
+export const DEFAULT_BLOCKED_PATH = 'data/blockedQuotes.json';
+
+export function loadBlockedTexts(file = DEFAULT_BLOCKED_PATH) {
+  if (!fs.existsSync(file)) return new Set();
+  return new Set((readJson(file).quotes ?? []).map((entry) => normalizeKey(entry.text)));
 }
 
 // Bank quotes the AI review rejected (out of context, poor translation, ...). They are never picked again.

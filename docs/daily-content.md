@@ -70,7 +70,11 @@ node scripts/buildQuoteBank.mjs --pinned        # the exact revisions recorded i
 node --use-system-ca scripts/buildQuoteBank.mjs # behind a TLS-inspecting proxy
 ```
 
-To add people, add their Wikiquote page titles to `scripts/lib/quoteAuthors.mjs` and rebuild. With the 60-day author rule the current bank lasts about 1.7 years of daily pages; the generator fails with a clear message when no three authors are free, so add authors before then.
+To add people, add their Wikiquote page titles to `scripts/lib/quoteAuthors.mjs` and rebuild. With the 60-day author rule and the blocklist below, the current bank lasts about 13 months of daily pages; the generator fails with a clear message when no three authors are free, so add authors before then.
+
+### Blocklist
+
+`data/blockedQuotes.json` lists bank quotes screened out by hand, so they are never picked: out of context, political, religious, offensive, sexual, violent, about self-harm, no longer true, broken text, or likely to upset a general Israeli family audience. Each entry has `id`, `author`, `text`, `category` and `reason`. Entries are matched by normalized text (case and punctuation are ignored), so they still apply after the bank is rebuilt. Remove an entry to allow its quote again. A rebuild can add quotes that were never screened; review the new ones and add the bad ones to the list.
 
 ### License and attribution
 
@@ -100,7 +104,7 @@ Days with `"contentVersion": 2` (everything the generator writes now) must also 
 `npm run generate:content` (`scripts/generateDailyContent.mjs`):
 
 - finds missing dates from today through today + 7 in UTC and does nothing (and needs no API key) when none are missing
-- picks the day's 3 quotes from the quote bank: unused quotes, authors not used within 60 days before or after the date, three different authors from different fields when possible. The choice is deterministic for a date
+- picks the day's 3 quotes from the quote bank: unused quotes that are not on the blocklist, authors not used within 60 days before or after the date, three different authors from different fields when possible. The choice is deterministic for a date
 - picks the day's 5 fact categories, preferring those least used in the 10 days around the date, so topics rotate
 - asks Gemini to write only the biographies, the Hebrew quote translations (using an established translation when one exists) and the 5 facts. The generator writes the English quotes, author names, sources and categories itself, so the model cannot change them
 - writes one **draft** per day, then corrects that draft until it passes; it never throws a draft away and starts over:
@@ -111,7 +115,7 @@ Days with `"contentVersion": 2` (everything the generator writes now) must also 
 - writes a day only when it passed every rule and a review approved it (atomic write), then rebuilds `index.json`
 - fills the earliest missing days first, so a limit or outage never leaves today missing while later days are filled
 
-Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`, `--rejected=data/rejectedQuotes.json`, `--usage=data/geminiUsage.json`.
+Options: `--today=YYYY-MM-DD`, `--ahead=7`, `--dir=public/content`, `--provider=<path>`, `--bank=data/quoteBank.json`, `--rejected=data/rejectedQuotes.json`, `--blocked=data/blockedQuotes.json`, `--usage=data/geminiUsage.json`.
 
 ### When the run is red
 

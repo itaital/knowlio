@@ -19,8 +19,10 @@ import { DEFAULT_USAGE_PATH, createRequestBudget, parseDailyRequests } from './l
 import { findVarietyProblems, validateQualityBundle } from './lib/qualityRules.mjs';
 import {
   DEFAULT_BANK_PATH,
+  DEFAULT_BLOCKED_PATH,
   DEFAULT_REJECTED_PATH,
   addRejectedQuotes,
+  loadBlockedTexts,
   loadQuoteBank,
   loadRejectedQuotes,
   quoteSource,
@@ -185,11 +187,11 @@ const short = (list, count = 8) => list.slice(0, count).join('\n  - ');
 //                                   +-------------+
 // The draft is never thrown away and regenerated; later calls correct only what was flagged.
 async function produceDay(ctx, date) {
-  const { provider, quoteBank, saved, history, log, limits, state } = ctx;
+  const { provider, quoteBank, blockedTexts, saved, history, log, limits, state } = ctx;
   const categories = chooseCategories({ date, bundles: saved });
   const dayExcluded = new Set();
   const exclude = () => new Set([...rejectedIds(state.rejected), ...dayExcluded]);
-  let quotes = selectQuotes({ bank: quoteBank, date, bundles: saved, exclude: exclude() });
+  let quotes = selectQuotes({ bank: quoteBank, date, bundles: saved, exclude: exclude(), blockedTexts });
   // Only text and author: the citation (Wikiquote text) never reaches the model; assembleBundle adds it.
   const request = () => quotes.map((quote) => ({ text: quote.text, author: quote.author }));
 
@@ -275,7 +277,7 @@ async function produceDay(ctx, date) {
         );
         rejectedNow.forEach((quote) => dayExcluded.add(quote.id));
         const keep = quotes.map((quote, index) => (replace.includes(index) ? null : quote));
-        quotes = selectQuotes({ bank: quoteBank, date, bundles: saved, keep, exclude: exclude() });
+        quotes = selectQuotes({ bank: quoteBank, date, bundles: saved, keep, exclude: exclude(), blockedTexts });
         draft = assembleBundle({ date, raw: draft, quotes, categories });
         const swapped = replace.map(
           (index) =>
@@ -322,6 +324,7 @@ export async function runGenerator({
   bank,
   bankPath = DEFAULT_BANK_PATH,
   rejectedPath = DEFAULT_REJECTED_PATH,
+  blockedPath = DEFAULT_BLOCKED_PATH,
   maxCalls = MAX_CALLS_PER_RUN,
   maxDayCalls = MAX_CALLS_PER_DAY,
   maxReviews = MAX_REVIEWS_PER_DAY,
@@ -352,6 +355,7 @@ export async function runGenerator({
   const ctx = {
     provider,
     quoteBank: bank ?? loadQuoteBank(bankPath),
+    blockedTexts: loadBlockedTexts(blockedPath),
     saved,
     history: buildHistory(saved),
     log,
@@ -473,6 +477,7 @@ async function main() {
     provider,
     bankPath: args.bank ?? DEFAULT_BANK_PATH,
     rejectedPath: args.rejected ?? DEFAULT_REJECTED_PATH,
+    blockedPath: args.blocked ?? DEFAULT_BLOCKED_PATH,
   });
   if (missing.length) {
     const used = Object.entries(budget.snapshot().requests).map(([model, count]) => `${model} ${count}/${budget.limit}`);
