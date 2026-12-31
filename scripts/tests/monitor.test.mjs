@@ -4,8 +4,19 @@ import { MIN_DAYS_AHEAD, checkTargets, monitorTargets, reportToGitHub } from '..
 
 // Every test uses a stand-in for fetch: nothing here reaches the live sites or GitHub.
 const APP = '<!DOCTYPE html><html><body><div id="root"></div></body></html>';
-const PRIVACY = '<!DOCTYPE html><html><body><div id="root"><h1>Privacy policy</h1></div></body></html>';
+const CREDIT =
+  '<p><a href="https://en.wikiquote.org/">Wikiquote</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>';
+const PRIVACY = `<!DOCTYPE html><html><body><div id="root"><h1>Privacy policy</h1></div>${CREDIT}</body></html>`;
+const ROBOTS = 'User-agent: *\nAllow: /\n\nSitemap: https://knowlio.example/sitemap.xml\n';
 const day = (date) => JSON.stringify({ date, languages: { en: { quoteOfTheDay: ['"Hi" - A'] }, he: { quoteOfTheDay: ['"שלום" - א'] } } });
+const dayPath = (language, date) => `/${language}/day/${date}/`;
+const dayPage = (language, date) =>
+  `<!DOCTYPE html><html lang="${language}"><head><link rel="canonical" href="https://knowlio.example${dayPath(language, date)}"></head>` +
+  `<body><main id="day-page" data-date="${date}" data-lang="${language}"></main>${CREDIT}</body></html>`;
+const sitemap = (paths) =>
+  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths
+    .map((path) => `<url><loc>https://knowlio.example${path}</loc></url>`)
+    .join('')}</urlset>`;
 
 function addDays(date, days) {
   const [year, month, dayOfMonth] = date.split('-').map(Number);
@@ -17,6 +28,12 @@ function siteFiles(base, today, ahead) {
   const dates = Array.from({ length: ahead + 2 }, (_, index) => addDays(today, index - 1));
   const files = { [`${base}/`]: APP, [`${base}/privacy/`]: PRIVACY, [`${base}/content/index.json`]: JSON.stringify(dates) };
   for (const date of dates) files[`${base}/content/${date}.json`] = day(date);
+  // The static pages of the days that have begun, and the sitemap and robots.txt that list them.
+  const begun = dates.filter((date) => date <= today);
+  const pages = begun.flatMap((date) => ['en', 'he'].map((language) => [dayPath(language, date), dayPage(language, date)]));
+  Object.assign(files, Object.fromEntries(pages.map(([page, html]) => [`${base}${page}`, html])));
+  files[`${base}/robots.txt`] = ROBOTS;
+  files[`${base}/sitemap.xml`] = sitemap(['/', '/about/', '/privacy/', ...pages.map(([page]) => page)]);
   return files;
 }
 
