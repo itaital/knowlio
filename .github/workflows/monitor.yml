@@ -1,0 +1,49 @@
+name: Monitor
+
+# Checks the live sites every four hours (scripts/monitor.mjs, docs/hosting.md#monitoring): Firebase
+# Hosting and GitHub Pages serve the app, the privacy policy, today's content and the newest day, and
+# at least 3 days after today (UTC) are published. A problem opens one issue labeled "monitor" that
+# mentions the owner, so GitHub emails them; it is updated while the problem lasts and closed when
+# every check passes again.
+#
+# Repository settings used (optional, as in publish-site.yml):
+#   vars.SITE_URL    Public URL (default https://knowlio-app-97a42.web.app).
+#   vars.PAGES_MODE  "redirect": GitHub Pages only has to forward to SITE_URL.
+
+on:
+  schedule:
+    - cron: '40 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Not the "pages" group of the deploys: a check never waits for or delays a deploy.
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      # The check uses Node built-ins only: no npm install.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the live sites and report
+        run: node scripts/monitor.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          PAGES_MODE: ${{ vars.PAGES_MODE }}

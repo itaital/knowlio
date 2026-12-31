@@ -14,6 +14,7 @@ All GitHub settings below are in **itaital/knowlio > Settings > Secrets and vari
 | 6 | Daily push notifications (Firebase console, IAM roles) | variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`; optional `VITE_FIREBASE_APP_CHECK_SITE_KEY` (6.7) |
 | 7 | Deploy and test | - |
 | 8 | Later: Google Play listing | - |
+| 9 | Alerts: Dependabot and the site monitor | repository settings under **Code security**; nothing to add for the monitor |
 
 Why variables and not committed values: none of these values is secret (they all end up in the public JavaScript or HTML), but keeping them in repository variables means no code change is needed to set or change them, and a fork can use its own Firebase project. For local runs, copy [`.env.example`](../.env.example) to `.env.local` and fill in what you need.
 
@@ -183,3 +184,20 @@ Suggested **Data safety** answers, matching [the privacy policy](../i18n/pages/e
 The time zone stored with a notification subscription (for example `Asia/Jerusalem`) is used only to pick the send time. It is coarser than Play's "approximate location"; if you prefer to be conservative, also declare **Location > Approximate location** for **App functionality**, optional.
 
 Other store answers: no ads; target audience general (not designed for children); content rating questionnaire: reference/education, no user-generated content shared with others.
+
+## 9. Alerts: Dependabot and the site monitor
+
+Both report through GitHub, which emails you. Check that **[github.com/settings/notifications](https://github.com/settings/notifications)** sends **Participating, @mentions and custom** to **Email**, and that **Actions** notifications are on.
+
+**Dependabot.** [`.github/dependabot.yml`](../.github/dependabot.yml) already asks for weekly version updates (Mondays): npm in the root and in `tools/firebase`, and the GitHub Actions in `.github/workflows`. Minor and patch updates come as one pull request per folder, each major update on its own, at most 5 open at a time for the root (2 for the other two), and only for releases at least a week old. Every pull request runs **Validate**; merge it when it is green. Alerts and security fixes are repository settings only you can turn on:
+
+1. Open **itaital/knowlio > Settings > Code security** (older layout: **Code security and analysis**).
+2. Under **Dependabot**, enable **Dependabot alerts**, **Dependabot security updates** and **Grouped security updates**.
+3. Known vulnerabilities then appear under **Security > Dependabot** and are emailed to you; a security fix arrives as a pull request without waiting for the weekly run.
+
+Two known advisories are handled by hand:
+
+- `package.json` **overrides** `glob` to `^15.0.14` for `workbox-build` (the service-worker precache list; its latest version still asks for the vulnerable `glob` 11). It only calls `globSync` on the build output, and the precache list is identical with either version. Remove the override once `workbox-build` depends on a fixed `glob`.
+- `tools/firebase`: `firebase-tools` 16.0.1, the latest, depends on a vulnerable `glob` 14 (moderate: ignore-pattern and pattern-parsing issues). The CLI only runs in CI on this repository's own files, so they cannot be exploited here; an override was not applied because the Hosting upload lists files with `glob` and the deploy cannot be tested outside production. Dependabot proposes the fixed `firebase-tools` when it is released.
+
+**Site monitor.** [`monitor.yml`](../.github/workflows/monitor.yml) needs no setup: every four hours it checks both hosts and the content buffer, and opens an issue that mentions you when something is wrong. See [hosting.md](hosting.md#monitoring) for what it checks and how to read the issue. To try it, run **Actions > Monitor > Run workflow**.

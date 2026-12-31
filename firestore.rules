@@ -10,6 +10,7 @@ rules_version = '2';
 //   nextSendAt  when the sender next looks at this subscription (set to the creation time by the
 //               app, then managed by the sender with the Admin SDK, which bypasses these rules)
 //   lastSentDate  YYYY-MM-DD local date of the last notification (sender only)
+//   sendFailures, failingSince  failed sends in a row and when they started (sender only)
 service cloud.firestore {
   match /databases/{database}/documents {
     match /pushSubscriptions/{uid} {

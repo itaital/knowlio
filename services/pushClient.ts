@@ -96,12 +96,44 @@ async function messagingToken(app: FirebaseApp): Promise<string> {
   });
 }
 
-export async function subscribe({ language, timeZone }: { language: string; timeZone: string }): Promise<void> {
+async function deleteMessagingToken(app: FirebaseApp, registration: ServiceWorkerRegistration): Promise<void> {
+  // getToken first so the SDK uses this registration instead of looking for firebase-messaging-sw.js.
+  const messaging = getMessaging(app);
+  await getToken(messaging, { vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
+  await deleteToken(messaging);
+}
+
+// The next messagingToken() is a new token instead of the cached one.
+async function discardToken(app: FirebaseApp): Promise<void> {
+  if (USE_FIREBASE_EMULATORS) {
+    localStorage.removeItem(EMULATOR_TOKEN_KEY);
+    return;
+  }
+  try {
+    if (await isSupported()) await deleteMessagingToken(app, await serviceWorkerRegistration());
+  } catch (error) {
+    console.warn('Could not replace the push token', error);
+  }
+}
+
+// renewIfRemoved: the caller had a subscription. If its document is gone, the sender deleted it
+// because FCM refused the token or kept failing (scripts/sendDailyPush.mjs), so a new token is
+// stored instead of the same one again.
+export async function subscribe({
+  language,
+  timeZone,
+  renewIfRemoved = false,
+}: {
+  language: string;
+  timeZone: string;
+  renewIfRemoved?: boolean;
+}): Promise<void> {
   const { app, auth, db } = getServices();
   const user = await signedInUser(auth);
-  const token = await messagingToken(app);
   const ref = doc(db, SUBSCRIPTIONS_COLLECTION, user.uid);
   const existing = await getDoc(ref);
+  if (!existing.exists() && renewIfRemoved) await discardToken(app);
+  const token = await messagingToken(app);
   if (existing.exists()) {
     const data = existing.data();
     if (data.token === token && data.language === language && data.timeZone === timeZone) return;
@@ -128,10 +160,7 @@ async function removeBrowserSubscription(app: FirebaseApp): Promise<void> {
   if (!(await isSupported())) return;
   const registration = await serviceWorkerRegistration();
   if (Notification.permission === 'granted') {
-    // getToken first so the SDK uses this registration instead of looking for firebase-messaging-sw.js.
-    const messaging = getMessaging(app);
-    await getToken(messaging, { vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
-    await deleteToken(messaging);
+    await deleteMessagingToken(app, registration);
   } else {
     await (await registration.pushManager.getSubscription())?.unsubscribe();
   }

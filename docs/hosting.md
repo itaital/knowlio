@@ -36,6 +36,28 @@ The Validate workflow exercises the production build in a secure loopback contex
 
 After each deploy, `scripts/smokeCheck.mjs` fetches the live site and fails the run unless it serves the app shell, the privacy policy, `content/index.json`, today's day (UTC date) and the newest day. On Firebase it also checks that the live index already lists the newest day of the build that was just deployed, so a stale copy is noticed. It retries for about 90 seconds. Run it by hand with `npm run smoke -- --url=https://knowlio-app-97a42.web.app`.
 
+## Monitoring
+
+[`monitor.yml`](../.github/workflows/monitor.yml) runs [`scripts/monitor.mjs`](../scripts/monitor.mjs) every four hours (at minute 40, UTC) and on demand (**Actions > Monitor > Run workflow**). Between deploys it checks both hosts:
+
+- **Firebase Hosting** (`SITE_URL`, default `https://knowlio-app-97a42.web.app`) and **GitHub Pages** (`https://itaital.github.io/knowlio/`): the same checks as the live check above (app shell, privacy policy, `content/index.json`, today and the newest day), plus the **content buffer**: the 3 days after today (UTC) must all be published. The daily content run keeps about 7, so a shorter buffer means generation has been failing for several days, while there is still time to fix it.
+- After the cutover (`PAGES_MODE=redirect`), GitHub Pages only has to forward to `SITE_URL`.
+
+A host with a problem is checked again twice, a minute apart, so a short outage or a deploy in progress is not reported.
+
+**The issue.** When problems remain, the monitor opens one issue labeled `monitor`, titled "Site monitor: the live site has a problem". The issue @mentions the owner, so GitHub emails them. While the problems last it does not open another issue. When the list of problems changes, it updates the issue and adds a comment; when nothing changed it stays quiet. Once every check passes, it comments "All checks pass again" and closes the issue. The workflow run itself stays green when the report worked: the problems are in the issue and in the run summary. It fails only if the monitor cannot reach the GitHub API, and then GitHub emails the failed run instead. Only issues the monitor opened (a hidden marker in the body) are touched; a person can use the `monitor` label for other issues.
+
+Each line in the issue is `<host>: <check>: <details>`:
+
+| Check | Meaning | What to do |
+| --- | --- | --- |
+| `app shell`, `privacy policy` | The host does not serve the app (HTTP error, timeout, DNS or TLS error, or a page that is not Knowlio) | Check the [Firebase status](https://status.firebase.google.com/) or [GitHub status](https://www.githubstatus.com/) page, then the last **Deploy Site** / **Daily content** run. Re-run **Deploy Site** if a deploy failed |
+| `content index`, `today (<date>)`, `latest day (<date>)` | The live site lacks today's content or a listed day's file | If `public/content/` on `master` has the day, re-run **Deploy Site**; otherwise see the next row |
+| `content buffer: N days after <date> are published (<date> is missing)` | Daily content has not filled the coming days | Open the latest **Daily content** runs ([daily-content.md](daily-content.md): Gemini key, quota, overloaded model) and run it by hand |
+| `redirect` | GitHub Pages does not forward to `SITE_URL` after the cutover | Re-run **Deploy Site**; check `PAGES_MODE` and `SITE_URL` |
+
+Run the checks locally (prints only, no issue): `node scripts/monitor.mjs`. Behind a TLS-inspecting proxy add `--use-system-ca`.
+
 ## Repository settings
 
 All in **Settings > Secrets and variables > Actions**.

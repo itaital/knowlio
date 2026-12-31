@@ -17,6 +17,7 @@ import {
   dailyTopic,
   isInvalidTokenError,
   planDelivery,
+  planRetry,
 } from './lib/push.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,10 +121,18 @@ async function commitPage(db, writes) {
   return gone;
 }
 
+// Deletes the subscription unless the app has stored a new token since it was read.
+async function deleteIfSameToken(db, ref, token) {
+  await db.runTransaction(async (transaction) => {
+    const current = await transaction.get(ref);
+    if (current.exists && current.get('token') === token) transaction.delete(ref);
+  });
+}
+
 // Processes every due subscription. `db` is an Admin SDK Firestore, `messaging` anything with
 // sendEach(messages, dryRun). Returns counts (never tokens) for the log.
 export async function runDailyPush({ db, messaging, FieldValue, now = new Date(), contentDir, dryRun = false, log = console.log }) {
-  const stats = { due: 0, sent: 0, rescheduled: 0, deleted: 0, invalidTokens: 0, failed: 0, unsubscribed: 0, byLanguage: {} };
+  const stats = { due: 0, sent: 0, rescheduled: 0, deleted: 0, invalidTokens: 0, gaveUp: 0, failed: 0, unsubscribed: 0, byLanguage: {} };
   const topicFor = createTopicReader(contentDir);
   const collection = db.collection(SUBSCRIPTIONS_COLLECTION);
   let cursor = null;
@@ -149,7 +158,12 @@ export async function runDailyPush({ db, messaging, FieldValue, now = new Date()
         writes.push({ ref: doc.ref, patch: { nextSendAt: plan.nextSendAt } });
       } else {
         // Marked before sending: at most one notification per local day, even if a run is retried.
-        writes.push({ ref: doc.ref, patch: { lastSentDate: plan.localDate, nextSendAt: plan.nextSendAt } });
+        const patch = { lastSentDate: plan.localDate, nextSendAt: plan.nextSendAt };
+        // Earlier failures are forgotten once a send goes through (a failure below writes them again).
+        if (data.sendFailures !== undefined || data.failingSince !== undefined) {
+          Object.assign(patch, { sendFailures: FieldValue.delete(), failingSince: FieldValue.delete() });
+        }
+        writes.push({ ref: doc.ref, patch });
         const topic = await topicFor(plan.localDate, plan.language);
         deliveries.push({ doc, data, plan, message: buildMessage({ token: data.token, ...plan, topic }) });
       }
@@ -177,23 +191,26 @@ export async function runDailyPush({ db, messaging, FieldValue, now = new Date()
         }
         if (isInvalidTokenError(response.error)) {
           stats.invalidTokens++;
-          if (!dryRun) {
-            // Only if the app has not stored a new token meanwhile.
-            await db.runTransaction(async (transaction) => {
-              const current = await transaction.get(doc.ref);
-              if (current.exists && current.get('token') === data.token) transaction.delete(doc.ref);
-            });
-          }
+          // Only if the app has not stored a new token meanwhile.
+          if (!dryRun) await deleteIfSameToken(db, doc.ref, data.token);
           continue;
         }
-        // Temporary FCM problem: try again on the next hourly run (still inside the morning window).
+        const code = response.error?.code ?? 'unknown error';
+        const retry = planRetry(data, response.error, now, plan.nextSendAt);
+        if (retry.action === 'drop') {
+          stats.gaveUp++;
+          log(`Send failed (${code}); removing the subscription: ${retry.reason}.`);
+          if (!dryRun) await deleteIfSameToken(db, doc.ref, data.token);
+          continue;
+        }
         stats.failed++;
-        log(`Send failed (${response.error?.code ?? 'unknown error'}); will retry next run.`);
+        log(`Send failed (${code}, ${retry.sendFailures} in a row); will retry ${retry.nextSendAt === plan.nextSendAt ? 'tomorrow' : 'next run'}.`);
         if (!dryRun) {
           await updateIfExists(doc.ref, {
             lastSentDate: data.lastSentDate ?? FieldValue.delete(),
-            // Just after this run's cut-off, so the next run picks it up again.
-            nextSendAt: new Date(now.getTime() + 1000),
+            nextSendAt: retry.nextSendAt,
+            sendFailures: retry.sendFailures,
+            failingSince: retry.failingSince,
           });
         }
       }
@@ -244,7 +261,8 @@ async function main() {
   const stats = await runDailyPush({ ...firebase, now: options.now, contentDir: options.contentDir, dryRun: options.dryRun });
   console.log(
     `${options.dryRun ? '[dry run] ' : ''}Due: ${stats.due}, sent: ${stats.sent} ${JSON.stringify(stats.byLanguage)}, ` +
-      `rescheduled: ${stats.rescheduled}, removed invalid: ${stats.deleted + stats.invalidTokens}, failed: ${stats.failed}`,
+      `rescheduled: ${stats.rescheduled}, removed invalid: ${stats.deleted + stats.invalidTokens}, ` +
+      `removed after repeated failures: ${stats.gaveUp}, failed: ${stats.failed}`,
   );
   if (stats.failed > 0 && stats.sent === 0) process.exitCode = 1;
 }

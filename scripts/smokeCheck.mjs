@@ -5,12 +5,13 @@
 //
 // --dist compares with the build that was just deployed: the live index must contain its newest day,
 // so a stale CDN copy is noticed. The check retries for a while because a new release can take a
-// minute to reach every edge location.
+// minute to reach every edge location. scripts/monitor.mjs runs the same checks on a schedule.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const REQUEST_TIMEOUT_MS = 30_000;
 
 function parseArgs(argv) {
   const options = { url: '', dist: '', today: new Date().toISOString().slice(0, 10), attempts: 6, delayMs: 15_000 };
@@ -29,15 +30,25 @@ function parseArgs(argv) {
   return options;
 }
 
-async function get(url) {
-  const response = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, redirect: 'follow' });
+export async function get(url, fetchImpl = fetch) {
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      headers: { 'Cache-Control': 'no-cache' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    // fetch() only says "fetch failed"; the cause names the network error (DNS, TLS, refused).
+    throw new Error(`${url}: ${error.cause?.message ?? error.message}`);
+  }
   const body = await response.text();
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return body;
 }
 
-async function getJson(url) {
-  const body = await get(url);
+async function getJson(url, fetchImpl) {
+  const body = await get(url, fetchImpl);
   try {
     return JSON.parse(body);
   } catch {
@@ -45,16 +56,22 @@ async function getJson(url) {
   }
 }
 
-async function checkDay(baseUrl, date) {
-  const day = await getJson(`${baseUrl}/content/${date}.json`);
+async function checkDay(baseUrl, date, fetchImpl) {
+  const day = await getJson(`${baseUrl}/content/${date}.json`, fetchImpl);
   if (day?.date !== date) throw new Error(`content/${date}.json has date ${day?.date}`);
   for (const language of ['en', 'he']) {
     if (!day.languages?.[language]?.quoteOfTheDay?.length) throw new Error(`content/${date}.json has no ${language} quotes`);
   }
 }
 
-// Returns a list of problems (empty when the site is fine).
-export async function checkSite({ url, today, expectedLatest = '' }) {
+function addDays(date, days) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+// Returns a list of problems (empty when the site is fine). With minAhead, the days right after
+// `today` must be published for at least that many days in a row.
+export async function checkSite({ url, today, expectedLatest = '', minAhead = 0, fetch: fetchImpl = fetch }) {
   const problems = [];
   const attempt = async (label, check) => {
     try {
@@ -65,17 +82,17 @@ export async function checkSite({ url, today, expectedLatest = '' }) {
   };
 
   await attempt('app shell', async () => {
-    const html = await get(`${url}/`);
+    const html = await get(`${url}/`, fetchImpl);
     if (!html.includes('id="root"')) throw new Error('the page is not the Knowlio app');
   });
   await attempt('privacy policy', async () => {
-    const html = await get(`${url}/privacy/`);
+    const html = await get(`${url}/privacy/`, fetchImpl);
     if (!html.includes('Privacy policy')) throw new Error('the page has no privacy policy text');
   });
 
   let index = [];
   await attempt('content index', async () => {
-    const data = await getJson(`${url}/content/index.json`);
+    const data = await getJson(`${url}/content/index.json`, fetchImpl);
     if (!Array.isArray(data) || !data.every((date) => typeof date === 'string' && DATE_KEY.test(date))) {
       throw new Error('index.json is not a list of dates');
     }
@@ -88,9 +105,19 @@ export async function checkSite({ url, today, expectedLatest = '' }) {
   const latest = [...index].sort().at(-1);
   await attempt(`today (${today})`, async () => {
     if (!index.includes(today)) throw new Error(`not published; the newest day up to today is ${published.at(-1) ?? 'none'}`);
-    await checkDay(url, today);
+    await checkDay(url, today, fetchImpl);
   });
-  await attempt(`latest day (${latest})`, () => checkDay(url, latest));
+  await attempt(`latest day (${latest})`, () => checkDay(url, latest, fetchImpl));
+  if (minAhead > 0) {
+    await attempt('content buffer', async () => {
+      const listed = new Set(index);
+      let ahead = 0;
+      while (ahead < minAhead && listed.has(addDays(today, ahead + 1))) ahead++;
+      if (ahead < minAhead) {
+        throw new Error(`${ahead} days after ${today} are published (${addDays(today, ahead + 1)} is missing), expected at least ${minAhead}`);
+      }
+    });
+  }
   if (expectedLatest) {
     await attempt('deployed version', async () => {
       if (!index.includes(expectedLatest)) throw new Error(`the live index does not list ${expectedLatest} from this build yet`);

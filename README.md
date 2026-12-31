@@ -98,9 +98,9 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `scripts/generateDailyContent.mjs` | Fills missing days using an AI provider |
 | `scripts/lib/gemini.mjs` | The only module that talks to Gemini (replaceable) |
 | `scripts/validateContent.mjs`, `scripts/lib/content.mjs` | Content rules used by the generator, CI and `npm test` |
-| `scripts/tests/` | Offline tests for the generator, Gemini client, validator, push sender and smoke check |
+| `scripts/tests/` | Offline tests for the generator, Gemini client, validator, push sender, smoke check and monitor |
 | `scripts/sendDailyPush.mjs`, `scripts/lib/push.mjs` | Hourly push notification sender |
-| `scripts/smokeCheck.mjs` | Post-deploy check of the live site |
+| `scripts/smokeCheck.mjs`, `scripts/monitor.mjs` | Post-deploy check of the live site; scheduled check of both hosts that opens an issue ([hosting.md](docs/hosting.md#monitoring)) |
 | `scripts/generateIcons.mjs`, `scripts/captureScreenshots.mjs` | Regenerate icons, favicon, Open Graph image and store screenshots |
 | `scripts/preparePages.mjs` | Builds the GitHub Pages artifact (full app or redirect) |
 | `components/` | React UI (`ItemActions.tsx`: save, share, report; `Saved.tsx`; `SettingsDialog.tsx`; `LegalPage.tsx`) |
@@ -110,4 +110,4 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `service-worker.ts` | Offline cache, update flow and push notifications (Workbox) |
 | `firebase.json`, `firestore.rules`, `firestore.indexes.json` | Firebase Hosting, Firestore security rules and emulator settings |
 | `tests/` | `unit/` (Vitest in the browser), `e2e/` (Playwright), `rules/` and `emulator-e2e/` (Firebase emulators) |
-| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push), `publish-site.yml` (shared build, deploy and live check), `daily-push.yml` (hourly notifications), `validate.yml` |
+| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push), `publish-site.yml` (shared build, deploy and live check), `daily-push.yml` (hourly notifications), `monitor.yml` (live check every four hours), `validate.yml` |

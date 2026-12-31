@@ -10,6 +10,7 @@ import {
   localDateKey,
   nextSendTime,
   planDelivery,
+  planRetry,
 } from '../lib/push.mjs';
 import { createFakeMessaging, runDailyPush } from '../sendDailyPush.mjs';
 
@@ -67,6 +68,30 @@ test('only token errors count as invalid tokens', () => {
   assert.equal(isInvalidTokenError({ code: 'messaging/invalid-argument', message: 'The registration token is not valid' }), true);
   assert.equal(isInvalidTokenError({ code: 'messaging/invalid-argument', message: 'Invalid TTL' }), false);
   assert.equal(isInvalidTokenError({ code: 'messaging/internal-error' }), false);
+});
+
+test('a failing send is retried, but not for ever', () => {
+  const now = new Date('2026-12-25T06:30:00Z');
+  const tomorrow = new Date('2026-12-26T06:00:00Z');
+  const since = new Date('2026-12-23T06:30:00Z');
+  const busy = { code: 'messaging/server-unavailable' };
+  const refused = { code: 'messaging/third-party-auth-error' };
+
+  // Temporary errors: the next hourly run tries again.
+  assert.deepEqual(planRetry({}, busy, now, tomorrow), {
+    action: 'retry',
+    nextSendAt: new Date('2026-12-25T06:30:01Z'),
+    sendFailures: 1,
+    failingSince: now,
+  });
+  assert.equal(planRetry({ sendFailures: 8, failingSince: since }, busy, now, tomorrow).action, 'retry');
+  // Other errors would fail again within the hour: tomorrow's send tries again, the third in a row gives up.
+  assert.deepEqual(planRetry({}, refused, now, tomorrow), { action: 'retry', nextSendAt: tomorrow, sendFailures: 1, failingSince: now });
+  assert.deepEqual(planRetry({ sendFailures: 1, failingSince: since }, refused, now, tomorrow).sendFailures, 2);
+  assert.equal(planRetry({ sendFailures: 2, failingSince: { toDate: () => since } }, refused, now, tomorrow).action, 'drop');
+  assert.equal(planRetry({ sendFailures: 2, failingSince: since }, undefined, now, tomorrow).action, 'drop');
+  // Whatever the error: nothing delivered for a week.
+  assert.equal(planRetry({ sendFailures: 3, failingSince: new Date('2026-12-18T06:30:00Z') }, busy, now, tomorrow).action, 'drop');
 });
 
 // What the Admin SDK throws when update() finds no document (gRPC status 5).
@@ -165,6 +190,49 @@ test('runDailyPush sends due subscriptions, reschedules the rest and removes inv
   // A second run in the same hour sends nothing.
   const second = await runDailyPush({ db, messaging, FieldValue, now, contentDir: dir, log: () => {} });
   assert.equal(second.sent, 0);
+});
+
+test('a token FCM keeps refusing is removed after the third morning; a temporary failure is retried within the hour', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'knowlio-push-'));
+  const past = new Date('2026-12-24T00:00:00Z');
+  const subscription = (token) => ({ token, language: 'en', timeZone: 'Asia/Jerusalem', nextSendAt: past });
+  const { db, store, FieldValue } = fakeFirestore({ junk: subscription('junk'), flaky: subscription('flaky') });
+  let flakyFails = true;
+  const sent = [];
+  const messaging = {
+    async sendEach(messages) {
+      const fail = (message, code) => ({ success: false, error: Object.assign(new Error(message), { code }) });
+      return {
+        responses: messages.map(({ token }) => {
+          sent.push(token);
+          // A junk token FCM does not call an invalid registration token.
+          if (token === 'junk') return fail('Request contains an invalid argument.', 'messaging/invalid-argument');
+          return token === 'flaky' && flakyFails ? fail('busy', 'messaging/server-unavailable') : { success: true };
+        }),
+      };
+    },
+  };
+  const run = (now) => runDailyPush({ db, messaging, FieldValue, now: new Date(now), contentDir: dir, log: () => {} });
+
+  let stats = await run('2026-12-25T06:30:00Z'); // 08:30 in Jerusalem
+  assert.deepEqual([stats.sent, stats.failed], [0, 2]);
+  assert.equal(store.get('junk').nextSendAt.toISOString(), '2026-12-26T06:00:00.000Z');
+  assert.equal(store.get('junk').lastSentDate, undefined);
+  assert.equal(store.get('flaky').sendFailures, 1);
+
+  flakyFails = false;
+  stats = await run('2026-12-25T07:30:00Z');
+  assert.deepEqual([stats.due, stats.sent, stats.failed], [1, 1, 0]);
+  assert.equal(store.get('flaky').sendFailures, undefined);
+  assert.equal(store.get('flaky').failingSince, undefined);
+
+  stats = await run('2026-12-26T06:30:00Z');
+  assert.deepEqual([stats.sent, stats.failed, store.get('junk').sendFailures], [1, 1, 2]);
+  stats = await run('2026-12-27T06:30:00Z');
+  assert.deepEqual([stats.sent, stats.failed, stats.gaveUp], [1, 0, 1]);
+  assert.equal(store.has('junk'), false);
+  assert.equal(sent.filter((token) => token === 'junk').length, 3);
+  assert.equal(store.get('flaky').lastSentDate, '2026-12-27');
 });
 
 test('a subscription deleted during a run is skipped instead of stopping the run', async () => {
