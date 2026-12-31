@@ -143,6 +143,28 @@ async function openStoreApp(browser, baseUrl, date, lang, theme) {
     },
     { lang, theme, streak: STORE_STREAK, today: localDateKey(new Date()) },
   );
+  // Phones usually have an English and a Hebrew voice, so the Listen button shows; the browser used
+  // here may have neither. A silent stand-in engine with both voices (nothing is ever spoken).
+  await context.addInitScript(() => {
+    const voices = ['en-US', 'he-IL'].map((lang) => ({ name: `Voice ${lang}`, lang, localService: true, default: false, voiceURI: lang }));
+    const engine = {
+      getVoices: () => voices,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      speaking: false,
+      pending: false,
+      paused: false,
+      speak: () => {},
+      cancel: () => {},
+    };
+    class Utterance {
+      constructor(text) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(globalThis, 'speechSynthesis', { configurable: true, value: engine });
+    Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', { configurable: true, value: Utterance });
+  });
   const page = await context.newPage();
   await page.goto(`${baseUrl}?date=${date}`, { waitUntil: 'networkidle' });
   await page.getByTestId('day-heading').waitFor();

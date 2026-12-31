@@ -140,7 +140,7 @@ Play Console lets you add a short description for each image (up to 140 characte
 | File | English | Hebrew |
 |---|---|---|
 | feature-graphic | Knowlio: 3 minutes a day. 3 quotes, 3 people, 5 facts, in English and Hebrew. | Knowlio: 3 דקות ביום. 3 ציטוטים, 3 דמויות, 5 עובדות, בעברית ובאנגלית. |
-| 01-today | Today's page opens with the date and the quotes of the day, each with its source. | העמוד של היום נפתח בתאריך ובציטוטים היומיים, ולכל ציטוט קישור למקור. |
+| 01-today | Today's page opens with the date, a Listen button and the quotes of the day, each with its source. | העמוד של היום נפתח בתאריך, בכפתור האזנה ובציטוטים היומיים, ולכל ציטוט קישור למקור. |
 | 02-facts | The facts section: five interesting facts, each with a heading and a short explanation. | פינת הידע: חמש עובדות מעניינות, לכל אחת כותרת והסבר קצר. |
 | 03-people | Who were they: a short bio of each person quoted today. | מי הם היו: ביוגרפיה קצרה על כל אחד מהאנשים שצוטטו היום. |
 | 04-saved | The Saved page with a saved quote and fact, grouped by date. | עמוד השמורים עם ציטוט ועובדה ששמרו, מסודרים לפי תאריך. |
