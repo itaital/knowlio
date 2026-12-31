@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getContentForDate } from '../services/factsService';
+import { getContentForDate, scheduleSaveForOffline } from '../services/factsService';
 import type { DailyQuoteBundle } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDayHeading, formatHebrewCalendarDate } from '../i18n/languages';
@@ -71,6 +71,9 @@ const Home: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }) =>
   useEffect(() => {
     fetchTodayBundle();
   }, [fetchTodayBundle]);
+
+  // Once a day is shown, save the list of days and the next days for offline use, when idle.
+  useEffect(() => (bundle ? scheduleSaveForOffline() : undefined), [bundle]);
 
   const content = bundle?.languages[language];
   const direction = locale.dir;

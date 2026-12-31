@@ -31,7 +31,7 @@ Success means readers come back every day (the app shows a daily streak) and tru
 
 ## Operating Context
 
-- A morning ritual on a phone: open, read the three sections, close. Often installed to the home screen; works offline for days already opened.
+- A morning ritual on a phone: open, read the three sections, close. Often installed to the home screen; works offline for days already opened and the next two days.
 - Content is generated daily by a Gemini pipeline in GitHub Actions and committed as static JSON (`public/content/YYYY-MM-DD.json`). The app never calls an AI service.
 - If today's file is not published yet, the app shows the latest earlier day with a note. History lists earlier days.
 - An optional push notification at about 8 AM local time invites the reader back.

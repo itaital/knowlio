@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type ContentItem, parseQuote, quoteItems, quoted, safeSourceUrl, splitBio } from '../../services/contentItems';
+import { getContentForDate, listPublishedDates, saveForOffline } from '../../services/factsService';
 import { favoritesStore, sortFavorites, toggleFavorite } from '../../services/favorites';
 import { formatDayHeading, formatHebrewCalendarDate, hebrewNumeral } from '../../i18n/translate';
 import { buildFormReportUrl, buildReportUrl, reportFields, truncateText } from '../../services/report';
@@ -8,7 +9,7 @@ import { CARD_HEIGHT, CARD_WIDTH, createShareCard, drawShareCard, logoBox } from
 import { nextStreak, parseStreak } from '../../services/streak';
 import { applyTextSize } from '../../services/textSize';
 import { applyTheme } from '../../services/theme';
-import { makeDay } from './fixtures';
+import { makeDay, mockContent } from './fixtures';
 
 const FORM =
   'https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=pp_url&entry.1=DATE&entry.2=LANGUAGE&entry.3=Type&entry.4=TEXT';
@@ -22,6 +23,44 @@ const item = (overrides: Partial<ContentItem> = {}): ContentItem => ({
   text: 'Imagination is the discovering faculty.',
   author: 'Ada Lovelace',
   ...overrides,
+});
+
+describe('saving for offline', () => {
+  const days = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].map((date) => makeDay(date));
+  const requested = (fetch: ReturnType<typeof mockContent>) =>
+    fetch.mock.calls.map(([input]) => String(input).split('/content/')[1]);
+
+  test('saves the list of days and the next two published days', async () => {
+    const fetch = mockContent(days);
+    await saveForOffline('2026-12-24');
+
+    expect(requested(fetch)).toEqual(['index.json', '2026-12-25.json', '2026-12-26.json']);
+    expect(JSON.parse(localStorage.getItem('knowlio-content-index') ?? '[]')).toEqual(days.map((day) => day.date));
+    expect(JSON.parse(localStorage.getItem('knowlio-content:2026-12-26') ?? 'null')).toEqual(days[3]);
+  });
+
+  test('asks only for published days, and saved days ahead stay hidden until their date', async () => {
+    const fetch = mockContent(days);
+    await saveForOffline('2026-12-25');
+    // 2026-12-27 is not in the list of days.
+    expect(requested(fetch)).toEqual(['index.json', '2026-12-26.json']);
+
+    fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    expect((await listPublishedDates('2026-12-25')).dates).toEqual(['2026-12-25', '2026-12-24', '2026-12-23']);
+    // A day that is not saved is not replaced by the saved day after it.
+    await expect(getContentForDate('2026-12-25')).rejects.toThrow('Failed to fetch');
+    expect(await getContentForDate('2026-12-26')).toMatchObject({ date: '2026-12-26', isLatestAvailable: false });
+  });
+
+  test('saves nothing when the download fails or is cancelled', async () => {
+    const fetch = mockContent(days);
+    const cancelled = new AbortController();
+    cancelled.abort();
+    await saveForOffline('2026-12-24', cancelled.signal);
+    fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    await saveForOffline('2026-12-24');
+    expect(localStorage.length).toBe(0);
+  });
 });
 
 describe('streak', () => {

@@ -194,7 +194,7 @@ Scheduled runs happen daily at 09:15 and 17:15 UTC, after the quota resets at mi
 
 - **Today**: fetches `content/<local date>.json`. If that file is missing it shows the latest earlier day with a "latest available" note (English and Hebrew) instead of an error.
 - **History**: reads `index.json` and lists only dates up to today, so pre-generated future days stay hidden.
-- **Offline**: successful fetches are cached in `localStorage`, and the service worker serves `content/*.json` network first, then from its cache.
+- **Offline**: successful fetches are cached in `localStorage`, and the service worker serves `content/*.json` network first, then from its cache. Once Today is shown online, the app also saves `index.json` and the next two published days while the browser is idle, so the next morning opens offline and History lists every published day; days ahead stay hidden until their date.
 - **Preview**: `?date=YYYY-MM-DD` shows that day (and History up to that day).
 
 ## Replacing Gemini

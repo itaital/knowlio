@@ -1,3 +1,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Keyboard focus: the Bright Indigo ring from DESIGN.md instead of the browser default. 2px away from
+   the control, so it sits on the surrounding surface (at least 3:1 on white, slate and the toast). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid theme('colors.indigo.500');
+    outline-offset: 2px;
+  }
+}

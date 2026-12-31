@@ -1,11 +1,13 @@
 import type { DailyQuoteBundle } from '../types';
-import { isDateKey } from './dateUtils';
+import { addDays, getLocalDateKey, isDateKey } from './dateUtils';
 
 const CONTENT_URL = `${import.meta.env.BASE_URL}content/`;
 const BUNDLE_PREFIX = 'knowlio-content:';
 const INDEX_KEY = 'knowlio-content-index';
 const MAX_CACHED_DAYS = 90;
 const MAX_FALLBACK_TRIES = 3;
+// Days are published ahead of time; this many upcoming days are saved for offline use.
+const PREFETCH_DAYS = 2;
 
 export interface ContentForDate {
   bundle: DailyQuoteBundle;
@@ -20,10 +22,11 @@ function isBundle(value: unknown): value is DailyQuoteBundle {
 }
 
 // undefined means "not published" (404, or something that is not JSON); other failures throw.
-async function fetchJson(file: string): Promise<unknown | undefined> {
+async function fetchJson(file: string, signal?: AbortSignal): Promise<unknown | undefined> {
   const response = await fetch(`${CONTENT_URL}${file}`, {
     cache: 'no-cache',
     headers: { Accept: 'application/json' },
+    signal,
   });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`Failed to load ${file}: HTTP ${response.status}`);
@@ -97,23 +100,29 @@ export async function getBundle(date: string): Promise<DailyQuoteBundle | null> 
   }
 }
 
+// Every published day in content/index.json, including days ahead of today, also saved on this
+// device so History can list them offline. undefined when the file is not a list; throws when it
+// cannot be downloaded.
+async function fetchIndex(signal?: AbortSignal): Promise<string[] | undefined> {
+  const data = await fetchJson('index.json', signal);
+  if (!Array.isArray(data)) return undefined;
+  const dates = data.filter(isDateKey);
+  if (signal?.aborted) return dates;
+  try {
+    localStorage.setItem(INDEX_KEY, JSON.stringify(dates));
+  } catch (e) {
+    console.error('Failed to cache content index', e);
+  }
+  return dates;
+}
+
 // Published dates up to and including `upTo`, newest first. Future pre-generated days stay hidden.
 // `failed` is true when the list could not be downloaded (the dates then come from this device).
 export async function listPublishedDates(upTo: string): Promise<{ dates: string[]; failed: boolean }> {
   let dates: string[];
   let failed = false;
   try {
-    const data = await fetchJson('index.json');
-    if (Array.isArray(data)) {
-      dates = data.filter(isDateKey);
-      try {
-        localStorage.setItem(INDEX_KEY, JSON.stringify(dates));
-      } catch (e) {
-        console.error('Failed to cache content index', e);
-      }
-    } else {
-      dates = readCachedIndex();
-    }
+    dates = (await fetchIndex()) ?? readCachedIndex();
   } catch {
     failed = true;
     dates = [...readCachedIndex(), ...listCachedBundleDates()];
@@ -154,4 +163,49 @@ export async function getContentForDate(date: string): Promise<ContentForDate | 
 
   if (failure) throw failure;
   return null;
+}
+
+// Saves what the app needs offline: the list of days (for History) and the next published days,
+// so a reader who opens the app after midnight without a connection still gets the new day.
+// Upcoming days are only stored: like every saved day they stay hidden until their date, because
+// listPublishedDates and getContentForDate only use days up to the date they are asked for.
+// Requests go through the service worker, which also keeps them in its "knowlio-content" cache.
+export async function saveForOffline(today: string, signal?: AbortSignal): Promise<void> {
+  let published: string[] | undefined;
+  try {
+    published = await fetchIndex(signal);
+  } catch {
+    return;
+  }
+  for (let offset = 1; offset <= PREFETCH_DAYS; offset++) {
+    const date = addDays(today, offset);
+    if (signal?.aborted) return;
+    if (!published?.includes(date)) continue;
+    try {
+      const data = await fetchJson(`${date}.json`, signal);
+      if (!signal?.aborted && isBundle(data)) cacheBundle(date, data);
+    } catch {
+      // Not saved this time; the next visit online tries again.
+    }
+  }
+}
+
+// Runs saveForOffline when the browser is idle, so it never delays the page being shown.
+// Returns a function that cancels it (e.g. when the page goes away).
+export function scheduleSaveForOffline(today = getLocalDateKey()): () => void {
+  if (!navigator.onLine) return () => undefined;
+  const controller = new AbortController();
+  const run = () => void saveForOffline(today, controller.signal);
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(run, { timeout: 5000 });
+    return () => {
+      window.cancelIdleCallback(handle);
+      controller.abort();
+    };
+  }
+  const handle = window.setTimeout(run, 1000);
+  return () => {
+    window.clearTimeout(handle);
+    controller.abort();
+  };
 }

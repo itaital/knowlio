@@ -6,7 +6,7 @@ The site is static. Daily content is not in a database: a scheduled GitHub Actio
 
 ## Features
 
-- **Today and History**: today's page in the user's local date (with the weekday, and the Hebrew-calendar date in Hebrew), or the latest published day with a note; earlier days in History, with previous/next day buttons. Offline, a day that was never opened points to History and Saved.
+- **Today and History**: today's page in the user's local date (with the weekday, and the Hebrew-calendar date in Hebrew), or the latest published day with a note; earlier days in History, with previous/next day buttons. The next two days are saved ahead of time, so the next morning opens offline too. Offline, a day that was never opened points to History and Saved.
 - **Saved**: a heart on every quote, fact and person keeps it (with its date and language) on the device. Removing one offers Undo.
 - **Share as image**: from the "⋯" menu on every item, a branded picture of one item (app icon, language, right-to-left and dark mode aware) through the phone's share sheet, or downloaded with the text copied. The "Share" button in the quotes card shares all of today's quotes as text.
 - **Report a mistake**: in the "⋯" menu on every item; opens a pre-filled Google Form (or a GitHub issue until the form is set up).

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useToast } from '../components/Toast';
-import { useI18n } from '../i18n/I18nProvider';
 import { getPreferredLanguage } from '../i18n/languages';
 import {
   type PushAvailability,
@@ -23,7 +22,6 @@ export interface PushControls {
 
 // Shared by the notification banner and the settings dialog; results are reported as toasts.
 export function usePushControls(): PushControls {
-  const { t } = useI18n();
   const { showToast } = useToast();
   const state = usePushState();
   const [availability] = useState(getPushAvailability);
@@ -36,9 +34,9 @@ export function usePushControls(): PushControls {
       // enablePush asks for the permission right away, while the click still counts as a user gesture.
       const result = await enablePush(getPreferredLanguage());
       setPermission(notificationPermission());
-      if (result === 'on') showToast(t('notifications.enabled'));
-      else if (result === 'denied') showToast(t('notifications.denied'));
-      else if (result === 'error') showToast(t('notifications.error'));
+      if (result === 'on') showToast('notifications.enabled');
+      else if (result === 'denied') showToast('notifications.denied');
+      else if (result === 'error') showToast('notifications.error');
     } finally {
       setBusy(false);
     }
@@ -47,7 +45,7 @@ export function usePushControls(): PushControls {
   const disable = async () => {
     setBusy(true);
     try {
-      showToast((await disablePush()) ? t('notifications.disabled') : t('notifications.error'));
+      showToast((await disablePush()) ? 'notifications.disabled' : 'notifications.error');
     } finally {
       setBusy(false);
     }

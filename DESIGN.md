@@ -163,7 +163,7 @@ A cool slate neutral scale carries the page; indigo is the voice of the product,
 
 ### Primary
 - **Knowlio Indigo** (`indigo-primary`): the active nav pill, primary buttons (Refresh, Update, Enable, notification switch on), the light-theme browser `theme-color` (dark theme uses `night`), the app icon tile (also the header logo and the share image's logo) and the share card accent. Hover deepens to **Deep Indigo** (`indigo-primary-deep`), which is also the light-mode link color.
-- **Bright Indigo** (`indigo-bright`): focus rings, the loading spinner and the quote-card icon.
+- **Bright Indigo** (`indigo-bright`): focus rings, the loading spinner and the quote-card icon. The focus ring replaces the browser's outline on every control on keyboard focus (`:focus-visible`): 2px solid, 2px away from the control, in both themes (at least 3:1 on every surface, including the toast).
 - **Indigo washes** (`indigo-wash`, `indigo-tint`, `indigo-rule`): the quote icon disc, the notification banner, the "latest available" and "other language" notes, and the vertical rule beside each quote. In dark mode the rule is `indigo-rule-dark` and accents move to `indigo-soft` / `indigo-mist`.
 
 ### Secondary
@@ -215,7 +215,7 @@ A single centered column on a paper background. The header is sticky, translucen
 
 The main area pads 16px, 24px from 640px, 32px from 768px. Every page column (Today, History, Saved, the legal pages and the notification banner) is capped at 768px and centered. Today opens with the day heading and ends with a short sign-off and the streak (a neutral "That's all for this day." when an earlier day is shown because today's is not published yet). History opens with its page heading and on today, then centers its date row (previous day, date select, next day) at 448px. Cards stack with 24px gaps. Inside cards, sections are separated by 16-24px and hairline dividers. Item actions sit at the end of each item: an optional "Source" link pushed to the start, then save and the "⋯" menu (share as image, report a mistake).
 
-Toasts sit 96px above the bottom edge and can carry one action (Undo after removing a saved item). A toast stays while the pointer is over it or focus is in it. When removing an item in Saved takes its heart away, focus moves to Undo, and Undo puts focus back on the restored item. The update prompt is a 448px card pinned 16px from the bottom, with 44px buttons. Standalone text links (footer and Settings About/Privacy, Saved's "Switch to …") are 44px tall targets; only links inside sentences stay text-height.
+Toasts sit 96px above the bottom edge and can carry one action (Undo after removing a saved item). An open toast follows a language switch. A toast stays while the pointer is over it or focus is in it. When removing an item in Saved takes its heart away, focus moves to Undo, and Undo puts focus back on the restored item. The update prompt is a 448px card pinned 16px from the bottom, with 44px buttons. Standalone text links (footer and Settings About/Privacy, Saved's "Switch to …") are 44px tall targets; only links inside sentences stay text-height.
 
 ## Elevation & Depth
 
