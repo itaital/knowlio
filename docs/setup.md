@@ -195,4 +195,9 @@ Both report through GitHub, which emails you. Check that **[github.com/settings/
 2. Under **Dependabot**, enable **Dependabot alerts**, **Dependabot security updates** and **Grouped security updates**.
 3. Known vulnerabilities then appear under **Security > Dependabot** and are emailed to you; a security fix arrives as a pull request without waiting for the weekly run.
 
+Two known advisories are handled by hand:
+
+- `package.json` **overrides** `glob` to `^15.0.14` for `workbox-build` (the service-worker precache list; its latest version still asks for the vulnerable `glob` 11). It only calls `globSync` on the build output, and the precache list is identical with either version. Remove the override once `workbox-build` depends on a fixed `glob`.
+- `tools/firebase`: `firebase-tools` 16.0.1, the latest, depends on a vulnerable `glob` 14 (moderate: ignore-pattern and pattern-parsing issues). The CLI only runs in CI on this repository's own files, so they cannot be exploited here; an override was not applied because the Hosting upload lists files with `glob` and the deploy cannot be tested outside production. Dependabot proposes the fixed `firebase-tools` when it is released.
+
 **Site monitor.** [`monitor.yml`](../.github/workflows/monitor.yml) needs no setup: every four hours it checks both hosts and the content buffer, and opens an issue that mentions you when something is wrong. See [hosting.md](hosting.md#monitoring) for what it checks and how to read the issue. To try it, run **Actions > Monitor > Run workflow**.
