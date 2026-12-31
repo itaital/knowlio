@@ -5,7 +5,7 @@
     "en": {
       "quoteOfTheDay": [
         "I wish to write such rhymes as shall not suggest a restraint, but contrariwise the wildest freedom. - Ralph Waldo Emerson",
-        "The subject may appear an insignificant one, but we shall see that it possesses some interest; and the maxim \"de minimis lex non curat,\" does not apply to science. - Charles Darwin",
+        "Science consists in grouping facts so that general laws or conclusions may be drawn from them. - Charles Darwin",
         "The sad truth of the matter is that most evil is done by people who never made up their minds to be or do either evil or good. - Hannah Arendt"
       ],
       "whoWereThey": [
@@ -45,7 +45,7 @@
         },
         {
           "title": "Africa Spans All Four of Earth's Hemispheres",
-          "text": "Africa is the only continent that extends into all four of Earth's hemispheres: Northern, Southern, Eastern, and Western. Both the Equator and the Prime Meridian pass across African land, with the Equator crossing near the center of the continent and the Prime Meridian cutting through West Africa. Their intersection lies offshore in the Gulf of Guinea.",
+          "text": "Africa extends into all four of Earth's hemispheres: Northern, Southern, Eastern, and Western. It is the only continent crossed by both the Equator and the Prime Meridian, with the Equator crossing near the center of the continent and the Prime Meridian cutting through West Africa. Their intersection lies offshore in the Gulf of Guinea.",
           "category": "geography"
         }
       ],
@@ -57,9 +57,9 @@
           "url": "https://en.wikiquote.org/wiki/Ralph_Waldo_Emerson"
         },
         {
-          "id": "6d2ce7404eca",
+          "id": "08fe15e69fd3",
           "author": "Charles Darwin",
-          "source": "The Formation of Vegetable Mould through the Action of Worms (1881); Introduction, p. 2.",
+          "source": "Autobiography (1958); page 70",
           "url": "https://en.wikiquote.org/wiki/Charles_Darwin"
         },
         {
@@ -73,7 +73,7 @@
     "he": {
       "quoteOfTheDay": [
         "אני מבקש לכתוב חרוזים שלא ירמזו על הגבלה, אלא להפך, על החופש הפרוע ביותר. - ראלף וולדו אמרסון",
-        "הנושא עשוי להיראות חסר חשיבות, אך נראה כי יש בו עניין מסוים; והכלל \"החוק אינו עוסק בזוטות\" אינו חל על המדע. - צ'ארלס דרווין",
+        "המדע הוא קיבוץ עובדות כך שאפשר להסיק מהן חוקים כלליים או מסקנות. - צ'ארלס דרווין",
         "האמת העצובה היא שרוב הרוע נעשה בידי אנשים שמעולם לא החליטו אם להיות או לעשות רע או טוב. - חנה ארנדט"
       ],
       "whoWereThey": [
@@ -97,8 +97,8 @@
           "category": "space"
         },
         {
-          "title": "ללוטרות הים יש הפרווה הצפופה מבין היונקים",
-          "text": "בניגוד לכלבי ים וללווייתנים, ללוטרות הים אין שכבת שומן עבה המבודדת אותן במי האוקיינוס השקט הקרים. במקומה הן מסתמכות על הפרווה הצפופה ביותר בקרב היונקים, הכוללת עד כ-155 אלף שערות בכל סנטימטר רבוע. הפרווה העבה לוכדת שכבת אוויר צמוד לעורן, ובכך שומרת על גופן יבש וחמים.",
+          "title": "ללוטרות הים הפרווה הצפופה ביותר מבין היונקים",
+          "text": "בניגוד לכלבי ים וללווייתנים, ללוטרות הים אין שכבת שומן עבה המבודדת אותן במי האוקיינוס השקט הקרים. במקומה הן מסתמכות על הפרווה הצפופה ביותר בקרב היונקים, הכוללת עד כ-155 אלף שערות בכל סנטימטר רבוע. הפרווה העבה לוכדת שכבת אוויר הצמודה לעורן, ובכך שומרת על גופן יבש וחמים.",
           "category": "nature"
         },
         {
@@ -113,7 +113,7 @@
         },
         {
           "title": "אפריקה שוכנת בכל ארבעת חצאי כדור הארץ",
-          "text": "אפריקה היא היבשת היחידה המשתרעת על פני כל ארבעת חצאי כדור הארץ: הצפוני, הדרומי, המזרחי והמערבי. גם קו המשווה וגם קו גריניץ' עוברים בשטח היבשת, כאשר קו המשווה חוצה את מרכז אפריקה וקו גריניץ' עובר דרך מערב היבשת. נקודת המפגש ביניהם נמצאת מול החוף, במימי מפרץ גינאה.",
+          "text": "אפריקה משתרעת על פני כל ארבעת חצאי כדור הארץ: הצפוני, הדרומי, המזרחי והמערבי. זו היבשת היחידה שגם קו המשווה וגם קו גריניץ' חוצים את שטחה: קו המשווה חוצה את מרכז אפריקה, וקו גריניץ' עובר דרך מערב היבשת. נקודת המפגש ביניהם נמצאת מול החוף, במימי מפרץ גינאה.",
           "category": "geography"
         }
       ],
@@ -125,9 +125,9 @@
           "url": "https://en.wikiquote.org/wiki/Ralph_Waldo_Emerson"
         },
         {
-          "id": "6d2ce7404eca",
+          "id": "08fe15e69fd3",
           "author": "Charles Darwin",
-          "source": "The Formation of Vegetable Mould through the Action of Worms (1881); Introduction, p. 2.",
+          "source": "Autobiography (1958); page 70",
           "url": "https://en.wikiquote.org/wiki/Charles_Darwin"
         },
         {

@@ -5,7 +5,7 @@
     "en": {
       "quoteOfTheDay": [
         "Optimism is the faith that leads to achievement; nothing can be done without hope. - Helen Keller",
-        "A sensible man should not demand of me, or hope that when we mention a subject, we shall make a complete exposition of it. - Maimonides",
+        "The more necessary a thing is for living beings, the more easily it is found and the cheaper it is; the less necessary it is, the rarer and dearer it is. - Maimonides",
         "Genius, all over the world, stands hand in hand, and one shock of recognition runs the whole circle round. - Herman Melville"
       ],
       "whoWereThey": [
@@ -57,9 +57,9 @@
           "url": "https://en.wikiquote.org/wiki/Helen_Keller"
         },
         {
-          "id": "57c4f063015c",
+          "id": "7c03ab88eb43",
           "author": "Maimonides",
-          "source": "Guide for the Perplexed (c. 1190), Introduction",
+          "source": "Guide for the Perplexed (c. 1190), Part III; Ch.12",
           "url": "https://en.wikiquote.org/wiki/Maimonides"
         },
         {
@@ -73,13 +73,13 @@
     "he": {
       "quoteOfTheDay": [
         "אופטימיות היא האמונה המובילה להישגים; אי אפשר לעשות דבר ללא תקווה. - הלן קלר",
-        "אל לאדם נבון לדרוש ממני, או לקוות, שכאשר נזכיר נושא כלשהו נציג ביאור מלא שלו. - הרמב\"ם",
-        "הגאונות בכל רחבי העולם עומדת שלובת ידיים, וזרם אחד של הכרה עובר במעגל כולו. - הרמן מלוויל"
+        "ככל שדבר נחוץ יותר ליצורים החיים, כך קל יותר למצוא אותו והוא זול יותר; וככל שהוא נחוץ פחות, כך הוא נדיר ויקר יותר. - הרמב\"ם",
+        "הגאונות, בכל רחבי העולם, עומדת יד ביד, וזרם אחד של הכרה עובר לאורך המעגל כולו. - הרמן מלוויל"
       ],
       "whoWereThey": [
         {
           "name": "הלן קלר",
-          "bio": "הלן קלר הייתה סופרת, מחנכת ופעילה אמריקאית למען זכויות אנשים עם מוגבלות, שחיה בשנים 1880 עד 1968. לאחר שאיבדה את ראייתה ושמיעתה בילדותה, למדה לתקשר בעזרת מורתה אן סאליבן והפכה למרצה ולמחברת מוכרת."
+          "bio": "הלן קלר הייתה סופרת, מחנכת ופעילה אמריקאית למען זכויות אנשים עם מוגבלות, שחיה בשנים 1880 עד 1968. לאחר שאיבדה את ראייתה ושמיעתה בינקותה, למדה לתקשר בעזרת מורתה אן סאליבן והפכה למרצה ולמחברת מוכרת."
         },
         {
           "name": "הרמב\"ם",
@@ -125,9 +125,9 @@
           "url": "https://en.wikiquote.org/wiki/Helen_Keller"
         },
         {
-          "id": "57c4f063015c",
+          "id": "7c03ab88eb43",
           "author": "Maimonides",
-          "source": "Guide for the Perplexed (c. 1190), Introduction",
+          "source": "Guide for the Perplexed (c. 1190), Part III; Ch.12",
           "url": "https://en.wikiquote.org/wiki/Maimonides"
         },
         {
