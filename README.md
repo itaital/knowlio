@@ -112,4 +112,4 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `service-worker.ts` | Offline cache, update flow and push notifications (Workbox) |
 | `firebase.json`, `firestore.rules`, `firestore.indexes.json` | Firebase Hosting, Firestore security rules and emulator settings |
 | `tests/` | `unit/` (Vitest in the browser), `e2e/` (Playwright), `rules/` and `emulator-e2e/` (Firebase emulators) |
-| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push), `publish-site.yml` (shared build, deploy and live check), `daily-push.yml` (hourly notifications), `monitor.yml` (live check every four hours), `validate.yml` |
+| `.github/workflows/` | `daily-content.yml` (generate + publish), `deploy.yml` (publish on push and nightly, just after midnight in Israel), `publish-site.yml` (shared build, deploy and live check), `daily-push.yml` (hourly notifications), `monitor.yml` (live check every four hours), `validate.yml` |
