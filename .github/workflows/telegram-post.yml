@@ -1,7 +1,7 @@
 name: Telegram post
 
 # Posts today's share image (quote and fact, English and Hebrew) to the Telegram channel, at most
-# once a day (scripts/postTelegram.mjs, docs/setup.md section 9). GitHub can run scheduled
+# once a day (scripts/postTelegram.mjs, docs/setup.md section 10). GitHub can run scheduled
 # workflows late or skip them, so it is scheduled several times; only the first run after 08:00
 # Israel time posts. Until the two secrets exist it only prints a notice.
 #

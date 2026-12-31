@@ -1,4 +1,4 @@
-# Dependabot version updates (docs/setup.md, "Dependency updates"). Every pull request runs the
+# Dependabot version updates (docs/setup.md, section 9). Every pull request runs the
 # Validate workflow. Security alerts and security updates are repository settings the owner turns on
 # in Settings > Code security; when on, security fixes come in one grouped pull request per folder.
 version: 2

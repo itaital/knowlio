@@ -81,7 +81,7 @@ jobs:
       - name: Add Android asset links
         run: node scripts/assetLinks.mjs --out=dist
 
-      # Share images for the channels (dist/share/today-en.png and so on, docs/setup.md section 9).
+      # Share images for the channels (dist/share/today-en.png and so on, docs/setup.md section 10).
       # A failure here must not stop the day's content from being published.
       - name: Render share images
         id: share

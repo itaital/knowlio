@@ -1,5 +1,5 @@
 // Posts today's share image with a short caption to the Telegram channel, at most once per day.
-// Run by .github/workflows/telegram-post.yml (docs/setup.md, section 9).
+// Run by .github/workflows/telegram-post.yml (docs/setup.md, section 10).
 //
 //   node scripts/postTelegram.mjs [--check] [--dry-run] [--any-hour]
 //
