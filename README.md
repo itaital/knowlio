@@ -14,6 +14,7 @@ The site is static. Daily content is not in a database: a scheduled GitHub Actio
 - **Daily streak**: days in a row the app was opened on this device, shown at the end of Today.
 - **Settings**: three text sizes for the reading text, light or dark mode, and daily push notifications at about 8 AM local time (Firebase Cloud Messaging, opt-in). See [`docs/push-notifications.md`](docs/push-notifications.md).
 - **About** and **Privacy policy** pages in both languages, also as static pages at `/about/` and `/privacy/` for the Google Play listing.
+- **A page per day for search engines**: `/en/day/YYYY-MM-DD/` and `/he/day/YYYY-MM-DD/` show the day's quotes (with their Wikiquote links), people and facts as plain HTML, with a button that opens the day in the app. Only days up to today (Israel) get a page, and `sitemap.xml` lists them all. Every static page carries the Wikiquote CC BY-SA credit. See [`docs/hosting.md`](docs/hosting.md#day-pages-and-search-engines).
 - Cookieless analytics (Cloudflare Web Analytics), only when its token is set.
 
 Owner setup for all of these, in order: [`docs/setup.md`](docs/setup.md).
@@ -64,7 +65,7 @@ Optional settings for local runs go in `.env.local` (copy [`.env.example`](.env.
 | `npm run test:scripts` | Node tests for the generator, sender, smoke check (`scripts/tests/`) |
 | `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
 | `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links (GitHub fallback and a configured Google Form), sharing. Ignores any `VITE_*` settings from the environment or `.env` files |
-| `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy |
+| `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy, day pages and sitemap |
 | `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+; run `npm run tools:firebase` once to install the locked Firebase CLI) |
 | `npm run test:lighthouse` | Lighthouse CI on the build (accessibility must be 100) |
 
@@ -82,11 +83,11 @@ Preview a specific day in the app with `?date=YYYY-MM-DD`, for example `http://l
 
 ## Languages
 
-The app starts in the language the user picked before; otherwise Hebrew when the device language is Hebrew, else English. All UI text lives in `i18n/locales/<code>.ts` and is read with `t('key')` from `useI18n()`; `i18n/languages.ts` holds the single list of languages (name, direction, date format). The About and Privacy texts are in `i18n/pages/<code>.ts`.
+The app starts in the language the user picked before; otherwise Hebrew when the device language is Hebrew, else English. All UI text lives in `i18n/locales/<code>.ts` and is read with `t('key')` from `useI18n()`; `i18n/languages.ts` holds the single list of languages (name, direction, date format). The About, Privacy and day-page texts are in `i18n/pages/<code>.ts`.
 
 To add a language (for example Arabic `ar` or Russian `ru`):
 
-1. Copy `i18n/locales/he.ts` to `i18n/locales/<code>.ts`, set `code`, `nativeName`, `dir` and `dateLocale`, and translate every message. TypeScript reports any missing key. Do the same for `i18n/pages/he.ts` (About and Privacy).
+1. Copy `i18n/locales/he.ts` to `i18n/locales/<code>.ts`, set `code`, `nativeName`, `dir` and `dateLocale`, and translate every message. TypeScript reports any missing key. Do the same for `i18n/pages/he.ts` (About, Privacy and the day pages).
 2. Add it to `LOCALES` in `i18n/translate.ts` and `LEGAL_PAGES` in `i18n/pages/index.ts`.
 3. Make the content pipeline generate the same language code in `public/content/*.json`, and allow it in `firestore.rules` and `scripts/lib/push.mjs` (push notifications).
 
@@ -100,13 +101,13 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `scripts/validateContent.mjs`, `scripts/lib/content.mjs` | Content rules used by the generator, CI and `npm test` |
 | `scripts/tests/` | Offline tests for the generator, Gemini client, validator, push sender and smoke check |
 | `scripts/sendDailyPush.mjs`, `scripts/lib/push.mjs` | Hourly push notification sender |
-| `scripts/smokeCheck.mjs` | Post-deploy check of the live site |
+| `scripts/smokeCheck.mjs` | Post-deploy check of the live site (app, privacy policy, sitemap, day pages, content) |
 | `scripts/generateIcons.mjs`, `scripts/captureScreenshots.mjs` | Regenerate icons, favicon, Open Graph image and store screenshots |
 | `scripts/preparePages.mjs` | Builds the GitHub Pages artifact (full app or redirect) |
 | `components/` | React UI (`ItemActions.tsx`: save, share, report; `Saved.tsx`; `SettingsDialog.tsx`; `LegalPage.tsx`) |
 | `services/` | App logic: content fetching (`factsService.ts`), favorites, streak, text size, share card, report links, routes, push |
 | `config.ts` | Build-time settings from the `VITE_*` variables |
-| `i18n/` | Languages, UI dictionaries, the `t()` helper and the About/Privacy texts |
+| `i18n/` | Languages, UI dictionaries, the `t()` helper, and the static pages (About, Privacy, day pages, sitemap) in `i18n/pages/` |
 | `service-worker.ts` | Offline cache, update flow and push notifications (Workbox) |
 | `firebase.json`, `firestore.rules`, `firestore.indexes.json` | Firebase Hosting, Firestore security rules and emulator settings |
 | `tests/` | `unit/` (Vitest in the browser), `e2e/` (Playwright), `rules/` and `emulator-e2e/` (Firebase emulators) |
