@@ -35,7 +35,8 @@ self.addEventListener('fetch', (event) => {
 
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/\/\.well-known\//, /\/content\//, /\/share\//],
+    // Day pages (/en/day/2026-12-25/) are static documents, not routes of the app; nor are the share images.
+    denylist: [/\/\.well-known\//, /\/content\//, /\/share\//, /\/day\/\d{4}-\d{2}-\d{2}(\/|$)/],
   }),
 );
 

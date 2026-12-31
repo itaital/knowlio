@@ -3,7 +3,13 @@
     "collect": {
       "startServerCommand": "npx vite preview --port 4174 --strictPort",
       "startServerReadyPattern": "Local",
-      "url": ["http://localhost:4174/", "http://localhost:4174/?lang=he", "http://localhost:4174/privacy/"],
+      "url": [
+        "http://localhost:4174/",
+        "http://localhost:4174/?lang=he",
+        "http://localhost:4174/privacy/",
+        "http://localhost:4174/en/day/2026-12-28/",
+        "http://localhost:4174/he/day/2026-12-28/"
+      ],
       "numberOfRuns": 1,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox"

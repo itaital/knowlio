@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -126,6 +126,43 @@ for (const base of ['/', '/knowlio/'] as const) {
       await page.goto(`${site.url}privacy/${query}`);
       await expect(page.locator('html')).toHaveAttribute('lang', 'he');
       await expect(page.getByRole('heading', { name: 'מדיניות פרטיות', level: 2 })).toBeVisible();
+    } finally {
+      site.close();
+    }
+  });
+
+  test(`a static day page finds its styles, neighbours and the app at ${base}`, async ({ page, context }) => {
+    const site = await serveBuild(base);
+    try {
+      const dates = (await readdir(path.join(dist, 'en', 'day'))).sort();
+      expect(dates.length).toBeGreaterThan(1);
+      const date = dates.at(-1)!;
+      const earlier = dates.at(-2)!;
+      const failures: string[] = [];
+      page.on('response', (response) => {
+        if (response.url().startsWith(site.url) && response.status() >= 400) failures.push(`${response.status()} ${response.url()}`);
+      });
+      await context.route(/^https:\/\//, (route) => route.abort());
+
+      const entry = await page.goto(`${site.url}en/day/${date}/`);
+      expect(entry?.status()).toBe(200);
+      await expect(page.locator('main#day-page')).toHaveAttribute('data-date', date);
+      const stylesheet = await page.locator('link[rel=stylesheet]').first().evaluate((link: HTMLLinkElement) => link.href);
+      expect(stylesheet.startsWith(`${site.url}assets/`)).toBe(true);
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(248, 250, 252)');
+      const href = (selector: string) => page.locator(selector).first().evaluate((link: HTMLAnchorElement) => link.href);
+      expect(await href('a[rel=prev]')).toBe(`${site.url}en/day/${earlier}/`);
+      expect(await href('footer a[href*="about/"]')).toBe(`${site.url}about/?lang=en`);
+      const about = await page.request.get(`${site.url}about/?lang=en`);
+      expect(about.status()).toBe(200);
+      expect(await about.text()).toContain('creativecommons.org/licenses/by-sa/4.0');
+
+      const open = page.getByRole('link', { name: 'Open this day in the app' }).first();
+      expect(await open.evaluate((link: HTMLAnchorElement) => link.href)).toBe(`${site.url}?date=${date}&lang=en`);
+      await open.click();
+      await expect(page).toHaveURL(`${site.url}?date=${date}&lang=en`);
+      await expect(page.getByTestId('quote').first()).toBeVisible();
+      expect(failures).toEqual([]);
     } finally {
       site.close();
     }

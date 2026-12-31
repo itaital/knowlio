@@ -1,15 +1,23 @@
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { resolvePagesBasePath, resolveSiteUrl } from './scripts/site.mjs';
+import { readDays } from './scripts/lib/contentStore.mjs';
+import { resolveBuildDate, resolvePagesBasePath, resolveSiteUrl } from './scripts/site.mjs';
 import { LOCALES, formatDateKey, translate } from './i18n/translate';
 import { LEGAL_PAGES } from './i18n/pages';
 import { escapeHtml, renderLegalArticle } from './i18n/pages/render';
+import { readTemplate, renderFooter } from './i18n/pages/staticPage';
+import { planStaticSite } from './i18n/pages/staticSite';
 import { LEGAL_UPDATED, type LegalPageKind } from './i18n/pages/types';
 
-// Used for Open Graph/Twitter tags, the canonical link, share images and the legal pages.
+// The one canonical origin: canonical links, Open Graph, structured data, the sitemap, robots.txt
+// and the day pages all use it, so the other host (GitHub Pages) is never a second address
+// for the same page. Share images and the legal pages use it too.
 const siteUrl = resolveSiteUrl();
+// Days up to this date (Israel's calendar date at build time) get a static page and a sitemap entry.
+const buildDate = resolveBuildDate();
 // Used by the <base> script in index.html.
 const pagesBasePath = resolvePagesBasePath();
 
@@ -38,19 +46,29 @@ function siteMetadata(analyticsToken: string): Plugin {
   };
 }
 
-// Writes about/index.html and privacy/index.html: the app's index.html with the page already
-// rendered (English and Hebrew) inside #root, its own title, description and canonical URL.
-// Crawlers and store reviewers see the text without running JavaScript; in a browser the app
-// starts and shows the same page.
-function legalPages(contactEmail: string): Plugin {
+// Writes what search engines and store reviewers read, next to the app:
+// - about/index.html and privacy/index.html: the app's index.html with the page already rendered
+//   (English and Hebrew) inside #root, its own title, description and canonical URL. Crawlers see the
+//   text without running JavaScript; in a browser the app starts and shows the same page.
+// - en/day/<date>/ and he/day/<date>/: a standalone page for every day up to the build date with its
+//   quotes, people and facts (i18n/pages/dayPage.ts). It has no app script, so it reads without JavaScript.
+// - sitemap.xml and robots.txt.
+// All of them carry the Wikiquote CC BY-SA credit.
+function staticPages(contactEmail: string): Plugin {
+  let publicDir: string | false = false;
+  let dayPages: { path: string; html: string }[] = [];
   return {
-    name: 'knowlio-legal-pages',
+    name: 'knowlio-static-pages',
     apply: 'build',
     enforce: 'post',
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') return;
       const html = String(index.source);
+      const footer = renderFooter({ languages: LOCALES.map((locale) => locale.code), year: Number(buildDate.slice(0, 4)) });
       for (const kind of ['about', 'privacy'] as LegalPageKind[]) {
         const articles = LOCALES.map((locale) =>
           renderLegalArticle(
@@ -70,7 +88,7 @@ function legalPages(contactEmail: string): Plugin {
           ),
         ).join('');
         const page = LEGAL_PAGES.en[kind];
-        const body = `<div class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans"><main class="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 space-y-8">${articles}</main></div>`;
+        const body = `<div class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans"><main class="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 space-y-8">${articles}</main>${footer}</div>`;
         // Point the page's own canonical and og:url at this page.
         const template = html.replaceAll(`"${siteUrl}/"`, `"${siteUrl}/${kind}/"`);
         const source = template
@@ -86,19 +104,23 @@ function legalPages(contactEmail: string): Plugin {
         this.emitFile({ type: 'asset', fileName: `${kind}/index.html`, source });
       }
 
-      const pages = ['', 'about/', 'privacy/'];
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-          .map((page) => `  <url><loc>${escapeHtml(`${siteUrl}/${page}`)}</loc></url>`)
-          .join('\n')}\n</urlset>\n`,
-      });
-      this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
-      });
+      const days = publicDir ? readDays(path.join(publicDir, 'content')) : [];
+      for (const day of days) {
+        if (day.error) this.warn(`content/${day.date}.json cannot be read, so ${day.date} gets no page: ${day.error}`);
+      }
+      const plan = planStaticSite({ siteUrl, buildDate, days, template: readTemplate(html) });
+      dayPages = plan.pages;
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: plan.sitemap });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: plan.robots });
+    },
+    // Written here, not emitted: a page per day and language would print one line each in the build log.
+    writeBundle(options) {
+      for (const { path: file, html } of dayPages) {
+        const target = path.join(options.dir ?? 'dist', file);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, html);
+      }
+      console.log(`static pages: ${dayPages.length} day pages for days up to ${buildDate}, sitemap and robots.txt for ${siteUrl}`);
     },
   };
 }
@@ -132,7 +154,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       siteMetadata((env.VITE_CF_ANALYTICS_TOKEN ?? '').trim()),
-      legalPages((env.VITE_CONTACT_EMAIL ?? '').trim()),
+      staticPages((env.VITE_CONTACT_EMAIL ?? '').trim()),
       VitePWA({
         strategies: 'injectManifest',
         srcDir: '.',
@@ -145,9 +167,9 @@ export default defineConfig(({ mode }) => {
         includeManifestIcons: false,
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-          // Daily content is cached at runtime (network first); large marketing images and the
-          // on-demand Firebase SDK are not needed offline.
-          globIgnores: ['content/**', 'screenshots/**', 'og-image.png', '.well-known/**', 'assets/firebase-*.js'],
+          // Daily content is cached at runtime (network first); large marketing images, the day
+          // pages (two more every day) and the on-demand Firebase SDK are not needed offline.
+          globIgnores: ['content/**', 'screenshots/**', 'og-image.png', '.well-known/**', '**/day/**', 'assets/firebase-*.js'],
         },
         manifest: {
           id: './',

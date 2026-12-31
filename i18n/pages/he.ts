@@ -2,6 +2,18 @@ import type { LegalPages } from './types';
 
 const pages: LegalPages = {
   contactFallback: 'GitHub Issues',
+  day: {
+    eyebrow: 'ידע יומי',
+    title: 'ציטוטים ועובדות ל{day}',
+    summary: 'ציטוטים של {authors}, לצד ביוגרפיות קצרות ועובדות מעניינות.',
+    summaryWithoutAuthors: 'ציטוטים, ביוגרפיות קצרות ועובדות מעניינות.',
+    descriptionTail: 'הידע היומי של Knowlio ל-{date}.',
+    openInApp: 'פתיחת היום באפליקציה',
+    appNote: 'חינם, בלי פרסומות ובלי חשבון. באפליקציה אפשר לשמור פריטים, לשתף אותם כתמונות ולקרוא גם בלי חיבור לאינטרנט.',
+    moreDays: 'ימים נוספים',
+    imageAlt: 'Knowlio - ציטוטים, ידע ואישים בולטים בכל יום, בעברית ובאנגלית',
+    ogLocale: 'he_IL',
+  },
   about: {
     title: 'אודות Knowlio',
     description:

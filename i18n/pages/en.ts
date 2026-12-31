@@ -2,6 +2,18 @@ import type { LegalPages } from './types';
 
 const pages: LegalPages = {
   contactFallback: 'GitHub issues',
+  day: {
+    eyebrow: 'Daily knowledge',
+    title: 'Quotes and facts for {day}',
+    summary: 'Quotes by {authors}, with short biographies and interesting facts.',
+    summaryWithoutAuthors: 'Quotes, short biographies and interesting facts.',
+    descriptionTail: 'Knowlio daily knowledge for {date}.',
+    openInApp: 'Open this day in the app',
+    appNote: 'Free, with no ads or accounts. In the app you can save items, share them as images and read offline.',
+    moreDays: 'More days',
+    imageAlt: 'Knowlio - daily quotes, knowledge and notable people in English and Hebrew',
+    ogLocale: 'en_US',
+  },
   about: {
     title: 'About Knowlio',
     description:

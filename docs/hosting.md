@@ -34,7 +34,7 @@ The Validate workflow exercises the production build in a secure loopback contex
 
 ### Live check
 
-After each deploy, `scripts/smokeCheck.mjs` fetches the live site and fails the run unless it serves the app shell, the privacy policy, `content/index.json`, today's day (UTC date) and the newest day. On Firebase it also checks that the live index already lists the newest day of the build that was just deployed, so a stale copy is noticed. It retries for about 90 seconds. Run it by hand with `npm run smoke -- --url=https://knowlio-app-97a42.web.app`.
+After each deploy, `scripts/smokeCheck.mjs` fetches the live site and fails the run unless it serves the app shell, the privacy policy (with the Wikiquote CC BY-SA credit), `robots.txt`, `sitemap.xml`, `content/index.json`, today's day (UTC date), the newest day, and the static English and Hebrew pages of the newest day. The sitemap must list About, Privacy and those pages, name a single host, and name no day later than tomorrow (the day pages follow the date in Israel, which can be a day ahead of UTC). On Firebase it also checks that the live index already lists the newest day of the build that was just deployed and that the newest day page of that build is served, so a stale copy is noticed. It retries for about 90 seconds. Run it by hand with `npm run smoke -- --url=https://knowlio-app-97a42.web.app`.
 
 ## Monitoring
 
@@ -66,7 +66,7 @@ All in **Settings > Secrets and variables > Actions**.
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Secret | Gemini key (see [daily-content.md](daily-content.md)) |
 | `FIREBASE_SERVICE_ACCOUNT` | Secret | Full JSON key of the deploy service account (below) |
-| `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. Used for Open Graph tags, the canonical link and the Pages redirect |
+| `SITE_URL` | Variable (optional) | Public URL without a trailing slash. Default `https://knowlio-app-97a42.web.app`. The one canonical host: canonical links, `hreflang`, Open Graph URLs, the sitemap, `robots.txt` and the Pages redirect all use it (see [Day pages and search engines](#day-pages-and-search-engines)). It must be an absolute `https://` address without a query or credentials; the build fails otherwise |
 | `PAGES_MODE` | Variable (optional) | `redirect` turns GitHub Pages into a redirect to `SITE_URL`. Anything else (or unset) keeps the full app on Pages |
 | `VITE_CONTACT_EMAIL`, `VITE_REPORT_FORM_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`, `VITE_FIREBASE_APP_CHECK_SITE_KEY` | Variables (optional) | Build-time app settings: contact email, report form, analytics, push notifications. See [setup.md](setup.md) |
 | `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | Variables (optional) | The Android app's package name and SHA-256 signing fingerprint(s), comma-separated, for `/.well-known/assetlinks.json`. See [play/release-guide.md](play/release-guide.md) |
@@ -122,10 +122,33 @@ Only extension-less paths fall back to `index.html`; a missing `content/<day>.js
 
 The app has five views with their own URLs: `/` (Today), `/history`, `/saved`, `/about/` and `/privacy/`. They all run the same `index.html`; links keep `?date=` and `?lang=`.
 
-- **About and Privacy as static pages**: the build also writes `about/index.html` and `privacy/index.html` with the English and Hebrew text already in the HTML (own title, description and canonical link), so crawlers and store reviewers can read them without JavaScript. They contain a static `<base href="../">`, so their assets load from the app root on Firebase and on Pages. Use `https://knowlio-app-97a42.web.app/privacy/` as the privacy policy URL in Google Play.
-- **`robots.txt` and `sitemap.xml`** are generated from `SITE_URL` (home, About, Privacy).
+- **About and Privacy as static pages**: the build also writes `about/index.html` and `privacy/index.html` with the English and Hebrew text already in the HTML (own title, description and canonical link), so crawlers and store reviewers can read them without JavaScript. They contain a static `<base href="../">`, so their assets load from the app root on Firebase and on Pages. Use `https://knowlio-app-97a42.web.app/privacy/` as the privacy policy URL in Google Play. Like every static page, they end with the Wikiquote credit (CC BY-SA 4.0, with links) in the HTML itself, as the licence requires, not only in the footer the app adds with JavaScript.
+- **A page per day**: `/en/day/YYYY-MM-DD/` and `/he/day/YYYY-MM-DD/`, described [below](#day-pages-and-search-engines).
+- **`robots.txt` and `sitemap.xml`** are generated from `SITE_URL`: home, About, Privacy and every day page in both languages, each with `lastmod`. `robots.txt` allows everything (the app itself needs `/content/`) and names the sitemap.
 - **GitHub Pages** has no rewrites, so in app mode `scripts/preparePages.mjs` also writes `404.html` (a copy of `index.html`) and links such as `/knowlio/saved` open the app.
 - **Analytics**: when `VITE_CF_ANALYTICS_TOKEN` is set, the Cloudflare Web Analytics script (`static.cloudflareinsights.com/beacon.min.js`, cookieless) is added to every page.
+
+## Day pages and search engines
+
+Every published day gets a crawlable page in each language, written at build time from `public/content/*.json` (`i18n/pages/dayPage.ts` and `staticSite.ts`, wired into the `knowlio-static-pages` plugin in `vite.config.ts`):
+
+| URL | Content |
+| --- | --- |
+| `/en/day/YYYY-MM-DD/` | The day's quotes with author and Wikiquote source link, people and facts, and a button that opens the day in the app (`/?date=YYYY-MM-DD&lang=en`) |
+| `/he/day/YYYY-MM-DD/` | The same in Hebrew, right to left. The English source citations stay left to right |
+
+- **Readable without JavaScript.** The pages are plain HTML styled by the app's stylesheet and load no script (only a tiny inline one that applies the saved dark theme and text size). Each has its own title and description, a canonical link, `hreflang` for `en`, `he` and `x-default` (English), Open Graph and Twitter tags, JSON-LD (`Article` with the quotations and the people) and the Wikiquote credit. A language gets a page only when the day has content in it, and a quote's Source link appears only when the day's JSON records one (`quoteSources`).
+- **Only days up to the build date.** The build date is today's date in Israel at build time (`Asia/Jerusalem`), so a day's page is published once that day has begun in Israel, up to about three hours before it begins in UTC. Future days stay in the app's buffer with no page and no sitemap entry. The site is rebuilt by every push to master and every Daily content run (09:15 and 17:15 UTC), and a new day's page appears with the first rebuild after Israeli midnight; add a scheduled deploy shortly after 22:00 UTC if it should appear right at midnight. `SITE_BUILD_DATE=YYYY-MM-DD npm run build` overrides the date (tests, local previews).
+- **One canonical host.** Firebase and Pages serve the same files, so every page names `SITE_URL` (default the Firebase host) in its canonical link, `hreflang` links, Open Graph URL, the sitemap and `robots.txt`. The copy on GitHub Pages therefore points search engines at the Firebase address and never competes with it. The pages use a static `<base>` and relative links, so they also work under `/knowlio/` on Pages. When you add a custom domain, set `SITE_URL` to it (one host only) and deploy again.
+- **Not part of the app's offline cache.** The service worker neither precaches nor answers day-page navigations (they are indexed pages, not the app); a visitor with the app installed still gets the static page, and its button opens the app.
+- **Unknown days.** A day URL without a page (for example a future day) is answered with the app on Firebase (HTTP 200, a soft 404) and with `404.html` on Pages. Only the sitemap and the prev/next links decide what search engines are told about.
+
+### Google Search Console (once, by the owner)
+
+1. In [Search Console](https://search.google.com/search-console) add a **URL prefix** property for `https://knowlio-app-97a42.web.app/` (or your custom domain) and verify it. For a `web.app` address use the HTML file method: put the file Google gives you in `public/` and deploy. The DNS method is not available because the DNS of `web.app` is not yours.
+2. Open **Sitemaps** and submit `sitemap.xml`. `robots.txt` also names it, so other crawlers find it on their own. It is regenerated by every deploy, so new days appear without further action.
+3. Optionally use **URL inspection > Request indexing** for the home page and a few day pages, and import the site into Bing Webmaster Tools.
+4. Check **Pages** after a few days: the day pages should be indexed with the canonical address on the `SITE_URL` host.
 
 ## Service worker and updates
 
