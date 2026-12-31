@@ -12,6 +12,9 @@ name: Publish site
 #                                     App Check site key (push notifications), Cloudflare analytics
 #                                     token, report form link and contact email. A feature whose
 #                                     variables are missing is turned off.
+#   vars.ANDROID_PACKAGE_NAME         Android app (Google Play): package name and SHA-256 signing
+#   vars.ANDROID_CERT_SHA256          fingerprint(s) for /.well-known/assetlinks.json. While they
+#                                     are missing, no file is published (docs/play/release-guide.md).
 #
 # The Firebase CLI comes from tools/firebase/package-lock.json (npm run tools:firebase).
 
@@ -39,6 +42,8 @@ jobs:
       VITE_CF_ANALYTICS_TOKEN: ${{ vars.VITE_CF_ANALYTICS_TOKEN }}
       VITE_REPORT_FORM_URL: ${{ vars.VITE_REPORT_FORM_URL }}
       VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+      ANDROID_PACKAGE_NAME: ${{ vars.ANDROID_PACKAGE_NAME }}
+      ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
 
     steps:
       - name: Checkout
@@ -70,6 +75,11 @@ jobs:
             .vitest
           retention-days: 7
           if-no-files-found: ignore
+
+      # Digital Asset Links for the Android app, from ANDROID_PACKAGE_NAME and ANDROID_CERT_SHA256.
+      # Without them nothing is written.
+      - name: Add Android asset links
+        run: node scripts/assetLinks.mjs --out=dist
 
       - name: Prepare GitHub Pages site
         run: npm run pages:prepare
@@ -196,3 +206,11 @@ jobs:
       - name: Check the live Firebase site
         if: steps.credentials.outputs.configured == 'true'
         run: node scripts/smokeCheck.mjs --url="https://${FIREBASE_PROJECT_ID}.web.app" --dist=dist
+
+      # Once the Android app exists: the live assetlinks.json must list its package and fingerprints.
+      - name: Check the live Android asset links
+        if: steps.credentials.outputs.configured == 'true' && vars.ANDROID_PACKAGE_NAME != ''
+        env:
+          ANDROID_PACKAGE_NAME: ${{ vars.ANDROID_PACKAGE_NAME }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: node scripts/assetLinks.mjs --check="https://${FIREBASE_PROJECT_ID}.web.app"
