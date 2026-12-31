@@ -14,7 +14,7 @@ GitHub Actions, every hour (daily-push.yml ─> scripts/sendDailyPush.mjs, Fireb
   ├─ for each: 08:00-12:00 local and not sent today? ─> send; otherwise reschedule to the next 08:00
   ├─ write lastSentDate + nextSendAt BEFORE sending (never twice a day)
   ├─ FCM sendEach (data message, 500 per call)
-  └─ delete subscriptions whose token is invalid or expired
+  └─ delete subscriptions whose token is invalid or keeps failing
 
 Service worker (service-worker.ts) ── push event ──> localized notification ── click ──> opens/focuses the app
 ```
@@ -44,6 +44,7 @@ Service worker (service-worker.ts) ── push event ──> localized notificat
 | `createdAt`, `updatedAt` | app | server timestamps |
 | `nextSendAt` | app (creation), then sender | when the sender next looks at this document; the sender only reads due documents |
 | `lastSentDate` | sender | local date (`YYYY-MM-DD`) of the last notification |
+| `sendFailures`, `failingSince` | sender | failed sends in a row and the time of the first one; removed again by the next successful send |
 
 Nothing else is stored: no name, email, IP address or device details.
 
@@ -62,18 +63,20 @@ Nothing else is stored: no name, email, IP address or device details.
 ## Sending rules
 
 - **Window**: a subscription is sent between 08:00 and 12:00 local time. GitHub's hourly schedule can be late or skip a run; the window lets a later run catch up, while a run after 12:00 waits for the next morning rather than notifying in the afternoon.
-- **Once per local day**: `lastSentDate` and the next `nextSendAt` are written before the send. If FCM reports a temporary error, they are rolled back so the next hourly run retries (still within the window).
+- **Once per local day**: `lastSentDate` and the next `nextSendAt` are written before the send. If FCM reports an error, they are rolled back so the subscription is tried again.
+- **Retries**: a temporary FCM error (`server-unavailable`, `internal-error`, `unknown-error`, rate limits, network errors) is tried again by the next hourly run, still within the window. Any other error would only fail again, so the next try is the next morning's send.
 - **Daylight saving time and odd offsets** (for example India, UTC+5:30) are handled with the IANA time zone database, see `nextSendTime()`.
 - **Invalid tokens** (`registration-token-not-registered`, `invalid-registration-token`) delete the subscription, but only if the app has not saved a new token meanwhile. A subscription with an unknown time zone or no token is deleted too.
+- **Tokens that keep failing** (a junk token FCM does not report as invalid, a broken push endpoint) are not retried for ever: the sender counts failed sends in a row (`sendFailures`, `failingSince`) and deletes the subscription, again only if the token is unchanged, after 3 failures in a row when the last error is not temporary, or after 7 days without any delivery (`MAX_SEND_FAILURES`, `MAX_FAILING_DAYS` in `scripts/lib/push.mjs`). One successful send resets the count. A long FCM outage would therefore remove subscriptions after a week; the app creates them again with a new token (below).
 - **Message**: an FCM data message `{ type: 'daily', lang, date, topic }`, where `topic` is the title of the day's first fact in that language. The service worker writes the text from the app's dictionaries ("✨ Your daily knowledge is ready: <topic>" / Hebrew), so it is always in the subscriber's language and right-to-left for Hebrew. Web Push `Topic` and a 6-hour TTL make an undelivered older notification replaced or dropped instead of arriving late.
 - **Concurrency**: the workflow's `concurrency` group never runs two senders at once.
 - **Turned off during a run**: a subscription deleted after the sender read it is skipped (no notification, never recreated); the rest of the page is written one document at a time, so the run continues for everyone else.
 
-The log shows only counts (due, sent per language, rescheduled, removed, failed), never tokens. A run where every send failed fails the workflow, so the problem shows in the Actions tab.
+The log shows only counts (due, sent per language, rescheduled, removed, removed after repeated failures, failed), never tokens. A run where every send failed fails the workflow, so the problem shows in the Actions tab.
 
 ## Keeping the subscription current
 
-`syncPush()` runs on app start and on every language change. It updates the document when the language or time zone changed, at least every 7 days (FCM tokens can rotate), and deletes the subscription when the browser permission was revoked. An update refused because the last one was less than a minute ago (for example two language changes in a row) is tried once more after 65 seconds; if that fails too, the next app start or language change tries again. Turning the switch off deletes the document, then deletes the FCM token.
+`syncPush()` runs on app start and on every language change. It updates the document when the language or time zone changed, at least every 7 days (FCM tokens can rotate), and deletes the subscription when the browser permission was revoked. An update refused because the last one was less than a minute ago (for example two language changes in a row) is tried once more after 65 seconds; if that fails too, the next app start or language change tries again. If the document is gone although notifications are on, the sender removed it because FCM refused the token: the app deletes that token, gets a new one and creates the document again, instead of storing the refused token a second time. Turning the switch off deletes the document, then deletes the FCM token.
 
 ## iOS
 
@@ -83,7 +86,7 @@ Safari on iPhone and iPad (iOS 16.4+) offers Web Push only to web apps added to 
 
 | Command | What it covers |
 | --- | --- |
-| `npm run test:scripts` | `scripts/tests/push.test.mjs`: window, DST, half-hour zones, message format, invalid-token detection, a full run on an in-memory database |
+| `npm run test:scripts` | `scripts/tests/push.test.mjs`: window, DST, half-hour zones, message format, invalid-token detection, the retry limit, full runs on an in-memory database |
 | `npm test` (e2e) | the built service worker receives an FCM-shaped push (DevTools protocol) and shows the Hebrew RTL notification |
 | `npm run test:emulators` | needs **Java 25+** (firebase-tools 16, installed from its own lock file with `npm run tools:firebase`). Starts the Auth and Firestore emulators of the demo project `demo-knowlio`, then: rules tests (`tests/rules/`), the sender against the real emulator, and the whole browser flow (`tests/emulator-e2e/`: turn on from the banner, language change, sender run with a stand-in for FCM, turn off) using a build made with [`.env.emulator`](../.env.emulator) |
 

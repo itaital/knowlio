@@ -18,6 +18,25 @@ const INVALID_TOKEN_CODES = new Set([
   'messaging/invalid-registration-token',
 ]);
 
+// Errors about FCM itself, not the token: the next hourly run tries again.
+const TEMPORARY_ERROR_CODES = new Set([
+  'messaging/server-unavailable',
+  'messaging/internal-error',
+  'messaging/unknown-error',
+  'messaging/message-rate-exceeded',
+  'messaging/device-message-rate-exceeded',
+  'app/network-error',
+  'app/network-timeout',
+]);
+
+// A subscription whose sends keep failing (a junk token FCM does not report as invalid, a broken
+// push endpoint) is removed: after MAX_SEND_FAILURES failed sends in a row when the last error is
+// not temporary, or after MAX_FAILING_DAYS without any delivery. The app creates it again, with a
+// new token, the next time it syncs (services/push.ts).
+export const MAX_SEND_FAILURES = 3;
+export const MAX_FAILING_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export function isValidTimeZone(timeZone) {
   if (typeof timeZone !== 'string' || timeZone.length === 0 || timeZone.length > 64) return false;
   try {
@@ -133,4 +152,33 @@ export function isInvalidTokenError(error) {
   const code = error?.code ?? error?.errorInfo?.code;
   if (INVALID_TOKEN_CODES.has(code)) return true;
   return code === 'messaging/invalid-argument' && /registration token/i.test(String(error?.message ?? ''));
+}
+
+export function isTemporaryError(error) {
+  return TEMPORARY_ERROR_CODES.has(error?.code ?? error?.errorInfo?.code);
+}
+
+// Firestore Timestamp (Admin SDK) or Date.
+function toDate(value) {
+  if (value instanceof Date) return value;
+  return typeof value?.toDate === 'function' ? value.toDate() : null;
+}
+
+// What to do after a failed send that was not an invalid token. `subscription` holds the failures
+// so far (sendFailures, failingSince); `tomorrow` is the next regular send time.
+//   { action: 'retry', nextSendAt, sendFailures, failingSince }
+//   { action: 'drop', reason }
+export function planRetry(subscription, error, now, tomorrow) {
+  const sendFailures = (Number(subscription?.sendFailures) || 0) + 1;
+  const failingSince = toDate(subscription?.failingSince) ?? now;
+  const temporary = isTemporaryError(error);
+  if (now.getTime() - failingSince.getTime() >= MAX_FAILING_DAYS * DAY_MS) {
+    return { action: 'drop', reason: `nothing delivered for ${MAX_FAILING_DAYS} days` };
+  }
+  if (!temporary && sendFailures >= MAX_SEND_FAILURES) {
+    return { action: 'drop', reason: `${sendFailures} failed sends in a row` };
+  }
+  // Just after this run's cut-off, so the next run picks it up again (still inside the morning window).
+  const nextSendAt = temporary ? new Date(now.getTime() + 1000) : tomorrow;
+  return { action: 'retry', nextSendAt, sendFailures, failingSince };
 }

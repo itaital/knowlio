@@ -6,6 +6,61 @@ const { subscribe } = vi.hoisted(() => ({ subscribe: vi.fn() }));
 
 vi.mock('../../services/pushClient', () => ({ subscribe, unsubscribe: vi.fn() }));
 
+// In-memory stand-ins for the Firebase SDK, used by the real services/pushClient (vi.importActual).
+const firebase = vi.hoisted(() => ({ docs: new Map<string, Record<string, unknown>>(), token: 'token-1', deletedTokens: 0 }));
+type Ref = { id: string };
+
+vi.mock('firebase/app', () => ({ getApps: () => [], getApp: () => ({}), initializeApp: () => ({}) }));
+vi.mock('firebase/app-check', () => ({ initializeAppCheck: () => ({}), ReCaptchaV3Provider: class {} }));
+vi.mock('firebase/auth', () => ({
+  initializeAuth: () => ({ authStateReady: async () => {}, currentUser: { uid: 'user-1' } }),
+  signInAnonymously: async () => ({ user: { uid: 'user-1' } }),
+  connectAuthEmulator: () => {},
+  browserLocalPersistence: {},
+  indexedDBLocalPersistence: {},
+}));
+vi.mock('firebase/firestore/lite', () => ({
+  getFirestore: () => ({}),
+  connectFirestoreEmulator: () => {},
+  doc: (_db: unknown, _collection: string, id: string): Ref => ({ id }),
+  getDoc: async ({ id }: Ref) => ({ exists: () => firebase.docs.has(id), data: () => firebase.docs.get(id) }),
+  setDoc: async ({ id }: Ref, data: Record<string, unknown>) => void firebase.docs.set(id, data),
+  updateDoc: async ({ id }: Ref, data: Record<string, unknown>) => void firebase.docs.set(id, { ...firebase.docs.get(id), ...data }),
+  deleteDoc: async ({ id }: Ref) => void firebase.docs.delete(id),
+  serverTimestamp: () => 'server-time',
+}));
+vi.mock('firebase/messaging', () => ({
+  isSupported: async () => true,
+  getMessaging: () => ({}),
+  getToken: async () => firebase.token,
+  deleteToken: async () => {
+    firebase.deletedTokens += 1;
+    firebase.token = `token-${firebase.deletedTokens + 1}`;
+    return true;
+  },
+}));
+
+describe('push client', () => {
+  test('a subscription the sender removed is created again with a new token, not the refused one', async () => {
+    vi.spyOn(navigator.serviceWorker, 'ready', 'get').mockReturnValue(Promise.resolve({} as ServiceWorkerRegistration));
+    const client = await vi.importActual<typeof import('../../services/pushClient')>('../../services/pushClient');
+
+    await client.subscribe({ language: 'en', timeZone: 'Asia/Jerusalem' });
+    expect(firebase.docs.get('user-1')).toMatchObject({ token: 'token-1', language: 'en' });
+
+    // Still there: the same token, no renewal.
+    await client.subscribe({ language: 'he', timeZone: 'Asia/Jerusalem', renewIfRemoved: true });
+    expect(firebase.docs.get('user-1')).toMatchObject({ token: 'token-1', language: 'he' });
+    expect(firebase.deletedTokens).toBe(0);
+
+    // The sender deleted it because FCM refused the token.
+    firebase.docs.delete('user-1');
+    await client.subscribe({ language: 'he', timeZone: 'Asia/Jerusalem', renewIfRemoved: true });
+    expect(firebase.docs.get('user-1')).toMatchObject({ token: 'token-2', language: 'he' });
+    expect(firebase.deletedTokens).toBe(1);
+  });
+});
+
 describe('push sync', () => {
   test('a refused update (firestore.rules allows one a minute) is tried once more later', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -23,7 +78,7 @@ describe('push sync', () => {
     await vi.advanceTimersByTimeAsync(PUSH_RETRY_MS);
     await vi.waitFor(() => expect(pushStore.get().language).toBe('en'));
     expect(subscribe).toHaveBeenCalledTimes(2);
-    expect(subscribe).toHaveBeenLastCalledWith({ language: 'en', timeZone: expect.any(String) });
+    expect(subscribe).toHaveBeenLastCalledWith({ language: 'en', timeZone: expect.any(String), renewIfRemoved: true });
     expect(pushStore.get().language).toBe('en');
 
     // Only once: a second failure waits for the next language change or app start.

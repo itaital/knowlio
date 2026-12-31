@@ -124,7 +124,8 @@ export async function syncPush(language: LanguageCode, now = Date.now(), retry =
   const fresh = now - syncedAt < PUSH_RESYNC_MS;
   if (fresh && state.language === language && state.timeZone === timeZone) return;
   try {
-    await (await loadClient()).subscribe({ language, timeZone });
+    // The sender removes a subscription whose token keeps failing; renewIfRemoved stores a new token.
+    await (await loadClient()).subscribe({ language, timeZone, renewIfRemoved: true });
     pushStore.set({ enabled: true, language, timeZone, syncedAt: new Date(now).toISOString() });
   } catch (error) {
     console.warn('Could not update the push subscription', error);
