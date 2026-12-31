@@ -163,7 +163,7 @@ A cool slate neutral scale carries the page; indigo is the voice of the product,
 
 ### Primary
 - **Knowlio Indigo** (`indigo-primary`): the active nav pill, primary buttons (Refresh, Update, Enable, notification switch on), the light-theme browser `theme-color` (dark theme uses `night`), the app icon tile (also the header logo and the share image's logo) and the share card accent. Hover deepens to **Deep Indigo** (`indigo-primary-deep`), which is also the light-mode link color.
-- **Bright Indigo** (`indigo-bright`): focus rings, the loading spinner and the quote-card icon.
+- **Bright Indigo** (`indigo-bright`): focus rings, the loading spinner and the quote-card icon. The focus ring replaces the browser's outline on every control on keyboard focus (`:focus-visible`): 2px solid, 2px away from the control, in both themes (at least 3:1 on every surface, including the toast).
 - **Indigo washes** (`indigo-wash`, `indigo-tint`, `indigo-rule`): the quote icon disc, the notification banner, the "latest available" and "other language" notes, and the vertical rule beside each quote. In dark mode the rule is `indigo-rule-dark` and accents move to `indigo-soft` / `indigo-mist`.
 
 ### Secondary
