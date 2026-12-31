@@ -4,11 +4,20 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { assembleBundle } from '../generateDailyContent.mjs';
-import { addDays, parseQuote } from '../lib/content.mjs';
-import { writeDay } from '../lib/contentStore.mjs';
+import { QUOTES_PER_DAY, addDays, normalizeKey, parseQuote } from '../lib/content.mjs';
+import { readJson, writeDay } from '../lib/contentStore.mjs';
 import { validateQualityDays } from '../lib/qualityRules.mjs';
-import { DEFAULT_BANK_PATH, indexBank, loadQuoteBank, quoteId, selectQuotes, validateBankData } from '../lib/quoteBank.mjs';
-import { FACT_CATEGORIES, chooseCategories, isNearDuplicateFact } from '../lib/variety.mjs';
+import {
+  DEFAULT_BANK_PATH,
+  DEFAULT_BLOCKED_PATH,
+  indexBank,
+  loadBlockedTexts,
+  loadQuoteBank,
+  quoteId,
+  selectQuotes,
+  validateBankData,
+} from '../lib/quoteBank.mjs';
+import { AUTHOR_COOLDOWN_DAYS, FACT_CATEGORIES, chooseCategories, isNearDuplicateFact } from '../lib/variety.mjs';
 import { extractSourcedQuotes } from '../lib/wikiquote.mjs';
 import { validateContentDir } from '../validateContent.mjs';
 import { fakeAnswer, makeBankData, makeBundle } from './fixtures.mjs';
@@ -57,6 +66,43 @@ test('keep and exclude replace only the rejected quote', () => {
   assert.equal(swapped[0], picks[0]);
   assert.equal(swapped[2], picks[2]);
   assert.notEqual(swapped[1].id, picks[1].id);
+});
+
+test('blocked quotes are never picked, even if a rebuild changes their punctuation, and an author with none left is skipped', () => {
+  const bank = bankOf({ authors: 6, perAuthor: 2 });
+  const [gone, partly] = bank.authors.map((author) => author.name);
+  const textsOf = (name) => bank.quotes.filter((quote) => quote.author === name).map((quote) => quote.text);
+  const blocked = [...textsOf(gone), textsOf(partly)[0]];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'knowlio-blocked-'));
+  try {
+    const file = path.join(dir, 'blocked.json');
+    fs.writeFileSync(file, JSON.stringify({ quotes: blocked.map((text) => ({ text: `“${text.toUpperCase()}”` })) }));
+    const blockedTexts = loadBlockedTexts(file);
+
+    const picks = Array.from({ length: 40 }, (_, day) =>
+      selectQuotes({ bank, date: addDays('2026-03-01', day), blockedTexts }),
+    ).flat();
+
+    assert.equal(picks.length, 120);
+    assert.ok(picks.every((quote) => !blocked.includes(quote.text)));
+    assert.ok(picks.every((quote) => quote.author !== gone));
+    assert.ok(picks.some((quote) => quote.author === partly), 'an author keeps the quotes that are not blocked');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the committed blocklist is complete and leaves enough authors for the 60-day cooldown', () => {
+  const bank = loadQuoteBank(DEFAULT_BANK_PATH);
+  const { quotes } = readJson(DEFAULT_BLOCKED_PATH);
+  for (const entry of quotes) {
+    for (const key of ['id', 'author', 'text', 'category', 'reason']) assert.ok(entry[key]?.trim(), `${entry.id} has no ${key}`);
+  }
+  assert.equal(new Set(quotes.map((entry) => entry.id)).size, quotes.length);
+
+  const blockedTexts = loadBlockedTexts(DEFAULT_BLOCKED_PATH);
+  const usable = new Set(bank.quotes.filter((quote) => !blockedTexts.has(normalizeKey(quote.text))).map((quote) => quote.author));
+  assert.ok(usable.size >= AUTHOR_COOLDOWN_DAYS * QUOTES_PER_DAY, `only ${usable.size} authors have usable quotes`);
 });
 
 test('the committed quote bank is valid and large enough for daily use', () => {

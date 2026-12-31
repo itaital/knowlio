@@ -217,6 +217,21 @@ test('a quote the review rejects is swapped, recorded, and never picked again in
     assert.equal(used.includes(first[1].text), false);
   }));
 
+test('the generator never offers a quote from the blocklist', () =>
+  withTempDir(async (dir) => {
+    const bank = testBank({ authors: 6, perAuthor: 1 });
+    const blockedPath = path.join(dir, 'blocked.json');
+    fs.writeFileSync(blockedPath, JSON.stringify({ quotes: bank.quotes.slice(0, 3).map(({ text }) => ({ text })) }));
+    const provider = fakeProvider();
+
+    await run(dir, { provider, bank, blockedPath, ahead: 0 });
+
+    assert.deepEqual(
+      provider.calls[0].quotes.map((quote) => quote.text).sort(),
+      bank.quotes.slice(3).map((quote) => quote.text).sort(),
+    );
+  }));
+
 test('a day the review never approves is not saved, and a day costs at most 7 calls', () =>
   withTempDir(async (dir) => {
     const provider = fakeProvider(undefined, () => ({ approved: false, problems: ['he: awkward Hebrew'], replaceQuotes: [], fixes: [] }));
