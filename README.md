@@ -9,6 +9,7 @@ The site is static. Daily content is not in a database: a scheduled GitHub Actio
 - **Today and History**: today's page in the user's local date (with the weekday, and the Hebrew-calendar date in Hebrew), or the latest published day with a note; earlier days in History, with previous/next day buttons. Offline, a day that was never opened points to History and Saved.
 - **Saved**: a heart on every quote, fact and person keeps it (with its date and language) on the device. Removing one offers Undo.
 - **Share as image**: from the "⋯" menu on every item, a branded picture of one item (app icon, language, right-to-left and dark mode aware) through the phone's share sheet, or downloaded with the text copied. The "Share" button in the quotes card shares all of today's quotes as text.
+- **Listen**: a "Listen" button above the day's cards reads the day aloud in the page's language with the device's own voice (the browser's speech synthesis: the app has no speech service and downloads nothing). Local voices come first and also work offline; a browser's online voice is used only when the device has no local voice for the language, and then the browser, not the app, sends the text to its voice provider. Tap the button again to stop; it also stops when the day, the language or the page changes. It is hidden when the device has no voice for the language, which can happen for Hebrew.
 - **Report a mistake**: in the "⋯" menu on every item; opens a pre-filled Google Form (or a GitHub issue until the form is set up).
 - **Quote sources**: a "Source" link to Wikiquote when the day records one.
 - **Daily streak**: days in a row the app was opened on this device, shown at the end of Today.
@@ -63,8 +64,8 @@ Optional settings for local runs go in `.env.local` (copy [`.env.example`](.env.
 | `npm run validate:content` | Content rules for `public/content/` |
 | `npm run test:scripts` | Node tests for the generator, sender, smoke check (`scripts/tests/`) |
 | `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
-| `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links (GitHub fallback and a configured Google Form), sharing. Ignores any `VITE_*` settings from the environment or `.env` files |
-| `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, push notification display, About/Privacy |
+| `npm run test:unit` | Vitest + React Testing Library in Chrome (`tests/unit/`): Today, latest-available fallback, History, Saved, streak, language and RTL, text size, report links (GitHub fallback and a configured Google Form), sharing, the Listen button with a fake speech engine. Ignores any `VITE_*` settings from the environment or `.env` files |
+| `npm run test:e2e` | Playwright on the production build (`tests/e2e/`, run `npm run build` first): English, Hebrew, offline, missing day, favorites, share, Listen button layout, push notification display, About/Privacy |
 | `npm run test:emulators` | Firestore rules, the push sender and the push opt-in flow against the Firebase emulators (needs Java 25+; run `npm run tools:firebase` once to install the locked Firebase CLI) |
 | `npm run test:lighthouse` | Lighthouse CI on the build (accessibility must be 100) |
 
@@ -103,8 +104,8 @@ To add a language (for example Arabic `ar` or Russian `ru`):
 | `scripts/smokeCheck.mjs` | Post-deploy check of the live site |
 | `scripts/generateIcons.mjs`, `scripts/captureScreenshots.mjs` | Regenerate icons, favicon, Open Graph image and store screenshots |
 | `scripts/preparePages.mjs` | Builds the GitHub Pages artifact (full app or redirect) |
-| `components/` | React UI (`ItemActions.tsx`: save, share, report; `Saved.tsx`; `SettingsDialog.tsx`; `LegalPage.tsx`) |
-| `services/` | App logic: content fetching (`factsService.ts`), favorites, streak, text size, share card, report links, routes, push |
+| `components/` | React UI (`ItemActions.tsx`: save, share, report; `ListenButton.tsx`: read the day aloud; `Saved.tsx`; `SettingsDialog.tsx`; `LegalPage.tsx`) |
+| `services/` | App logic: content fetching (`factsService.ts`), favorites, streak, text size, share card, report links, routes, push, read aloud (`speech.ts`, `daySpeech.ts`) |
 | `config.ts` | Build-time settings from the `VITE_*` variables |
 | `i18n/` | Languages, UI dictionaries, the `t()` helper and the About/Privacy texts |
 | `service-worker.ts` | Offline cache, update flow and push notifications (Workbox) |

@@ -232,7 +232,7 @@ Soft, ambient shadows lift white cards off the paper; there is no tonal layering
 
 ## Shapes
 
-Rounded and friendly. Radius grows with the size of the surface: 6px (`rounded.md`) for buttons, pills and selects; 8px (`rounded.lg`) for segmented tracks, banner buttons and empty states; 12px (`rounded.xl`) for notes, the notification banner, the item menu and toasts; 16px (`rounded.2xl`) for Saved items and the update prompt; 24px (`rounded.3xl`) for the main cards and the Settings dialog. Icon buttons, icon discs, the "Share" button, the streak line and the switch are full circles or pills. The app icon tile (also the header logo) uses a 96/512 corner (about 19%).
+Rounded and friendly. Radius grows with the size of the surface: 6px (`rounded.md`) for buttons, pills and selects; 8px (`rounded.lg`) for segmented tracks, banner buttons and empty states; 12px (`rounded.xl`) for notes, the notification banner, the item menu and toasts; 16px (`rounded.2xl`) for Saved items and the update prompt; 24px (`rounded.3xl`) for the main cards and the Settings dialog. Icon buttons, icon discs, the "Share" and "Listen" buttons, the streak line and the switch are full circles or pills. The app icon tile (also the header logo) uses a 96/512 corner (about 19%).
 
 The one recurring line is the 4px indigo rule on the start edge of each quote (`border-s-4`), which flips side in Hebrew.
 
@@ -243,6 +243,7 @@ The one recurring line is the 4px indigo rule on the start edge of each quote (`
 - **Primary:** Knowlio Indigo with white text, at least 44px tall (Refresh, Enable, Update). Hover deepens to Deep Indigo.
 - **Icon button:** a 44px circle around a 20-24px Material icon, faint ink; hover fills with hairline (slate-700 in dark). Used for theme, settings, close, previous/next day, save and the item "⋯" menu (8px apart).
 - **Compact labeled pill:** "Share" / "שיתוף" in the quote card header (accessible name "Share all quotes"): track-colored pill with a share icon and the short label, 44px tall; icon-only (44px circle) below 360px. It never wraps under the title; the title wraps instead.
+- **Listen pill:** "Listen" / "האזנה" (accessible name "Listen to this day") at the start edge, above the first card on Today and History: the same track-colored pill as "Share" with a speaker icon and the label, 44px tall. While the day is read aloud it is the one filled indigo pill, with a stop icon and the same label (`aria-pressed="true"`, tooltip "Stop listening"); a second tap or Esc stops it. It is not rendered when the device has no voice for the language.
 - **Text button:** underlined indigo (Switch to Hebrew in Saved), or plain with a hover fill (Later, Not now).
 
 ### Chips
