@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-08",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "Mysteries abound where most we seek for answers. - Ray Bradbury",
+        "When you trick people into laughing at themselves, that's wit. If you don't laugh at yourself, everything becomes heavy. - Jim Henson",
+        "The colour of my soul is iron-grey and sad bats wheel about the steeple of my dreams. - Claude Debussy"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Ray Bradbury",
+          "bio": "Ray Bradbury (1920-2012) was an American author and screenwriter celebrated for his works in science fiction, fantasy, and horror. He wrote dozens of books and hundreds of short stories, most famously the dystopian novel Fahrenheit 451 and The Martian Chronicles."
+        },
+        {
+          "name": "Jim Henson",
+          "bio": "Jim Henson (1936-1990) was an American puppeteer, filmmaker, and television producer who created the Muppets. Through beloved programs like Sesame Street and The Muppet Show, as well as films such as The Dark Crystal, he transformed modern puppetry and family entertainment."
+        },
+        {
+          "name": "Claude Debussy",
+          "bio": "Claude Debussy (1862-1918) was a French composer widely associated with the Impressionist movement in music, although he disliked the label. Known for innovative harmonies and atmospheric textures, his celebrated compositions include Clair de lune, La Mer, and Prelude to the Afternoon of a Faun."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Your Hands and Feet Hold 106 Bones",
+          "text": "An adult human skeleton typically contains 206 bones, and 106 of them, more than half, are located in the hands and feet. Each hand contains 27 bones across the wrist, palm, and fingers, while each foot contains 26 bones. This intricate network enables fine grasping movements and supports body weight during walking and running.",
+          "category": "human-body"
+        },
+        {
+          "title": "Why Ancient Roman Concrete Lasts So Long",
+          "text": "Ancient Roman concrete structures such as the Pantheon, completed around 125 CE, still stand roughly 1,900 years later. Roman builders combined lime with volcanic ash to form strong mineral bonds, even using seawater for coastal harbors. A 2023 study reported that tiny lime deposits created during hot mixing can help seal cracks when exposed to water.",
+          "category": "history"
+        },
+        {
+          "title": "Why Michelangelo's David Has an Oversized Right Hand",
+          "text": "Michelangelo sculpted his marble David between 1501 and 1504, originally intended for the roofline of Florence Cathedral. Its head and right hand are proportionally larger than its lower body, helping the figure appear balanced when viewed from far below. A committee later placed the 5.17-meter statue at ground level in the Piazza della Signoria instead.",
+          "category": "art"
+        },
+        {
+          "title": "Why Store-Bought Raw Cashews Aren't Truly Raw",
+          "text": "Each cashew nut grows inside a hard, kidney-shaped shell hanging beneath a fleshy stalk called a cashew apple. The shell holds caustic oils related to the irritant in poison ivy, which can blister skin. To remove this shell safely, cashews sold as raw are actually steamed or heat-treated before reaching stores.",
+          "category": "food"
+        },
+        {
+          "title": "Japanese Combines Three Scripts in One Sentence",
+          "text": "Modern Japanese routinely blends three main writing systems together, sometimes within a single sentence. Kanji uses thousands of characters adapted from Chinese to convey core meanings, with 2,136 designated for everyday literacy. Hiragana and katakana each use 46 basic phonetic characters: hiragana handles native words and grammar, while katakana typically marks foreign loanwords, scientific names, and emphasis.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "4d5ca2300fb1",
+          "author": "Ray Bradbury",
+          "source": "\"All flesh is one: what matter scores?\" in When Elephants Last In The Dooryard Bloomed : Celebrations For Almost Any Day In The Year (1973)",
+          "url": "https://en.wikiquote.org/wiki/Ray_Bradbury"
+        },
+        {
+          "id": "e32e92d96d38",
+          "author": "Jim Henson",
+          "source": "Interview with The Boston Globe (1989)",
+          "url": "https://en.wikiquote.org/wiki/Jim_Henson"
+        },
+        {
+          "id": "f7369a4584c9",
+          "author": "Claude Debussy",
+          "source": "Letter to Ernest Chausson (1894)",
+          "url": "https://en.wikiquote.org/wiki/Claude_Debussy"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "מסתורין רב שופע דווקא היכן שאנו מחפשים תשובות יותר מכול. - ריי ברדבורי",
+        "כשאתה מצליח להערים על אנשים ולגרום להם לצחוק על עצמם, זו שנינות. אם אינך צוחק על עצמך, הכול נעשה כבד. - ג'ים הנסון",
+        "צבע נשמתי הוא אפור-ברזל, ועטלפים עצובים חגים סביב צריח חלומותיי. - קלוד דביסי"
+      ],
+      "whoWereThey": [
+        {
+          "name": "ריי ברדבורי",
+          "bio": "ריי ברדבורי (1920-2012) היה סופר ותסריטאי אמריקאי נודע בתחומי המדע הבדיוני, הפנטזיה והאימה. הוא כתב עשרות ספרים ומאות סיפורים קצרים, ובהם יצירותיו המפורסמות ביותר: הרומן הדיסטופי פרנהייט 451 וקובץ הסיפורים רשימות מן המאדים."
+        },
+        {
+          "name": "ג'ים הנסון",
+          "bio": "ג'ים הנסון (1936-1990) היה מפעיל בובות, במאי קולנוע ומפיק טלוויזיה אמריקאי, יוצר החבובות. באמצעות תוכניות אהובות כמו רחוב סומסום ומופע החבובות, וכן סרטים כגון הקריסטל האפל, הוא שינה את עולם תיאטרון הבובות המודרני ואת הבידור המשפחתי."
+        },
+        {
+          "name": "קלוד דביסי",
+          "bio": "קלוד דביסי (1862-1918) היה מלחין צרפתי המזוהה עם הזרם האימפרסיוניסטי במוזיקה, אף שהסתייג מהתווית הזו. הוא נודע בהרמוניות חדשניות ובמרקמים אטמוספיריים, ובין יצירותיו המפורסמות נמנות אור ירח, הים ופרלוד לאחר הצהריים של פאון."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "כפות הידיים והרגליים מכילות 106 עצמות",
+          "text": "שלד של אדם בוגר כולל בדרך כלל 206 עצמות, ומהן 106, כלומר יותר ממחצית, נמצאות בכפות הידיים והרגליים. כל כף יד כוללת 27 עצמות בשורש כף היד, במסרק כף היד ובאצבעות, וכל כף רגל כוללת 26 עצמות. המערך המורכב הזה מאפשר תנועות אחיזה עדינות ותומך במשקל הגוף בזמן הליכה וריצה.",
+          "category": "human-body"
+        },
+        {
+          "title": "מדוע הבטון הרומי העתיק עמיד כל כך",
+          "text": "מבני בטון רומיים עתיקים כמו הפנתאון, שהקמתו הושלמה בסביבות שנת 125 לספירה, עדיין עומדים כ-1,900 שנה לאחר מכן. הבנאים הרומאים שילבו סיד עם אפר געשי ליצירת קשרים מינרליים חזקים, ואף השתמשו במי ים בבניית נמלי חוף. מחקר משנת 2023 מצא שמשקעי סיד זעירים שנוצרו בערבוב חם יכולים לסייע באיטום סדקים במגע עם מים.",
+          "category": "history"
+        },
+        {
+          "title": "מדוע לפסל דוד של מיכלאנג'לו יש יד ימין גדולה במיוחד",
+          "text": "מיכלאנג'לו פיסל את דוד משיש בין השנים 1501 ל-1504, והפסל יועד במקור לקו הגג של קתדרלת פירנצה. הראש ויד ימין גדולים באופן יחסי לפלג הגוף התחתון, וכך הדמות נראית מאוזנת במבט מלמטה. ועדה החליטה בהמשך להציב את הפסל, שגובהו 5.17 מטרים, במפלס הרחוב בפיאצה דלה סיניוריה.",
+          "category": "art"
+        },
+        {
+          "title": "מדוע אגוזי קשיו טבעיים עוברים בעצם חימום",
+          "text": "כל אגוז קשיו גדל בתוך קליפה קשה בצורת כליה, התלויה מתחת לגבעול בשרני המכונה תפוח קשיו. הקליפה מכילה שמנים צורבים הקרובים לחומר המגרה בקיסוס הרעיל ועלולים לגרום לשלפוחיות בעור. כדי להסיר את הקליפה בבטחה, אגוזי קשיו המשווקים כטבעיים עוברים אידוי או טיפול בחום לפני הגעתם לחנויות.",
+          "category": "food"
+        },
+        {
+          "title": "השפה היפנית משלבת שלוש מערכות כתב יחד",
+          "text": "היפנית המודרנית משלבת באופן שגרתי שלוש מערכות כתב עיקריות, ולעיתים אף במשפט אחד. הקאנג'י עושה שימוש באלפי סימניות שמקורן בסינית להעברת משמעויות ליבה, ומתוכן 2,136 מוגדרות כסימניות לשימוש יומיומי. ההיראגאנה והקטאקאנה כוללות כל אחת 46 תווים פונטיים בסיסיים: היראגאנה משמשת למילים יפניות מקוריות ולדקדוק, ואילו קטאקאנה מסמנת בדרך כלל מילים שאולות משפות זרות, שמות מדעיים והדגשות.",
+          "category": "language"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "4d5ca2300fb1",
+          "author": "Ray Bradbury",
+          "source": "\"All flesh is one: what matter scores?\" in When Elephants Last In The Dooryard Bloomed : Celebrations For Almost Any Day In The Year (1973)",
+          "url": "https://en.wikiquote.org/wiki/Ray_Bradbury"
+        },
+        {
+          "id": "e32e92d96d38",
+          "author": "Jim Henson",
+          "source": "Interview with The Boston Globe (1989)",
+          "url": "https://en.wikiquote.org/wiki/Jim_Henson"
+        },
+        {
+          "id": "f7369a4584c9",
+          "author": "Claude Debussy",
+          "source": "Letter to Ernest Chausson (1894)",
+          "url": "https://en.wikiquote.org/wiki/Claude_Debussy"
+        }
+      ]
+    }
+  }
+}
