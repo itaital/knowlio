@@ -1,0 +1,142 @@
+{
+  "date": "2027-01-09",
+  "contentVersion": 2,
+  "languages": {
+    "en": {
+      "quoteOfTheDay": [
+        "A sense of humour is a sense of proportion. - Khalil Gibran",
+        "The downside of my celebrity is that I cannot go anywhere in the world without being recognized. It is not enough for me to wear dark sunglasses and a wig. The wheelchair gives me away. - Stephen Hawking",
+        "When we see men of worth, we should think of equaling them; when we see men of a contrary character, we should turn inwards and examine ourselves. - Confucius"
+      ],
+      "whoWereThey": [
+        {
+          "name": "Khalil Gibran",
+          "bio": "Khalil Gibran was a Lebanese-American writer, poet, and visual artist who lived from 1883 to 1931. Born in Bsharri in present-day Lebanon, he emigrated to the United States in 1895. He is best known for The Prophet, published in 1923."
+        },
+        {
+          "name": "Stephen Hawking",
+          "bio": "Stephen Hawking (1942–2018) was a British theoretical physicist and cosmologist at the University of Cambridge. Diagnosed with ALS at age 21, he is renowned for studying black holes, predicting Hawking radiation, and writing the 1988 bestseller A Brief History of Time."
+        },
+        {
+          "name": "Confucius",
+          "bio": "Confucius (traditionally 551–479 BCE) was a Chinese philosopher and teacher of the Spring and Autumn period. Born in the state of Lu, he emphasized ethics, family respect, and social harmony. His teachings were compiled after his death by followers in the Analects."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "Why Australia Updates Its Official Map Coordinates",
+          "text": "Australia rides on a tectonic plate moving north-northeast about 7 centimeters yearly, among the fastest rates for major continental plates. Because satellite navigation uses global coordinates, local maps gradually drift from measured positions. Australia's GDA2020 coordinate system shifted official map locations by roughly 1.8 meters northeast to reflect movement between 1994 and 2020.",
+          "category": "geography"
+        },
+        {
+          "title": "How Smartphone Screens Sense Your Bare Finger",
+          "text": "Most smartphones use capacitive touchscreens coated with a transparent conductor, commonly indium tin oxide. A steady electrostatic field sits across the glass. Because the human body conducts electricity, a bare finger slightly changes the electrical charge where it touches. Built-in sensors locate that disturbance, which is why ordinary fabric gloves prevent the screen from registering a tap.",
+          "category": "technology"
+        },
+        {
+          "title": "Old Window Glass Is Not Slowly Flowing",
+          "text": "Old windows are often thicker at the bottom, sparking claims that glass flows like a liquid. In reality, glass is an amorphous solid that cannot visibly sag at room temperature even over billions of years. Historic panes vary in thickness because traditional glassmaking produced uneven sheets, often installed with the heavier edge down for stability.",
+          "category": "science"
+        },
+        {
+          "title": "The Moon Slowly Drifts Away From Earth",
+          "text": "Laser beams bounced off Apollo and Lunokhod lunar reflectors show that the Moon recedes from Earth by about 3.8 centimeters each year. Because Earth rotates faster than the Moon orbits, ocean tidal bulges are carried slightly ahead of the Moon. Gravity from those bulges pulls the Moon forward into a higher orbit while gradually lengthening Earth's day.",
+          "category": "space"
+        },
+        {
+          "title": "Dolphins Sleep With Half Their Brain Awake",
+          "text": "Dolphins cannot sleep fully unconscious like humans because they must rise deliberately to breathe. Instead, they practice unihemispheric slow-wave sleep, resting one brain hemisphere while the other stays alert. The eye opposite the sleeping half typically closes, allowing the dolphin to keep swimming, surface regularly for air, and stay watchful for predators.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "63f396ec1506",
+          "author": "Khalil Gibran",
+          "source": "Sand and Foam (1926)",
+          "url": "https://en.wikiquote.org/wiki/Kahlil_Gibran"
+        },
+        {
+          "id": "89ee17bb9800",
+          "author": "Stephen Hawking",
+          "source": "Interview on Israeli television, as quoted in \"Happy 65th Birthday to Prof. Stephen Hawking!\" at StarTrek.com (8 January 2007)",
+          "url": "https://en.wikiquote.org/wiki/Stephen_Hawking"
+        },
+        {
+          "id": "345f11278274",
+          "author": "Confucius",
+          "source": "Analects, Chapter IV; James Legge, translation (1893)",
+          "url": "https://en.wikiquote.org/wiki/Confucius"
+        }
+      ]
+    },
+    "he": {
+      "quoteOfTheDay": [
+        "חוש הומור הוא חוש מידה. - ח'ליל ג'ובראן",
+        "החיסרון בפרסום שלי הוא שאיני יכול ללכת לשום מקום בעולם בלי שיזהו אותי. לא מספיק שארכיב משקפי שמש כהים ואחבוש פאה. כיסא הגלגלים מסגיר אותי. - סטיבן הוקינג",
+        "כשאנו רואים אנשים בעלי ערך, עלינו לחשוב כיצד להשתוות אליהם; כשאנו רואים אנשים בעלי אופי מנוגד, עלינו לפנות פנימה ולבחון את עצמנו. - קונפוציוס"
+      ],
+      "whoWereThey": [
+        {
+          "name": "ח'ליל ג'ובראן",
+          "bio": "ח'ליל ג'ובראן היה סופר, משורר ואמן חזותי לבנוני-אמריקאי שחי בין השנים 1883 ו-1931. הוא נולד בבשארי שבלבנון של ימינו והיגר לארצות הברית בשנת 1895. הוא מוכר בעיקר בזכות ספרו הנביא, שיצא לאור בשנת 1923."
+        },
+        {
+          "name": "סטיבן הוקינג",
+          "bio": "סטיבן הוקינג (1942–2018) היה פיזיקאי תיאורטי וקוסמולוג בריטי באוניברסיטת קיימברידג'. הוא אובחן במחלת ה-ALS בגיל 21, והתפרסם בזכות מחקריו על חורים שחורים, חיזוי קרינת הוקינג וכתיבת רב-המכר קיצור תולדות הזמן משנת 1988."
+        },
+        {
+          "name": "קונפוציוס",
+          "bio": "קונפוציוס (לפי המסורת 551–479 לפנה\"ס) היה פילוסוף ומורה סיני מתקופת האביב והסתיו. הוא נולד במדינת לו והדגיש את ערכי המוסר, הכבוד למשפחה וההרמוניה החברתית. משנתו קובצה לאחר מותו בידי תלמידיו בספר המאמרות."
+        }
+      ],
+      "interestingKnowledge": [
+        {
+          "title": "מדוע אוסטרליה מעדכנת את קואורדינטות המפה שלה",
+          "text": "אוסטרליה נעה על גבי לוח טקטוני בכיוון צפון-צפון-מזרח בקצב של כשבעה סנטימטרים בשנה, אחד הקצבים המהירים ביותר בקרב הלוחות היבשתיים הגדולים. מאחר שמערכות ניווט לווייניות משתמשות בקואורדינטות עולמיות, מפות מקומיות סוטות בהדרגה מהמיקומים הנמדדים. מערכת הקואורדינטות GDA2020 של אוסטרליה הזיזה את המיקומים הרשמיים במפה בכ-1.8 מטרים צפון-מזרחה, כדי לשקף את התנועה בין 1994 ל-2020.",
+          "category": "geography"
+        },
+        {
+          "title": "כיצד מסך הטלפון החכם מזהה אצבע חשופה",
+          "text": "מרבית הטלפונים החכמים משתמשים במסכי מגע קיבוליים המצופים בחומר מוליך ושקוף, לרוב תחמוצת אינדיום-בדיל. שדה אלקטרוסטטי קבוע משתרע על פני הזכוכית. מאחר שגוף האדם מוליך חשמל, אצבע חשופה משנה מעט את המטען החשמלי בנקודת המגע. חיישנים מובנים מאתרים את השינוי הזה, ולכן כפפות בד רגילות מונעות מהמסך לזהות לחיצה.",
+          "category": "technology"
+        },
+        {
+          "title": "זכוכית של חלונות ישנים אינה זורמת לאיטה",
+          "text": "חלונות עתיקים לעיתים קרובות עבים יותר בחלקם התחתון, מה שמעורר טענות שלפיהן זכוכית זורמת כמו נוזל. למעשה, זכוכית היא מוצק אמורפי שאינו מסוגל לשקוע באופן מורגש בטמפרטורת החדר, אפילו לאורך מיליארדי שנים. שמשות היסטוריות משתנות בעוביין משום ששיטות ייצור מסורתיות יצרו יריעות לא אחידות, שלעיתים קרובות הותקנו כשהקצה הכבד פונה מטה לשם יציבות.",
+          "category": "science"
+        },
+        {
+          "title": "הירח מתרחק באיטיות מכדור הארץ",
+          "text": "קרני לייזר המוחזרות ממחזירי אור שהותירו משימות אפולו ולונוחוד על הירח מראות כי הירח מתרחק מכדור הארץ בכ-3.8 סנטימטרים בשנה. מאחר שכדור הארץ מסתובב מהר יותר משהירח מקיף אותו, בליטות הגאות באוקיינוסים נסחפות מעט לפני הירח. כוח הכבידה שלהן מושך את הירח קדימה למסלול גבוה יותר, ומאריך בהדרגה את היממה בכדור הארץ.",
+          "category": "space"
+        },
+        {
+          "title": "דולפינים ישנים כשמחצית ממוחם ערה",
+          "text": "דולפינים אינם יכולים לישון בחוסר הכרה מלא כמו בני אדם, משום שהם חייבים לעלות במכוון לפני המים כדי לנשום. במקום זאת הם מקיימים שינה חד-המיספרית בגלים איטיים, שבה מחצית אחת של המוח נחה בעוד השנייה נשארת ערה. העין שבצד הנגדי למחצית הישנה נעצמת לרוב, וכך הדולפין ממשיך לשחות, עולה בקביעות לנשום ונשאר דרוך מפני טורפים.",
+          "category": "nature"
+        }
+      ],
+      "quoteSources": [
+        {
+          "id": "63f396ec1506",
+          "author": "Khalil Gibran",
+          "source": "Sand and Foam (1926)",
+          "url": "https://en.wikiquote.org/wiki/Kahlil_Gibran"
+        },
+        {
+          "id": "89ee17bb9800",
+          "author": "Stephen Hawking",
+          "source": "Interview on Israeli television, as quoted in \"Happy 65th Birthday to Prof. Stephen Hawking!\" at StarTrek.com (8 January 2007)",
+          "url": "https://en.wikiquote.org/wiki/Stephen_Hawking"
+        },
+        {
+          "id": "345f11278274",
+          "author": "Confucius",
+          "source": "Analects, Chapter IV; James Legge, translation (1893)",
+          "url": "https://en.wikiquote.org/wiki/Confucius"
+        }
+      ]
+    }
+  }
+}
